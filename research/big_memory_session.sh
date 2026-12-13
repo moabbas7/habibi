@@ -8,7 +8,10 @@
 # cap raised to 5.5 GB. The disk (>= 5 GB free) and critical-memory-pressure guards
 # stay on. A job the guard stops twice is recorded in the results as "not measured:
 # ran out of memory on this Mac", its downloaded files are deleted, and the session
-# goes on with the next job. Any other failure ends the session. Downloads ~11 GB in
+# goes on with the next job. A download that still fails after get_model.sh's retries
+# (exit 69) is handled the same way, recorded as "not measured: download failed". A job
+# whose results already exist from a successful run is skipped ("skipped: already
+# measured"), so the session can be re-run. Any other failure ends the session. Downloads ~11 GB in
 # total, but deletes each model after measuring it, so at most ~6 GB is on disk at once.
 #
 # Jobs, lightest first:
@@ -30,37 +33,43 @@ cd "$(dirname "$0")"
 export HABIBI_MAX_JOB_MB=5500
 LOG=results/queue.log
 OOM="not measured: ran out of memory on this Mac"
+DLFAIL="not measured: download failed"
+SKIP="skipped: already measured"
 
 echo "Big-memory session. Free memory now:"
 memory_pressure | tail -1
 uv run python guard.py
 
-completed="" oom="" failed="" notrun="" stop_rc=0
+completed="" skipped="" oom="" dlfail="" failed="" notrun="" stop_rc=0
 
 add() {  # list-variable, label
   eval "$1=\"\${$1:+\${$1}, }\$2\""
 }
 
-mark_oom() {  # asr|notes, model...  -> write "not measured" results, never over a real measurement
+# results_py check - asr|notes model...   -> exit 0 if every result exists from a successful run
+# results_py mark MSG asr|notes model...   -> write MSG as the result, never over a real measurement
+results_py() {
   uv run python - "$@" <<'EOF'
 import json, sys
 from bench import DATA, RES, load_manifest
 from models import MODELS
 from notes_bench import LLMS, OUT
 
-MSG = "not measured: ran out of memory on this Mac"
-
 
 def measured(f):
     return f.exists() and "error" not in json.loads(f.read_text())
 
 
-kind, names = sys.argv[1], sys.argv[2:]
+mode, MSG, kind, names = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+check = mode == "check"
+files = []
 if kind == "notes":
-    OUT.mkdir(parents=True, exist_ok=True)
+    if not check:
+        OUT.mkdir(parents=True, exist_ok=True)
     for n in names:
         f = OUT / f"{n}__summary.json"
-        if not measured(f):
+        files.append(f)
+        if not check and not measured(f):
             gguf, lic, _ = LLMS[n]
             f.write_text(json.dumps({"llm": n, "gguf": gguf, "licence": lic, "error": MSG}, indent=1))
             print("marked", f.name)
@@ -74,17 +83,26 @@ else:
             if spec.get("lang_filter") and not any(lang.startswith(l) for l in spec["lang_filter"]):
                 continue
             f = RES / f"{m}__{s}.json"
-            if not measured(f):
+            files.append(f)
+            if not check and not measured(f):
                 f.write_text(json.dumps({"model": m, "set": s, "lang": lang, "error": MSG,
                                          "runtime": spec["runtime"], "licence": spec["licence"]},
                                         ensure_ascii=False, indent=1))
                 print("marked", f.name)
+if check:
+    sys.exit(0 if files and all(measured(f) for f in files) else 1)
 EOF
 }
 
 # job "label" "asr|notes model..." "delete after success" "delete after out-of-memory" step...
 job() {
   label=$1 mark=$2 clean_ok=$3 clean_oom=$4; shift 4
+  # shellcheck disable=SC2086  # $mark is "kind model...", split on purpose
+  if results_py check - $mark 2>/dev/null; then
+    echo "=== $label: $SKIP"
+    add skipped "$label"
+    return
+  fi
   if [ $stop_rc -ne 0 ]; then add notrun "$label"; return; fi
   echo "=== $label"
   ./queue.sh "$@"
@@ -95,9 +113,15 @@ job() {
   elif [ $rc -eq 75 ] && tail -1 "$LOG" | grep -q "STOP: guard tripped twice"; then
     echo "$label: $OOM. Recording it and deleting its downloads." | tee -a "$LOG"
     # shellcheck disable=SC2086  # $mark is "kind model...", split on purpose
-    mark_oom $mark >> "$LOG" 2>&1
+    results_py mark "$OOM" $mark >> "$LOG" 2>&1
     ./queue.sh "$clean_oom"
     add oom "$label"
+  elif [ $rc -eq 69 ] && tail -1 "$LOG" | grep -q "STOP: ./get_model.sh .* failed (exit 69)"; then
+    echo "$label: $DLFAIL. Recording it and deleting its downloads." | tee -a "$LOG"
+    # shellcheck disable=SC2086
+    results_py mark "$DLFAIL" $mark >> "$LOG" 2>&1
+    ./queue.sh "$clean_oom"
+    add dlfail "$label"
   else
     add failed "$label (exit $rc)"
     stop_rc=$rc
@@ -140,12 +164,14 @@ if [ $rc -eq 0 ]; then
   rc=$?
   [ $rc -ne 0 ] && add failed "results summary / docs/research.md update (exit $rc)"
 fi
-[ $rc -eq 0 ] && [ -n "$oom" ] && rc=75
+[ $rc -eq 0 ] && [ -n "$oom$dlfail" ] && rc=75
 
 echo
 echo "Summary:"
 echo "  completed: ${completed:-none}"
+[ -n "$skipped" ] && echo "  $SKIP: $skipped"
 echo "  $OOM: ${oom:-none}"
+[ -n "$dlfail" ] && echo "  $DLFAIL: $dlfail"
 [ -n "$failed" ] && echo "  failed (session stopped): $failed"
 [ -n "$notrun" ] && echo "  not run: $notrun"
 echo
