@@ -1,0 +1,21 @@
+{
+ "model": "whisper-turbo-q5",
+ "set": "en-libri",
+ "lang": "en",
+ "clips": 30,
+ "audio_s": 217.7,
+ "wall_s": 173.42,
+ "load_s": 0.0,
+ "rtf": 0.797,
+ "rtf_warm": 0.797,
+ "peak_rss_mb": 839,
+ "footprint_mb": 810,
+ "wer": 2.0,
+ "cer": 0.7,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 574,
+ "runtime": "whisper.cpp (Metal)",
+ "licence": "MIT",
+ "note": ""
+}

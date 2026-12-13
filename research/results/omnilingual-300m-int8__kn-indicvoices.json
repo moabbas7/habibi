@@ -1,0 +1,21 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "kn-indicvoices",
+ "lang": "kn",
+ "clips": 25,
+ "audio_s": 146.6,
+ "wall_s": 17.37,
+ "load_s": 0.46,
+ "rtf": 0.118,
+ "rtf_warm": 0.115,
+ "peak_rss_mb": 1080,
+ "footprint_mb": 1059,
+ "wer": 86.5,
+ "cer": 46.4,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": ""
+}

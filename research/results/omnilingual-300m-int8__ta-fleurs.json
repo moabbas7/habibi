@@ -1,0 +1,21 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "ta-fleurs",
+ "lang": "ta",
+ "clips": 25,
+ "audio_s": 284.8,
+ "wall_s": 34.1,
+ "load_s": 0.44,
+ "rtf": 0.12,
+ "rtf_warm": 0.118,
+ "peak_rss_mb": 1064,
+ "footprint_mb": 1266,
+ "wer": 49.0,
+ "cer": 10.9,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": ""
+}

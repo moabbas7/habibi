@@ -1,0 +1,25 @@
+# Research downloads: never commit audio, datasets or model weights
+research/data/
+research/models/
+research/.venv/
+research/results/raw/
+research/apple/.build/
+research/apple/bin/
+__pycache__/
+*.pyc
+.DS_Store
+*.wav
+*.mp3
+*.opus
+*.ogg
+*.flac
+*.m4a
+*.onnx
+*.gguf
+*.bin
+*.nemo
+*.pt
+*.safetensors
+*.tar.bz2
+research/.heavy.lock
+research/itf-env/

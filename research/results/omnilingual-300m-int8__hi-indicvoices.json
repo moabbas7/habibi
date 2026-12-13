@@ -1,0 +1,23 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "hi-indicvoices",
+ "lang": "hi",
+ "clips": 25,
+ "audio_s": 166.1,
+ "wall_s": 19.72,
+ "load_s": 0.46,
+ "rtf": 0.119,
+ "rtf_warm": 0.116,
+ "peak_rss_mb": 1183,
+ "footprint_mb": 1190,
+ "wer": 40.7,
+ "cer": 19.0,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": "",
+ "skel_wer": 29.2,
+ "skel_cer": 13.4
+}

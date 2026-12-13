@@ -1,0 +1,6 @@
+{
+ "llm": "qwen3-1.7b-q4",
+ "gguf": "Qwen3-1.7B-Q4_K_M.gguf",
+ "licence": "Apache-2.0",
+ "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB, stopped at 1602 MB)"
+}

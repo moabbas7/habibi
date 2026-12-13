@@ -1,0 +1,21 @@
+{
+ "model": "whisper-turbo-ar-dialectal-q5",
+ "set": "ar-jor-casa-g25",
+ "lang": "ar",
+ "clips": 6,
+ "audio_s": 125.8,
+ "wall_s": 56.83,
+ "load_s": 0.0,
+ "rtf": 0.452,
+ "rtf_warm": 0.452,
+ "peak_rss_mb": 850,
+ "footprint_mb": 802,
+ "wer": 35.0,
+ "cer": 12.5,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 547,
+ "runtime": "whisper.cpp (Metal)",
+ "licence": "Apache-2.0 (training data licence unstated)",
+ "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"
+}

@@ -1,0 +1,8 @@
+{
+ "model": "cohere-nano-int8",
+ "set": "hi-fleurs",
+ "lang": "hi",
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "error": "empty transcripts from the harness (sherpa-onnx Cohere integration unverified), with peak memory near the 1.5 GB cap"
+}

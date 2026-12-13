@@ -1,0 +1,71 @@
+{
+ "llm": "qwen3.5-2b-q4",
+ "gguf": "Qwen3.5-2B-Q4_K_M.gguf",
+ "licence": "Apache-2.0",
+ "load_s": 3.1,
+ "disk_mb": 1222,
+ "peak_rss_mb": 1481,
+ "footprint_mb": 783,
+ "runs": [
+  {
+   "llm": "qwen3.5-2b-q4",
+   "transcript": "hinglish",
+   "out_lang": "en",
+   "wall_s": 22.9,
+   "prompt_tok_s": 172.1,
+   "gen_tok_s": 20.3,
+   "gen_tokens": 368,
+   "todo_owner_recall": 1.0
+  },
+  {
+   "llm": "qwen3.5-2b-q4",
+   "transcript": "hinglish",
+   "out_lang": "native",
+   "wall_s": 22.6,
+   "prompt_tok_s": 186.6,
+   "gen_tok_s": 17.5,
+   "gen_tokens": 317,
+   "todo_owner_recall": 1.0
+  },
+  {
+   "llm": "qwen3.5-2b-q4",
+   "transcript": "arabic_egy_en",
+   "out_lang": "en",
+   "wall_s": 17.9,
+   "prompt_tok_s": 151.6,
+   "gen_tok_s": 17.2,
+   "gen_tokens": 230,
+   "todo_owner_recall": 1.0
+  },
+  {
+   "llm": "qwen3.5-2b-q4",
+   "transcript": "arabic_egy_en",
+   "out_lang": "native",
+   "wall_s": 22.5,
+   "prompt_tok_s": 179.9,
+   "gen_tok_s": 13.0,
+   "gen_tokens": 241,
+   "todo_owner_recall": 0.0
+  },
+  {
+   "llm": "qwen3.5-2b-q4",
+   "transcript": "tamil_en",
+   "out_lang": "en",
+   "wall_s": 21.6,
+   "prompt_tok_s": 140.9,
+   "gen_tok_s": 18.8,
+   "gen_tokens": 303,
+   "todo_owner_recall": 0.75
+  },
+  {
+   "llm": "qwen3.5-2b-q4",
+   "transcript": "tamil_en",
+   "out_lang": "native",
+   "wall_s": 23.2,
+   "prompt_tok_s": 200.5,
+   "gen_tok_s": 16.3,
+   "gen_tokens": 316,
+   "todo_owner_recall": 1.0
+  }
+ ]
+}

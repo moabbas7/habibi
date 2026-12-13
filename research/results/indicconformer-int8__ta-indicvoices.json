@@ -1,0 +1,21 @@
+{
+ "model": "indicconformer-int8",
+ "set": "ta-indicvoices",
+ "lang": "ta",
+ "clips": 25,
+ "audio_s": 154.2,
+ "wall_s": 6.19,
+ "load_s": 0.27,
+ "rtf": 0.04,
+ "rtf_warm": 0.038,
+ "peak_rss_mb": 605,
+ "footprint_mb": 580,
+ "wer": 37.3,
+ "cer": 9.9,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 188,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "MIT (AI4Bharat); community ONNX export",
+ "note": "one ~188 MB model per language"
+}

@@ -1,0 +1,21 @@
+{
+ "model": "nemotron-stream-560ms-int8",
+ "set": "en-libri",
+ "lang": "en",
+ "clips": 30,
+ "audio_s": 217.7,
+ "wall_s": 32.89,
+ "load_s": 0.8,
+ "rtf": 0.151,
+ "rtf_warm": 0.147,
+ "peak_rss_mb": 1179,
+ "footprint_mb": 1179,
+ "wer": 4.3,
+ "cer": 1.3,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 475,
+ "runtime": "sherpa-onnx streaming (CPU)",
+ "licence": "OpenMDW-1.1",
+ "note": "true streaming, 560 ms chunks"
+}

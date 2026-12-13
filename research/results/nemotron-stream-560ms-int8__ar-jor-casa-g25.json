@@ -1,0 +1,21 @@
+{
+ "model": "nemotron-stream-560ms-int8",
+ "set": "ar-jor-casa-g25",
+ "lang": "ar",
+ "clips": 6,
+ "audio_s": 125.8,
+ "wall_s": 17.83,
+ "load_s": 0.79,
+ "rtf": 0.142,
+ "rtf_warm": 0.136,
+ "peak_rss_mb": 1198,
+ "footprint_mb": 1175,
+ "wer": 52.5,
+ "cer": 22.8,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 475,
+ "runtime": "sherpa-onnx streaming (CPU)",
+ "licence": "OpenMDW-1.1",
+ "note": "true streaming, 560 ms chunks"
+}

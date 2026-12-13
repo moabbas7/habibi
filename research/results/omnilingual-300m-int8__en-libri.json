@@ -1,0 +1,21 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "en-libri",
+ "lang": "en",
+ "clips": 30,
+ "audio_s": 217.7,
+ "wall_s": 25.24,
+ "load_s": 0.42,
+ "rtf": 0.116,
+ "rtf_warm": 0.114,
+ "peak_rss_mb": 1201,
+ "footprint_mb": 1176,
+ "wer": 5.3,
+ "cer": 1.7,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": ""
+}

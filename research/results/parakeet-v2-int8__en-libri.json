@@ -1,0 +1,21 @@
+{
+ "model": "parakeet-v2-int8",
+ "set": "en-libri",
+ "lang": "en",
+ "clips": 30,
+ "audio_s": 217.7,
+ "wall_s": 27.69,
+ "load_s": 2.17,
+ "rtf": 0.127,
+ "rtf_warm": 0.117,
+ "peak_rss_mb": 1469,
+ "footprint_mb": 1552,
+ "wer": 1.6,
+ "cer": 0.6,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 661,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "CC-BY-4.0",
+ "note": ""
+}

@@ -1,0 +1,23 @@
+{
+ "model": "indicconformer-int8",
+ "set": "hinglish-mucs",
+ "lang": "hi-en",
+ "clips": 30,
+ "audio_s": 199.7,
+ "wall_s": 13.48,
+ "load_s": 0.58,
+ "rtf": 0.068,
+ "rtf_warm": 0.065,
+ "peak_rss_mb": 513,
+ "footprint_mb": 562,
+ "wer": 58.2,
+ "cer": 51.6,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 188,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "MIT (AI4Bharat); community ONNX export",
+ "note": "one ~188 MB model per language",
+ "skel_wer": 45.1,
+ "skel_cer": 34.7
+}

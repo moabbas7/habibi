@@ -1,0 +1,21 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "kn-fleurs",
+ "lang": "kn",
+ "clips": 25,
+ "audio_s": 326.3,
+ "wall_s": 39.32,
+ "load_s": 0.45,
+ "rtf": 0.12,
+ "rtf_warm": 0.119,
+ "peak_rss_mb": 1262,
+ "footprint_mb": 1237,
+ "wer": 35.8,
+ "cer": 6.0,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": ""
+}

@@ -1,0 +1,23 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "hi-fleurs",
+ "lang": "hi",
+ "clips": 25,
+ "audio_s": 330.3,
+ "wall_s": 40.89,
+ "load_s": 0.45,
+ "rtf": 0.124,
+ "rtf_warm": 0.122,
+ "peak_rss_mb": 1255,
+ "footprint_mb": 1203,
+ "wer": 24.1,
+ "cer": 7.9,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": "",
+ "skel_wer": 15.0,
+ "skel_cer": 6.0
+}

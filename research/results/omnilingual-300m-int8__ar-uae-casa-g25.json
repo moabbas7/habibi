@@ -1,0 +1,21 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "ar-uae-casa-g25",
+ "lang": "ar",
+ "clips": 5,
+ "audio_s": 109.6,
+ "wall_s": 15.03,
+ "load_s": 0.44,
+ "rtf": 0.137,
+ "rtf_warm": 0.133,
+ "peak_rss_mb": 1109,
+ "footprint_mb": 1085,
+ "wer": 81.9,
+ "cer": 40.2,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": ""
+}

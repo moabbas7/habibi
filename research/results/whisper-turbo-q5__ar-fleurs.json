@@ -1,0 +1,21 @@
+{
+ "model": "whisper-turbo-q5",
+ "set": "ar-fleurs",
+ "lang": "ar",
+ "clips": 25,
+ "audio_s": 271.9,
+ "wall_s": 74.07,
+ "load_s": 0.0,
+ "rtf": 0.272,
+ "rtf_warm": 0.272,
+ "peak_rss_mb": 762,
+ "footprint_mb": 805,
+ "wer": 11.3,
+ "cer": 2.7,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 574,
+ "runtime": "whisper.cpp (Metal)",
+ "licence": "MIT",
+ "note": ""
+}

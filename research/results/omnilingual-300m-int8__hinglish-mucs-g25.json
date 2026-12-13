@@ -1,0 +1,23 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "hinglish-mucs-g25",
+ "lang": "hi-en",
+ "clips": 10,
+ "audio_s": 205.7,
+ "wall_s": 27.74,
+ "load_s": 0.43,
+ "rtf": 0.135,
+ "rtf_warm": 0.133,
+ "peak_rss_mb": 1389,
+ "footprint_mb": 1368,
+ "wer": 63.5,
+ "cer": 48.5,
+ "skel_wer": 50.3,
+ "skel_cer": 29.0,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": ""
+}

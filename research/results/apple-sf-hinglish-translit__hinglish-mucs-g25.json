@@ -1,0 +1,8 @@
+{
+ "model": "apple-sf-hinglish-translit",
+ "set": "hinglish-mucs-g25",
+ "lang": "hi-en",
+ "error": "main/AppleASR.swift:42: Fatal error: hi-IN-translit: on-device recognition not available (would need Apple servers)",
+ "runtime": "Apple SFSpeechRecognizer (on-device)",
+ "licence": "macOS system API"
+}

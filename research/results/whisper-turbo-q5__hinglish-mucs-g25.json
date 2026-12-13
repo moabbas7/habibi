@@ -1,0 +1,23 @@
+{
+ "model": "whisper-turbo-q5",
+ "set": "hinglish-mucs-g25",
+ "lang": "hi-en",
+ "clips": 10,
+ "audio_s": 205.7,
+ "wall_s": 45.11,
+ "load_s": 0.0,
+ "rtf": 0.219,
+ "rtf_warm": 0.219,
+ "peak_rss_mb": 790,
+ "footprint_mb": 807,
+ "wer": 55.0,
+ "cer": 42.5,
+ "skel_wer": 41.9,
+ "skel_cer": 28.6,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 574,
+ "runtime": "whisper.cpp (Metal)",
+ "licence": "MIT",
+ "note": ""
+}

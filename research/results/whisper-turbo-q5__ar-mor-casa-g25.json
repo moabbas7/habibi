@@ -1,0 +1,21 @@
+{
+ "model": "whisper-turbo-q5",
+ "set": "ar-mor-casa-g25",
+ "lang": "ar",
+ "clips": 4,
+ "audio_s": 96.2,
+ "wall_s": 22.07,
+ "load_s": 0.0,
+ "rtf": 0.229,
+ "rtf_warm": 0.229,
+ "peak_rss_mb": 782,
+ "footprint_mb": 808,
+ "wer": 83.4,
+ "cer": 33.9,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 574,
+ "runtime": "whisper.cpp (Metal)",
+ "licence": "MIT",
+ "note": ""
+}

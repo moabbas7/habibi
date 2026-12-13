@@ -1,0 +1,23 @@
+{
+ "model": "hinglish-swift-int8",
+ "set": "hinglish-mucs-g25",
+ "lang": "hi-en",
+ "clips": 10,
+ "audio_s": 205.7,
+ "wall_s": 21.22,
+ "load_s": 0.36,
+ "rtf": 0.103,
+ "rtf_warm": 0.101,
+ "peak_rss_mb": 856,
+ "footprint_mb": 831,
+ "wer": 96.8,
+ "cer": 82.2,
+ "skel_wer": 38.9,
+ "skel_cer": 23.4,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 150,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0 (Oriserve)",
+ "note": "outputs romanized Hinglish"
+}

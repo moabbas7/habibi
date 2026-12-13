@@ -1,0 +1,21 @@
+{
+ "model": "whisper-turbo-ar-dialectal-q5",
+ "set": "ar-fleurs",
+ "lang": "ar",
+ "clips": 25,
+ "audio_s": 271.9,
+ "wall_s": 165.7,
+ "load_s": 0.0,
+ "rtf": 0.609,
+ "rtf_warm": 0.609,
+ "peak_rss_mb": 769,
+ "footprint_mb": 800,
+ "wer": 15.4,
+ "cer": 4.0,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 547,
+ "runtime": "whisper.cpp (Metal)",
+ "licence": "Apache-2.0 (training data licence unstated)",
+ "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"
+}

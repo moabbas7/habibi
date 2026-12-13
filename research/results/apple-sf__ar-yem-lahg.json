@@ -1,0 +1,8 @@
+{
+ "model": "apple-sf",
+ "set": "ar-yem-lahg",
+ "lang": "ar",
+ "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)",
+ "runtime": "Apple SFSpeechRecognizer (on-device)",
+ "licence": "macOS system API"
+}

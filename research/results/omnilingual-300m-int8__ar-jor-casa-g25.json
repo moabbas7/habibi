@@ -1,0 +1,21 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "ar-jor-casa-g25",
+ "lang": "ar",
+ "clips": 6,
+ "audio_s": 125.8,
+ "wall_s": 15.8,
+ "load_s": 0.42,
+ "rtf": 0.126,
+ "rtf_warm": 0.122,
+ "peak_rss_mb": 1113,
+ "footprint_mb": 1089,
+ "wer": 68.9,
+ "cer": 33.8,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": ""
+}

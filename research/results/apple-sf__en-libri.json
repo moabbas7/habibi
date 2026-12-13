@@ -1,0 +1,23 @@
+{
+ "model": "apple-sf",
+ "set": "en-libri",
+ "lang": "en",
+ "clips": 30,
+ "audio_s": 217.7,
+ "wall_s": 53.58,
+ "load_s": 0.14,
+ "rtf": 0.246,
+ "rtf_warm": 0.246,
+ "peak_rss_mb": 22,
+ "footprint_mb": 12,
+ "wer": 8.7,
+ "cer": 2.8,
+ "daemon_peak_mb": 324,
+ "daemons": [
+  "localspeechrecognition"
+ ],
+ "disk_mb": 0,
+ "runtime": "Apple SFSpeechRecognizer (on-device)",
+ "licence": "macOS system API",
+ "note": "macOS-only; work happens partly in system speech daemons"
+}

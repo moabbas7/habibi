@@ -1,0 +1,18 @@
+[Speaker 1 - Priya]: Okay sab log aa gaye? Chalo shuru karte hain. Aaj ka agenda simple hai, Diwali sale ka launch plan aur app ka payment bug.
+[Speaker 2 - Rohit]: Haan, main payment wale issue se start karta hoon. Pichle hafte se UPI payments mein around 4 percent failure aa raha hai, mostly PhonePe users ke saath. Humne logs check kiye, problem gateway ke timeout mein hai, hamari side pe nahi.
+[Speaker 1 - Priya]: Toh fix kya hai? Gateway wale kuch bol rahe hain?
+[Speaker 2 - Rohit]: Unhone bola hai ki next Tuesday tak patch aa jayega. Tab tak hum timeout ko 30 second se 60 second kar sakte hain, maine test kar liya hai, failure rate 1 percent tak aa jata hai.
+[Speaker 3 - Ananya]: Theek hai, toh timeout badha dete hain. Lekin customer support ko bhi batana padega, kyunki complaints bahut aa rahi hain.
+[Speaker 1 - Priya]: Done. Decision ye hai ki timeout 60 second karenge, aaj hi. Rohit, tum ye aaj shaam tak deploy kar dena. Ananya, support team ke liye ek short note bana do, kal subah tak.
+[Speaker 3 - Ananya]: Haan, kar dungi.
+[Speaker 1 - Priya]: Ab Diwali sale. Vikram, marketing ka kya status hai?
+[Speaker 4 - Vikram]: Dekho, budget pe thoda confusion tha. Pehle plan tha 5 lakh ka, lekin finance ne 3.5 lakh approve kiya hai. Toh humein Instagram aur YouTube mein se choose karna padega, dono pe full spend nahi ho payega.
+[Speaker 2 - Rohit]: Mere hisaab se Instagram better hai, hamare 70 percent users wahin se aate hain.
+[Speaker 4 - Vikram]: Data bhi yahi bolta hai. YouTube ka CAC almost double hai.
+[Speaker 1 - Priya]: Okay, toh final karte hain: Instagram pe focus, YouTube is baar skip. Sale 20 October se start hogi, 27 tak chalegi. Vikram, creatives ka final draft Friday tak share kar dena.
+[Speaker 4 - Vikram]: Friday tak ho jayega. Ek cheez aur, influencer wala idea bhi tha, uska kya?
+[Speaker 1 - Priya]: Woh abhi pending rakhte hain, budget clear hone ke baad next meeting mein decide karenge.
+[Speaker 3 - Ananya]: Aur app mein sale banner? Uske liye design chahiye hoga.
+[Speaker 1 - Priya]: Haan, Ananya tum design team se baat karke banner 15 October tak ready karwa do. Rohit uska release dekh lega.
+[Speaker 2 - Rohit]: Theek hai. Release 17 ko kar denge, testing ke liye do din chahiye.
+[Speaker 1 - Priya]: Perfect. Toh next sync Monday ko, same time. Thanks everyone.

@@ -1,0 +1,8 @@
+{
+ "model": "apple-sf",
+ "set": "kn-fleurs",
+ "lang": "kn",
+ "error": "main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for kn-IN",
+ "runtime": "Apple SFSpeechRecognizer (on-device)",
+ "licence": "macOS system API"
+}

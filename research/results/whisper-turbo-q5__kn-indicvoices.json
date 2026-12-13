@@ -1,0 +1,21 @@
+{
+ "model": "whisper-turbo-q5",
+ "set": "kn-indicvoices",
+ "lang": "kn",
+ "clips": 25,
+ "audio_s": 146.6,
+ "wall_s": 151.86,
+ "load_s": 0.0,
+ "rtf": 1.036,
+ "rtf_warm": 1.036,
+ "peak_rss_mb": 798,
+ "footprint_mb": 810,
+ "wer": 94.7,
+ "cer": 48.7,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 574,
+ "runtime": "whisper.cpp (Metal)",
+ "licence": "MIT",
+ "note": ""
+}

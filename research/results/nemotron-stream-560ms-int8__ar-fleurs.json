@@ -1,0 +1,21 @@
+{
+ "model": "nemotron-stream-560ms-int8",
+ "set": "ar-fleurs",
+ "lang": "ar",
+ "clips": 25,
+ "audio_s": 271.9,
+ "wall_s": 37.89,
+ "load_s": 0.78,
+ "rtf": 0.139,
+ "rtf_warm": 0.136,
+ "peak_rss_mb": 1204,
+ "footprint_mb": 1179,
+ "wer": 14.7,
+ "cer": 7.0,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 475,
+ "runtime": "sherpa-onnx streaming (CPU)",
+ "licence": "OpenMDW-1.1",
+ "note": "true streaming, 560 ms chunks"
+}

@@ -1,0 +1,23 @@
+{
+ "model": "indicconformer-int8",
+ "set": "hi-fleurs",
+ "lang": "hi",
+ "clips": 25,
+ "audio_s": 330.3,
+ "wall_s": 28.4,
+ "load_s": 0.46,
+ "rtf": 0.086,
+ "rtf_warm": 0.085,
+ "peak_rss_mb": 480,
+ "footprint_mb": 619,
+ "wer": 11.4,
+ "cer": 4.9,
+ "skel_wer": 8.6,
+ "skel_cer": 4.5,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 188,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "MIT (AI4Bharat); community ONNX export",
+ "note": "one ~188 MB model per language"
+}

@@ -1,0 +1,627 @@
+16:18:18 START ./get_model.sh qwen3-asr (attempt 1)
+16:21:00 DONE ./get_model.sh qwen3-asr
+16:21:00 START matrix (attempt 1)
+=== whisper-turbo-q5 on ar-egy-casa-g25
+{"model": "whisper-turbo-q5", "set": "ar-egy-casa-g25", "lang": "ar", "clips": 5, "audio_s": 110.2, "wall_s": 23.09, "load_s": 0.0, "rtf": 0.21, "rtf_warm": 0.21, "peak_rss_mb": 800, "footprint_mb": 807, "wer": 53.9, "cer": 23.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ar-fleurs
+{"model": "whisper-turbo-q5", "set": "ar-fleurs", "lang": "ar", "clips": 25, "audio_s": 271.9, "wall_s": 74.07, "load_s": 0.0, "rtf": 0.272, "rtf_warm": 0.272, "peak_rss_mb": 762, "footprint_mb": 805, "wer": 11.3, "cer": 2.7, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ar-irq-lahg
+{"model": "whisper-turbo-q5", "set": "ar-irq-lahg", "lang": "ar", "clips": 20, "audio_s": 362.7, "wall_s": 82.01, "load_s": 0.0, "rtf": 0.226, "rtf_warm": 0.226, "peak_rss_mb": 804, "footprint_mb": 807, "wer": 37.8, "cer": 15.3, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ar-jor-casa-g25
+{"model": "whisper-turbo-q5", "set": "ar-jor-casa-g25", "lang": "ar", "clips": 6, "audio_s": 125.8, "wall_s": 26.06, "load_s": 0.0, "rtf": 0.207, "rtf_warm": 0.207, "peak_rss_mb": 840, "footprint_mb": 809, "wer": 40.4, "cer": 14.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ar-mor-casa-g25
+{"model": "whisper-turbo-q5", "set": "ar-mor-casa-g25", "lang": "ar", "clips": 4, "audio_s": 96.2, "wall_s": 22.07, "load_s": 0.0, "rtf": 0.229, "rtf_warm": 0.229, "peak_rss_mb": 782, "footprint_mb": 808, "wer": 83.4, "cer": 33.9, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ar-sau-lahg
+{"model": "whisper-turbo-q5", "set": "ar-sau-lahg", "lang": "ar", "clips": 20, "audio_s": 302.6, "wall_s": 76.28, "load_s": 0.0, "rtf": 0.252, "rtf_warm": 0.252, "peak_rss_mb": 783, "footprint_mb": 807, "wer": 21.7, "cer": 8.1, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ar-sud-lahg
+{"model": "whisper-turbo-q5", "set": "ar-sud-lahg", "lang": "ar", "clips": 20, "audio_s": 339.8, "wall_s": 79.79, "load_s": 0.0, "rtf": 0.235, "rtf_warm": 0.235, "peak_rss_mb": 777, "footprint_mb": 808, "wer": 32.7, "cer": 13.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ar-uae-casa-g25
+{"model": "whisper-turbo-q5", "set": "ar-uae-casa-g25", "lang": "ar", "clips": 5, "audio_s": 109.6, "wall_s": 19.9, "load_s": 0.0, "rtf": 0.181, "rtf_warm": 0.181, "peak_rss_mb": 759, "footprint_mb": 809, "wer": 65.6, "cer": 37.4, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ar-yem-lahg
+{"model": "whisper-turbo-q5", "set": "ar-yem-lahg", "lang": "ar", "clips": 20, "audio_s": 341.3, "wall_s": 64.94, "load_s": 0.0, "rtf": 0.19, "rtf_warm": 0.19, "peak_rss_mb": 766, "footprint_mb": 808, "wer": 30.6, "cer": 14.7, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on hi-fleurs
+{"model": "whisper-turbo-q5", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 122.9, "load_s": 0.0, "rtf": 0.372, "rtf_warm": 0.372, "peak_rss_mb": 771, "footprint_mb": 809, "wer": 31.8, "cer": 15.1, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on hi-indicvoices
+Traceback (most recent call last):
+  File "/Users/moabbas7/Projects/habibi/research/run_matrix.py", line 39, in <module>
+    main(sys.argv[1:] or DEFAULT)
+  File "/Users/moabbas7/Projects/habibi/research/run_matrix.py", line 34, in main
+    bench(m, s)
+  File "/Users/moabbas7/Projects/habibi/research/bench.py", line 123, in bench
+    p, wall, rss, fp = run_timed(cmd, spec.get("daemon_pattern"))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/moabbas7/Projects/habibi/research/bench.py", line 69, in run_timed
+    p = guard.run(["/usr/bin/time", "-l", *cmd], **kw)   # stops cleanly on disk/memory limits
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/moabbas7/Projects/habibi/research/guard.py", line 113, in run
+    out, err = p.communicate()
+               ^^^^^^^^^^^^^^^
+  File "/Users/moabbas7/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/moabbas7/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/subprocess.py", line 2153, in _communicate
+    stdout = self._translate_newlines(stdout,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/moabbas7/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/subprocess.py", line 1086, in _translate_newlines
+    data = data.decode(encoding, errors)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 3733-3734: invalid continuation byte
+16:32:35 FAILED matrix (exit 1), continuing
+16:32:35 START ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25; ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8; ./get_model.sh --rm sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11; ./get_model.sh --rm sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05; ./get_model.sh --rm ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin (attempt 1)
+16:32:35 DONE ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25; ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8; ./get_model.sh --rm sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11; ./get_model.sh --rm sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05; ./get_model.sh --rm ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin
+16:32:35 START ./get_model.sh itf-env (attempt 1)
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Fetching 15 files:   7%|▋         | 1/15 [00:00<00:07,  1.84it/s]Fetching 15 files:  13%|█▎        | 2/15 [00:00<00:03,  3.36it/s]Fetching 15 files:  40%|████      | 6/15 [00:00<00:00, 11.04it/s]Fetching 15 files:  60%|██████    | 9/15 [00:00<00:00, 13.60it/s]Fetching 15 files:  80%|████████  | 12/15 [00:01<00:00,  8.38it/s]Fetching 15 files:  93%|█████████▎| 14/15 [00:01<00:00,  9.15it/s]Fetching 15 files:  93%|█████████▎| 14/15 [00:20<00:00,  9.15it/s]Fetching 15 files: 100%|██████████| 15/15 [13:22<00:00, 130.35s/it]Fetching 15 files: 100%|██████████| 15/15 [13:22<00:00, 53.48s/it] 
+16:46:31 DONE ./get_model.sh itf-env
+16:46:31 START itflex (attempt 1)
+=== itflex-native on ar-egy-casa-g25
+skip itflex-native on ar-egy-casa-g25: language not supported by model
+=== itflex-native on ar-fleurs
+skip itflex-native on ar-fleurs: language not supported by model
+=== itflex-native on ar-irq-lahg
+skip itflex-native on ar-irq-lahg: language not supported by model
+=== itflex-native on ar-jor-casa-g25
+skip itflex-native on ar-jor-casa-g25: language not supported by model
+=== itflex-native on ar-mor-casa-g25
+skip itflex-native on ar-mor-casa-g25: language not supported by model
+=== itflex-native on ar-sau-lahg
+skip itflex-native on ar-sau-lahg: language not supported by model
+=== itflex-native on ar-sud-lahg
+skip itflex-native on ar-sud-lahg: language not supported by model
+=== itflex-native on ar-uae-casa-g25
+skip itflex-native on ar-uae-casa-g25: language not supported by model
+=== itflex-native on ar-yem-lahg
+skip itflex-native on ar-yem-lahg: language not supported by model
+=== itflex-native on en-libri
+skip itflex-native on en-libri: language not supported by model
+=== itflex-native on hi-fleurs
+
+[guard] STOPPED: macOS memory pressure is critical. Nothing else will start; free space or memory, then re-run.
+16:47:02 GUARD TRIPPED itflex
+16:47:03 START itflex (attempt 2)
+=== itflex-native on ar-egy-casa-g25
+skip itflex-native on ar-egy-casa-g25: language not supported by model
+=== itflex-native on ar-fleurs
+skip itflex-native on ar-fleurs: language not supported by model
+=== itflex-native on ar-irq-lahg
+skip itflex-native on ar-irq-lahg: language not supported by model
+=== itflex-native on ar-jor-casa-g25
+skip itflex-native on ar-jor-casa-g25: language not supported by model
+=== itflex-native on ar-mor-casa-g25
+skip itflex-native on ar-mor-casa-g25: language not supported by model
+=== itflex-native on ar-sau-lahg
+skip itflex-native on ar-sau-lahg: language not supported by model
+=== itflex-native on ar-sud-lahg
+skip itflex-native on ar-sud-lahg: language not supported by model
+=== itflex-native on ar-uae-casa-g25
+skip itflex-native on ar-uae-casa-g25: language not supported by model
+=== itflex-native on ar-yem-lahg
+skip itflex-native on ar-yem-lahg: language not supported by model
+=== itflex-native on en-libri
+skip itflex-native on en-libri: language not supported by model
+=== itflex-native on hi-fleurs
+
+[guard] STOPPED: macOS memory pressure is critical. Nothing else will start; free space or memory, then re-run.
+16:47:39 GUARD TRIPPED itflex
+16:47:39 STOP: guard tripped twice on itflex
+16:48:38 START ./get_model.sh qwen3-asr (attempt 1)
+16:52:26 START ./get_model.sh cohere-nano (attempt 1)
+16:53:53 DONE ./get_model.sh cohere-nano
+16:53:53 START ./get_model.sh nemotron (attempt 1)
+16:55:11 DONE ./get_model.sh nemotron
+16:55:11 START ./get_model.sh omnilingual (attempt 1)
+16:56:00 DONE ./get_model.sh omnilingual
+16:56:00 START ./get_model.sh whisper-ar-dialectal (attempt 1)
+16:57:35 DONE ./get_model.sh whisper-ar-dialectal
+16:57:35 START matrix (attempt 1)
+=== whisper-turbo-q5 on hi-indicvoices
+{"model": "whisper-turbo-q5", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 96.06, "load_s": 0.0, "rtf": 0.578, "rtf_warm": 0.578, "peak_rss_mb": 812, "footprint_mb": 812, "wer": 41.2, "cer": 24.4, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on hinglish-mucs-g25
+{"model": "whisper-turbo-q5", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 45.11, "load_s": 0.0, "rtf": 0.219, "rtf_warm": 0.219, "peak_rss_mb": 790, "footprint_mb": 807, "wer": 55.0, "cer": 42.5, "skel_wer": 41.9, "skel_cer": 28.6, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on kn-fleurs
+{"model": "whisper-turbo-q5", "set": "kn-fleurs", "lang": "kn", "clips": 25, "audio_s": 326.3, "wall_s": 294.83, "load_s": 0.0, "rtf": 0.903, "rtf_warm": 0.903, "peak_rss_mb": 849, "footprint_mb": 808, "wer": 65.5, "cer": 25.2, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on kn-indicvoices
+{"model": "whisper-turbo-q5", "set": "kn-indicvoices", "lang": "kn", "clips": 25, "audio_s": 146.6, "wall_s": 151.86, "load_s": 0.0, "rtf": 1.036, "rtf_warm": 1.036, "peak_rss_mb": 798, "footprint_mb": 810, "wer": 94.7, "cer": 48.7, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ta-fleurs
+{"model": "whisper-turbo-q5", "set": "ta-fleurs", "lang": "ta", "clips": 25, "audio_s": 284.8, "wall_s": 97.53, "load_s": 0.0, "rtf": 0.342, "rtf_warm": 0.342, "peak_rss_mb": 779, "footprint_mb": 808, "wer": 70.6, "cer": 19.9, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-q5 on ta-indicvoices
+{"model": "whisper-turbo-q5", "set": "ta-indicvoices", "lang": "ta", "clips": 25, "audio_s": 154.2, "wall_s": 148.82, "load_s": 0.0, "rtf": 0.965, "rtf_warm": 0.965, "peak_rss_mb": 850, "footprint_mb": 813, "wer": 90.7, "cer": 52.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+=== whisper-turbo-ar-dialectal-q5 on ar-irq-lahg
+{"model": "whisper-turbo-ar-dialectal-q5", "set": "ar-irq-lahg", "lang": "ar", "clips": 20, "audio_s": 362.7, "wall_s": 76.61, "load_s": 0.0, "rtf": 0.211, "rtf_warm": 0.211, "peak_rss_mb": 832, "footprint_mb": 813, "wer": 18.4, "cer": 5.1, "daemon_peak_mb": null, "daemons": null, "disk_mb": 547, "runtime": "whisper.cpp (Metal)", "licence": "Apache-2.0 (training data licence unstated)", "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"}
+=== whisper-turbo-ar-dialectal-q5 on ar-sau-lahg
+{"model": "whisper-turbo-ar-dialectal-q5", "set": "ar-sau-lahg", "lang": "ar", "clips": 20, "audio_s": 302.6, "wall_s": 69.63, "load_s": 0.0, "rtf": 0.23, "rtf_warm": 0.23, "peak_rss_mb": 771, "footprint_mb": 809, "wer": 9.6, "cer": 3.3, "daemon_peak_mb": null, "daemons": null, "disk_mb": 547, "runtime": "whisper.cpp (Metal)", "licence": "Apache-2.0 (training data licence unstated)", "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"}
+=== whisper-turbo-ar-dialectal-q5 on ar-sud-lahg
+{"model": "whisper-turbo-ar-dialectal-q5", "set": "ar-sud-lahg", "lang": "ar", "clips": 20, "audio_s": 339.8, "wall_s": 80.6, "load_s": 0.0, "rtf": 0.237, "rtf_warm": 0.237, "peak_rss_mb": 840, "footprint_mb": 806, "wer": 23.8, "cer": 10.1, "daemon_peak_mb": null, "daemons": null, "disk_mb": 547, "runtime": "whisper.cpp (Metal)", "licence": "Apache-2.0 (training data licence unstated)", "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"}
+=== whisper-turbo-ar-dialectal-q5 on ar-uae-casa-g25
+{"model": "whisper-turbo-ar-dialectal-q5", "set": "ar-uae-casa-g25", "lang": "ar", "clips": 5, "audio_s": 109.6, "wall_s": 21.1, "load_s": 0.0, "rtf": 0.192, "rtf_warm": 0.192, "peak_rss_mb": 757, "footprint_mb": 797, "wer": 51.8, "cer": 18.9, "daemon_peak_mb": null, "daemons": null, "disk_mb": 547, "runtime": "whisper.cpp (Metal)", "licence": "Apache-2.0 (training data licence unstated)", "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"}
+=== whisper-turbo-ar-dialectal-q5 on ar-yem-lahg
+{"model": "whisper-turbo-ar-dialectal-q5", "set": "ar-yem-lahg", "lang": "ar", "clips": 20, "audio_s": 341.3, "wall_s": 66.52, "load_s": 0.0, "rtf": 0.195, "rtf_warm": 0.195, "peak_rss_mb": 810, "footprint_mb": 809, "wer": 23.6, "cer": 8.2, "daemon_peak_mb": null, "daemons": null, "disk_mb": 547, "runtime": "whisper.cpp (Metal)", "licence": "Apache-2.0 (training data licence unstated)", "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"}
+=== whisper-turbo-ar-dialectal-q5 on en-libri
+skip whisper-turbo-ar-dialectal-q5 on en-libri: language not supported by model
+=== whisper-turbo-ar-dialectal-q5 on hi-fleurs
+skip whisper-turbo-ar-dialectal-q5 on hi-fleurs: language not supported by model
+=== whisper-turbo-ar-dialectal-q5 on hi-indicvoices
+skip whisper-turbo-ar-dialectal-q5 on hi-indicvoices: language not supported by model
+=== whisper-turbo-ar-dialectal-q5 on hinglish-mucs-g25
+skip whisper-turbo-ar-dialectal-q5 on hinglish-mucs-g25: language not supported by model
+=== whisper-turbo-ar-dialectal-q5 on kn-fleurs
+skip whisper-turbo-ar-dialectal-q5 on kn-fleurs: language not supported by model
+=== whisper-turbo-ar-dialectal-q5 on kn-indicvoices
+skip whisper-turbo-ar-dialectal-q5 on kn-indicvoices: language not supported by model
+=== whisper-turbo-ar-dialectal-q5 on ta-fleurs
+skip whisper-turbo-ar-dialectal-q5 on ta-fleurs: language not supported by model
+=== whisper-turbo-ar-dialectal-q5 on ta-indicvoices
+skip whisper-turbo-ar-dialectal-q5 on ta-indicvoices: language not supported by model
+=== parakeet-v2-int8 on ar-egy-casa-g25
+skip parakeet-v2-int8 on ar-egy-casa-g25: language not supported by model
+=== parakeet-v2-int8 on ar-fleurs
+skip parakeet-v2-int8 on ar-fleurs: language not supported by model
+=== parakeet-v2-int8 on ar-irq-lahg
+skip parakeet-v2-int8 on ar-irq-lahg: language not supported by model
+=== parakeet-v2-int8 on ar-jor-casa-g25
+skip parakeet-v2-int8 on ar-jor-casa-g25: language not supported by model
+=== parakeet-v2-int8 on ar-mor-casa-g25
+skip parakeet-v2-int8 on ar-mor-casa-g25: language not supported by model
+=== parakeet-v2-int8 on ar-sau-lahg
+skip parakeet-v2-int8 on ar-sau-lahg: language not supported by model
+=== parakeet-v2-int8 on ar-sud-lahg
+skip parakeet-v2-int8 on ar-sud-lahg: language not supported by model
+=== parakeet-v2-int8 on ar-uae-casa-g25
+skip parakeet-v2-int8 on ar-uae-casa-g25: language not supported by model
+=== parakeet-v2-int8 on ar-yem-lahg
+skip parakeet-v2-int8 on ar-yem-lahg: language not supported by model
+=== parakeet-v2-int8 on hi-fleurs
+skip parakeet-v2-int8 on hi-fleurs: language not supported by model
+=== parakeet-v2-int8 on hi-indicvoices
+skip parakeet-v2-int8 on hi-indicvoices: language not supported by model
+=== parakeet-v2-int8 on hinglish-mucs-g25
+skip parakeet-v2-int8 on hinglish-mucs-g25: language not supported by model
+=== parakeet-v2-int8 on kn-fleurs
+skip parakeet-v2-int8 on kn-fleurs: language not supported by model
+=== parakeet-v2-int8 on kn-indicvoices
+skip parakeet-v2-int8 on kn-indicvoices: language not supported by model
+=== parakeet-v2-int8 on ta-fleurs
+skip parakeet-v2-int8 on ta-fleurs: language not supported by model
+=== parakeet-v2-int8 on ta-indicvoices
+skip parakeet-v2-int8 on ta-indicvoices: language not supported by model
+=== cohere-nano-int8 on ar-egy-casa-g25
+FAILED {"model": "cohere-nano-int8", "set": "ar-egy-casa-g25", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-fleurs
+FAILED {"model": "cohere-nano-int8", "set": "ar-fleurs", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-irq-lahg
+FAILED {"model": "cohere-nano-int8", "set": "ar-irq-lahg", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-jor-casa-g25
+FAILED {"model": "cohere-nano-int8", "set": "ar-jor-casa-g25", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-mor-casa-g25
+FAILED {"model": "cohere-nano-int8", "set": "ar-mor-casa-g25", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-sau-lahg
+FAILED {"model": "cohere-nano-int8", "set": "ar-sau-lahg", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-sud-lahg
+FAILED {"model": "cohere-nano-int8", "set": "ar-sud-lahg", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-uae-casa-g25
+FAILED {"model": "cohere-nano-int8", "set": "ar-uae-casa-g25", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-yem-lahg
+FAILED {"model": "cohere-nano-int8", "set": "ar-yem-lahg", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on en-libri
+FAILED {"model": "cohere-nano-int8", "set": "en-libri", "lang": "en", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on hi-fleurs
+FAILED {"model": "cohere-nano-int8", "set": "hi-fleurs", "lang": "hi", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on hi-indicvoices
+FAILED {"model": "cohere-nano-int8", "set": "hi-indicvoices", "lang": "hi", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on hinglish-mucs-g25
+FAILED {"model": "cohere-nano-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on kn-fleurs
+skip cohere-nano-int8 on kn-fleurs: language not supported by model
+=== cohere-nano-int8 on kn-indicvoices
+skip cohere-nano-int8 on kn-indicvoices: language not supported by model
+=== cohere-nano-int8 on ta-fleurs
+skip cohere-nano-int8 on ta-fleurs: language not supported by model
+=== cohere-nano-int8 on ta-indicvoices
+skip cohere-nano-int8 on ta-indicvoices: language not supported by model
+=== nemotron-stream-560ms-int8 on ar-egy-casa-g25
+{"model": "nemotron-stream-560ms-int8", "set": "ar-egy-casa-g25", "lang": "ar", "clips": 5, "audio_s": 110.2, "wall_s": 15.19, "load_s": 0.96, "rtf": 0.138, "rtf_warm": 0.129, "peak_rss_mb": 1077, "footprint_mb": 1175, "wer": 60.5, "cer": 32.7, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on ar-fleurs
+{"model": "nemotron-stream-560ms-int8", "set": "ar-fleurs", "lang": "ar", "clips": 25, "audio_s": 271.9, "wall_s": 37.89, "load_s": 0.78, "rtf": 0.139, "rtf_warm": 0.136, "peak_rss_mb": 1204, "footprint_mb": 1179, "wer": 14.7, "cer": 7.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on ar-irq-lahg
+{"model": "nemotron-stream-560ms-int8", "set": "ar-irq-lahg", "lang": "ar", "clips": 20, "audio_s": 362.7, "wall_s": 50.82, "load_s": 0.81, "rtf": 0.14, "rtf_warm": 0.138, "peak_rss_mb": 1175, "footprint_mb": 1176, "wer": 42.1, "cer": 13.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on ar-jor-casa-g25
+{"model": "nemotron-stream-560ms-int8", "set": "ar-jor-casa-g25", "lang": "ar", "clips": 6, "audio_s": 125.8, "wall_s": 17.83, "load_s": 0.79, "rtf": 0.142, "rtf_warm": 0.136, "peak_rss_mb": 1198, "footprint_mb": 1175, "wer": 52.5, "cer": 22.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on ar-mor-casa-g25
+{"model": "nemotron-stream-560ms-int8", "set": "ar-mor-casa-g25", "lang": "ar", "clips": 4, "audio_s": 96.2, "wall_s": 13.7, "load_s": 0.79, "rtf": 0.142, "rtf_warm": 0.134, "peak_rss_mb": 1200, "footprint_mb": 1175, "wer": 86.4, "cer": 46.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on ar-sau-lahg
+{"model": "nemotron-stream-560ms-int8", "set": "ar-sau-lahg", "lang": "ar", "clips": 20, "audio_s": 302.6, "wall_s": 42.95, "load_s": 0.79, "rtf": 0.142, "rtf_warm": 0.139, "peak_rss_mb": 1199, "footprint_mb": 1176, "wer": 26.4, "cer": 9.6, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on ar-sud-lahg
+{"model": "nemotron-stream-560ms-int8", "set": "ar-sud-lahg", "lang": "ar", "clips": 20, "audio_s": 339.8, "wall_s": 47.29, "load_s": 0.8, "rtf": 0.139, "rtf_warm": 0.137, "peak_rss_mb": 1143, "footprint_mb": 1178, "wer": 39.0, "cer": 18.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on ar-uae-casa-g25
+{"model": "nemotron-stream-560ms-int8", "set": "ar-uae-casa-g25", "lang": "ar", "clips": 5, "audio_s": 109.6, "wall_s": 16.19, "load_s": 0.8, "rtf": 0.148, "rtf_warm": 0.14, "peak_rss_mb": 1199, "footprint_mb": 1176, "wer": 64.9, "cer": 27.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on ar-yem-lahg
+{"model": "nemotron-stream-560ms-int8", "set": "ar-yem-lahg", "lang": "ar", "clips": 20, "audio_s": 341.3, "wall_s": 47.71, "load_s": 0.78, "rtf": 0.14, "rtf_warm": 0.138, "peak_rss_mb": 1203, "footprint_mb": 1178, "wer": 34.6, "cer": 13.6, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on en-libri
+{"model": "nemotron-stream-560ms-int8", "set": "en-libri", "lang": "en", "clips": 30, "audio_s": 217.7, "wall_s": 32.89, "load_s": 0.8, "rtf": 0.151, "rtf_warm": 0.147, "peak_rss_mb": 1179, "footprint_mb": 1179, "wer": 4.3, "cer": 1.3, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on hi-fleurs
+{"model": "nemotron-stream-560ms-int8", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 46.48, "load_s": 0.9, "rtf": 0.141, "rtf_warm": 0.138, "peak_rss_mb": 1072, "footprint_mb": 1180, "wer": 14.3, "cer": 6.7, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on hi-indicvoices
+{"model": "nemotron-stream-560ms-int8", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 25.17, "load_s": 0.78, "rtf": 0.152, "rtf_warm": 0.147, "peak_rss_mb": 1202, "footprint_mb": 1179, "wer": 30.2, "cer": 19.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on hinglish-mucs-g25
+{"model": "nemotron-stream-560ms-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 28.78, "load_s": 0.79, "rtf": 0.14, "rtf_warm": 0.136, "peak_rss_mb": 1203, "footprint_mb": 1178, "wer": 54.7, "cer": 48.9, "skel_wer": 38.1, "skel_cer": 23.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 475, "runtime": "sherpa-onnx streaming (CPU)", "licence": "OpenMDW-1.1", "note": "true streaming, 560 ms chunks"}
+=== nemotron-stream-560ms-int8 on kn-fleurs
+skip nemotron-stream-560ms-int8 on kn-fleurs: language not supported by model
+=== nemotron-stream-560ms-int8 on kn-indicvoices
+skip nemotron-stream-560ms-int8 on kn-indicvoices: language not supported by model
+=== nemotron-stream-560ms-int8 on ta-fleurs
+skip nemotron-stream-560ms-int8 on ta-fleurs: language not supported by model
+=== nemotron-stream-560ms-int8 on ta-indicvoices
+skip nemotron-stream-560ms-int8 on ta-indicvoices: language not supported by model
+=== omnilingual-300m-int8 on ar-egy-casa-g25
+{"model": "omnilingual-300m-int8", "set": "ar-egy-casa-g25", "lang": "ar", "clips": 5, "audio_s": 110.2, "wall_s": 11.48, "load_s": 0.45, "rtf": 0.104, "rtf_warm": 0.1, "peak_rss_mb": 1098, "footprint_mb": 1073, "wer": 79.6, "cer": 46.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ar-fleurs
+{"model": "omnilingual-300m-int8", "set": "ar-fleurs", "lang": "ar", "clips": 25, "audio_s": 271.9, "wall_s": 24.39, "load_s": 0.41, "rtf": 0.09, "rtf_warm": 0.088, "peak_rss_mb": 1243, "footprint_mb": 1218, "wer": 25.7, "cer": 6.2, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ar-irq-lahg
+{"model": "omnilingual-300m-int8", "set": "ar-irq-lahg", "lang": "ar", "clips": 20, "audio_s": 362.7, "wall_s": 35.49, "load_s": 0.41, "rtf": 0.098, "rtf_warm": 0.097, "peak_rss_mb": 1299, "footprint_mb": 1274, "wer": 87.2, "cer": 58.7, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ar-jor-casa-g25
+{"model": "omnilingual-300m-int8", "set": "ar-jor-casa-g25", "lang": "ar", "clips": 6, "audio_s": 125.8, "wall_s": 15.8, "load_s": 0.42, "rtf": 0.126, "rtf_warm": 0.122, "peak_rss_mb": 1113, "footprint_mb": 1089, "wer": 68.9, "cer": 33.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ar-mor-casa-g25
+{"model": "omnilingual-300m-int8", "set": "ar-mor-casa-g25", "lang": "ar", "clips": 4, "audio_s": 96.2, "wall_s": 13.83, "load_s": 0.45, "rtf": 0.144, "rtf_warm": 0.139, "peak_rss_mb": 1097, "footprint_mb": 1072, "wer": 98.0, "cer": 83.6, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ar-sau-lahg
+{"model": "omnilingual-300m-int8", "set": "ar-sau-lahg", "lang": "ar", "clips": 20, "audio_s": 302.6, "wall_s": 39.06, "load_s": 0.44, "rtf": 0.129, "rtf_warm": 0.128, "peak_rss_mb": 1363, "footprint_mb": 1338, "wer": 68.2, "cer": 36.9, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ar-sud-lahg
+{"model": "omnilingual-300m-int8", "set": "ar-sud-lahg", "lang": "ar", "clips": 20, "audio_s": 339.8, "wall_s": 45.18, "load_s": 0.43, "rtf": 0.133, "rtf_warm": 0.132, "peak_rss_mb": 1184, "footprint_mb": 1159, "wer": 63.8, "cer": 43.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ar-uae-casa-g25
+{"model": "omnilingual-300m-int8", "set": "ar-uae-casa-g25", "lang": "ar", "clips": 5, "audio_s": 109.6, "wall_s": 15.03, "load_s": 0.44, "rtf": 0.137, "rtf_warm": 0.133, "peak_rss_mb": 1109, "footprint_mb": 1085, "wer": 81.9, "cer": 40.2, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ar-yem-lahg
+{"model": "omnilingual-300m-int8", "set": "ar-yem-lahg", "lang": "ar", "clips": 20, "audio_s": 341.3, "wall_s": 44.68, "load_s": 0.44, "rtf": 0.131, "rtf_warm": 0.13, "peak_rss_mb": 1248, "footprint_mb": 1284, "wer": 57.9, "cer": 35.4, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on en-libri
+{"model": "omnilingual-300m-int8", "set": "en-libri", "lang": "en", "clips": 30, "audio_s": 217.7, "wall_s": 25.24, "load_s": 0.42, "rtf": 0.116, "rtf_warm": 0.114, "peak_rss_mb": 1201, "footprint_mb": 1176, "wer": 5.3, "cer": 1.7, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on hi-fleurs
+{"model": "omnilingual-300m-int8", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 40.89, "load_s": 0.45, "rtf": 0.124, "rtf_warm": 0.122, "peak_rss_mb": 1255, "footprint_mb": 1203, "wer": 24.1, "cer": 7.9, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on hi-indicvoices
+{"model": "omnilingual-300m-int8", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 19.72, "load_s": 0.46, "rtf": 0.119, "rtf_warm": 0.116, "peak_rss_mb": 1183, "footprint_mb": 1190, "wer": 40.7, "cer": 19.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on hinglish-mucs-g25
+{"model": "omnilingual-300m-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 27.74, "load_s": 0.43, "rtf": 0.135, "rtf_warm": 0.133, "peak_rss_mb": 1389, "footprint_mb": 1368, "wer": 63.5, "cer": 48.5, "skel_wer": 50.3, "skel_cer": 29.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on kn-fleurs
+{"model": "omnilingual-300m-int8", "set": "kn-fleurs", "lang": "kn", "clips": 25, "audio_s": 326.3, "wall_s": 39.32, "load_s": 0.45, "rtf": 0.12, "rtf_warm": 0.119, "peak_rss_mb": 1262, "footprint_mb": 1237, "wer": 35.8, "cer": 6.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on kn-indicvoices
+{"model": "omnilingual-300m-int8", "set": "kn-indicvoices", "lang": "kn", "clips": 25, "audio_s": 146.6, "wall_s": 17.37, "load_s": 0.46, "rtf": 0.118, "rtf_warm": 0.115, "peak_rss_mb": 1080, "footprint_mb": 1059, "wer": 86.5, "cer": 46.4, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ta-fleurs
+{"model": "omnilingual-300m-int8", "set": "ta-fleurs", "lang": "ta", "clips": 25, "audio_s": 284.8, "wall_s": 34.1, "load_s": 0.44, "rtf": 0.12, "rtf_warm": 0.118, "peak_rss_mb": 1064, "footprint_mb": 1266, "wer": 49.0, "cer": 10.9, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== omnilingual-300m-int8 on ta-indicvoices
+{"model": "omnilingual-300m-int8", "set": "ta-indicvoices", "lang": "ta", "clips": 25, "audio_s": 154.2, "wall_s": 17.72, "load_s": 0.42, "rtf": 0.115, "rtf_warm": 0.112, "peak_rss_mb": 1047, "footprint_mb": 1023, "wer": 89.3, "cer": 44.6, "daemon_peak_mb": null, "daemons": null, "disk_mb": 292, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-egy-casa-g25
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "ar-egy-casa-g25", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-fleurs
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "ar-fleurs", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-irq-lahg
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "ar-irq-lahg", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-jor-casa-g25
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "ar-jor-casa-g25", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-mor-casa-g25
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "ar-mor-casa-g25", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-sau-lahg
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "ar-sau-lahg", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-sud-lahg
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "ar-sud-lahg", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-uae-casa-g25
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "ar-uae-casa-g25", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-yem-lahg
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "ar-yem-lahg", "lang": "ar", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on en-libri
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "en-libri", "lang": "en", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on hi-fleurs
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "hi-fleurs", "lang": "hi", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on hi-indicvoices
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "hi-indicvoices", "lang": "hi", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on hinglish-mucs-g25
+FAILED {"model": "qwen3-asr-0.6b-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "error": "    raise FileNotFoundError(f\"{pats} in {d}\")", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on kn-fleurs
+skip qwen3-asr-0.6b-int8 on kn-fleurs: language not supported by model
+=== qwen3-asr-0.6b-int8 on kn-indicvoices
+skip qwen3-asr-0.6b-int8 on kn-indicvoices: language not supported by model
+=== qwen3-asr-0.6b-int8 on ta-fleurs
+skip qwen3-asr-0.6b-int8 on ta-fleurs: language not supported by model
+=== qwen3-asr-0.6b-int8 on ta-indicvoices
+skip qwen3-asr-0.6b-int8 on ta-indicvoices: language not supported by model
+=== indicconformer-int8 on ar-egy-casa-g25
+skip indicconformer-int8 on ar-egy-casa-g25: language not supported by model
+=== indicconformer-int8 on ar-fleurs
+skip indicconformer-int8 on ar-fleurs: language not supported by model
+=== indicconformer-int8 on ar-irq-lahg
+skip indicconformer-int8 on ar-irq-lahg: language not supported by model
+=== indicconformer-int8 on ar-jor-casa-g25
+skip indicconformer-int8 on ar-jor-casa-g25: language not supported by model
+=== indicconformer-int8 on ar-mor-casa-g25
+skip indicconformer-int8 on ar-mor-casa-g25: language not supported by model
+=== indicconformer-int8 on ar-sau-lahg
+skip indicconformer-int8 on ar-sau-lahg: language not supported by model
+=== indicconformer-int8 on ar-sud-lahg
+skip indicconformer-int8 on ar-sud-lahg: language not supported by model
+=== indicconformer-int8 on ar-uae-casa-g25
+skip indicconformer-int8 on ar-uae-casa-g25: language not supported by model
+=== indicconformer-int8 on ar-yem-lahg
+skip indicconformer-int8 on ar-yem-lahg: language not supported by model
+=== indicconformer-int8 on en-libri
+skip indicconformer-int8 on en-libri: language not supported by model
+=== indicconformer-int8 on hi-indicvoices
+{"model": "indicconformer-int8", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 6.66, "load_s": 0.24, "rtf": 0.04, "rtf_warm": 0.039, "peak_rss_mb": 640, "footprint_mb": 614, "wer": 18.9, "cer": 8.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 188, "runtime": "sherpa-onnx (CPU)", "licence": "MIT (AI4Bharat); community ONNX export", "note": "one ~188 MB model per language"}
+=== indicconformer-int8 on hinglish-mucs-g25
+{"model": "indicconformer-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 8.88, "load_s": 0.24, "rtf": 0.043, "rtf_warm": 0.042, "peak_rss_mb": 686, "footprint_mb": 661, "wer": 58.4, "cer": 49.9, "skel_wer": 44.1, "skel_cer": 28.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 188, "runtime": "sherpa-onnx (CPU)", "licence": "MIT (AI4Bharat); community ONNX export", "note": "one ~188 MB model per language"}
+=== indicconformer-int8 on kn-indicvoices
+{"model": "indicconformer-int8", "set": "kn-indicvoices", "lang": "kn", "clips": 25, "audio_s": 146.6, "wall_s": 6.04, "load_s": 0.27, "rtf": 0.041, "rtf_warm": 0.039, "peak_rss_mb": 654, "footprint_mb": 629, "wer": 42.9, "cer": 11.1, "daemon_peak_mb": null, "daemons": null, "disk_mb": 188, "runtime": "sherpa-onnx (CPU)", "licence": "MIT (AI4Bharat); community ONNX export", "note": "one ~188 MB model per language"}
+=== indicconformer-int8 on ta-indicvoices
+{"model": "indicconformer-int8", "set": "ta-indicvoices", "lang": "ta", "clips": 25, "audio_s": 154.2, "wall_s": 6.19, "load_s": 0.27, "rtf": 0.04, "rtf_warm": 0.038, "peak_rss_mb": 605, "footprint_mb": 580, "wer": 37.3, "cer": 9.9, "daemon_peak_mb": null, "daemons": null, "disk_mb": 188, "runtime": "sherpa-onnx (CPU)", "licence": "MIT (AI4Bharat); community ONNX export", "note": "one ~188 MB model per language"}
+=== hinglish-swift-int8 on ar-egy-casa-g25
+skip hinglish-swift-int8 on ar-egy-casa-g25: language not supported by model
+=== hinglish-swift-int8 on ar-fleurs
+skip hinglish-swift-int8 on ar-fleurs: language not supported by model
+=== hinglish-swift-int8 on ar-irq-lahg
+skip hinglish-swift-int8 on ar-irq-lahg: language not supported by model
+=== hinglish-swift-int8 on ar-jor-casa-g25
+skip hinglish-swift-int8 on ar-jor-casa-g25: language not supported by model
+=== hinglish-swift-int8 on ar-mor-casa-g25
+skip hinglish-swift-int8 on ar-mor-casa-g25: language not supported by model
+=== hinglish-swift-int8 on ar-sau-lahg
+skip hinglish-swift-int8 on ar-sau-lahg: language not supported by model
+=== hinglish-swift-int8 on ar-sud-lahg
+skip hinglish-swift-int8 on ar-sud-lahg: language not supported by model
+=== hinglish-swift-int8 on ar-uae-casa-g25
+skip hinglish-swift-int8 on ar-uae-casa-g25: language not supported by model
+=== hinglish-swift-int8 on ar-yem-lahg
+skip hinglish-swift-int8 on ar-yem-lahg: language not supported by model
+=== hinglish-swift-int8 on en-libri
+skip hinglish-swift-int8 on en-libri: language not supported by model
+=== hinglish-swift-int8 on hi-fleurs
+skip hinglish-swift-int8 on hi-fleurs: language not supported by model
+=== hinglish-swift-int8 on hi-indicvoices
+skip hinglish-swift-int8 on hi-indicvoices: language not supported by model
+=== hinglish-swift-int8 on hinglish-mucs-g25
+{"model": "hinglish-swift-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 21.22, "load_s": 0.36, "rtf": 0.103, "rtf_warm": 0.101, "peak_rss_mb": 856, "footprint_mb": 831, "wer": 96.8, "cer": 82.2, "skel_wer": 38.9, "skel_cer": 23.4, "daemon_peak_mb": null, "daemons": null, "disk_mb": 150, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0 (Oriserve)", "note": "outputs romanized Hinglish"}
+=== hinglish-swift-int8 on kn-fleurs
+skip hinglish-swift-int8 on kn-fleurs: language not supported by model
+=== hinglish-swift-int8 on kn-indicvoices
+skip hinglish-swift-int8 on kn-indicvoices: language not supported by model
+=== hinglish-swift-int8 on ta-fleurs
+skip hinglish-swift-int8 on ta-fleurs: language not supported by model
+=== hinglish-swift-int8 on ta-indicvoices
+skip hinglish-swift-int8 on ta-indicvoices: language not supported by model
+=== apple-sf on ar-egy-casa-g25
+FAILED {"model": "apple-sf", "set": "ar-egy-casa-g25", "lang": "ar", "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ar-fleurs
+FAILED {"model": "apple-sf", "set": "ar-fleurs", "lang": "ar", "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ar-irq-lahg
+FAILED {"model": "apple-sf", "set": "ar-irq-lahg", "lang": "ar", "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ar-jor-casa-g25
+FAILED {"model": "apple-sf", "set": "ar-jor-casa-g25", "lang": "ar", "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ar-mor-casa-g25
+FAILED {"model": "apple-sf", "set": "ar-mor-casa-g25", "lang": "ar", "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ar-sau-lahg
+FAILED {"model": "apple-sf", "set": "ar-sau-lahg", "lang": "ar", "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ar-sud-lahg
+FAILED {"model": "apple-sf", "set": "ar-sud-lahg", "lang": "ar", "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ar-uae-casa-g25
+FAILED {"model": "apple-sf", "set": "ar-uae-casa-g25", "lang": "ar", "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ar-yem-lahg
+FAILED {"model": "apple-sf", "set": "ar-yem-lahg", "lang": "ar", "error": "main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on hi-fleurs
+FAILED {"model": "apple-sf", "set": "hi-fleurs", "lang": "hi", "error": "main/AppleASR.swift:42: Fatal error: hi-IN: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on hi-indicvoices
+FAILED {"model": "apple-sf", "set": "hi-indicvoices", "lang": "hi", "error": "main/AppleASR.swift:42: Fatal error: hi-IN: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on hinglish-mucs-g25
+FAILED {"model": "apple-sf", "set": "hinglish-mucs-g25", "lang": "hi-en", "error": "main/AppleASR.swift:42: Fatal error: hi-IN: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on kn-fleurs
+FAILED {"model": "apple-sf", "set": "kn-fleurs", "lang": "kn", "error": "main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for kn-IN", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on kn-indicvoices
+FAILED {"model": "apple-sf", "set": "kn-indicvoices", "lang": "kn", "error": "main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for kn-IN", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ta-fleurs
+FAILED {"model": "apple-sf", "set": "ta-fleurs", "lang": "ta", "error": "main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for ta-IN", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf on ta-indicvoices
+FAILED {"model": "apple-sf", "set": "ta-indicvoices", "lang": "ta", "error": "main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for ta-IN", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf-hinglish-translit on ar-egy-casa-g25
+skip apple-sf-hinglish-translit on ar-egy-casa-g25: language not supported by model
+=== apple-sf-hinglish-translit on ar-fleurs
+skip apple-sf-hinglish-translit on ar-fleurs: language not supported by model
+=== apple-sf-hinglish-translit on ar-irq-lahg
+skip apple-sf-hinglish-translit on ar-irq-lahg: language not supported by model
+=== apple-sf-hinglish-translit on ar-jor-casa-g25
+skip apple-sf-hinglish-translit on ar-jor-casa-g25: language not supported by model
+=== apple-sf-hinglish-translit on ar-mor-casa-g25
+skip apple-sf-hinglish-translit on ar-mor-casa-g25: language not supported by model
+=== apple-sf-hinglish-translit on ar-sau-lahg
+skip apple-sf-hinglish-translit on ar-sau-lahg: language not supported by model
+=== apple-sf-hinglish-translit on ar-sud-lahg
+skip apple-sf-hinglish-translit on ar-sud-lahg: language not supported by model
+=== apple-sf-hinglish-translit on ar-uae-casa-g25
+skip apple-sf-hinglish-translit on ar-uae-casa-g25: language not supported by model
+=== apple-sf-hinglish-translit on ar-yem-lahg
+skip apple-sf-hinglish-translit on ar-yem-lahg: language not supported by model
+=== apple-sf-hinglish-translit on en-libri
+skip apple-sf-hinglish-translit on en-libri: language not supported by model
+=== apple-sf-hinglish-translit on hi-fleurs
+skip apple-sf-hinglish-translit on hi-fleurs: language not supported by model
+=== apple-sf-hinglish-translit on hi-indicvoices
+skip apple-sf-hinglish-translit on hi-indicvoices: language not supported by model
+=== apple-sf-hinglish-translit on hinglish-mucs-g25
+FAILED {"model": "apple-sf-hinglish-translit", "set": "hinglish-mucs-g25", "lang": "hi-en", "error": "main/AppleASR.swift:42: Fatal error: hi-IN-translit: on-device recognition not available (would need Apple servers)", "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API"}
+=== apple-sf-hinglish-translit on kn-fleurs
+skip apple-sf-hinglish-translit on kn-fleurs: language not supported by model
+=== apple-sf-hinglish-translit on kn-indicvoices
+skip apple-sf-hinglish-translit on kn-indicvoices: language not supported by model
+=== apple-sf-hinglish-translit on ta-fleurs
+skip apple-sf-hinglish-translit on ta-fleurs: language not supported by model
+=== apple-sf-hinglish-translit on ta-indicvoices
+skip apple-sf-hinglish-translit on ta-indicvoices: language not supported by model
+17:45:14 DONE matrix
+17:45:14 START ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25; ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8; ./get_model.sh --rm sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11; ./get_model.sh --rm sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05; ./get_model.sh --rm ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin (attempt 1)
+17:45:14 DONE ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25; ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8; ./get_model.sh --rm sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11; ./get_model.sh --rm sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05; ./get_model.sh --rm ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin
+17:45:14 START ./get_model.sh whisper-base (attempt 1)
+17:45:24 DONE ./get_model.sh whisper-base
+17:45:24 START lid (attempt 1)
+whisper-base-lid ar-egy-casa {'expected': 'ar', 'accuracy': 0.8, 'predicted': {'ar': 12, 'pt': 1, 'en': 1, 'ko': 1}, 'sec_per_clip': 0.31}
+whisper-base-lid ar-egy-casa-g25 {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 5}, 'sec_per_clip': 0.31}
+whisper-base-lid ar-fleurs {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 15}, 'sec_per_clip': 0.3}
+whisper-base-lid ar-irq-lahg {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 15}, 'sec_per_clip': 0.3}
+whisper-base-lid ar-jor-casa {'expected': 'ar', 'accuracy': 0.93, 'predicted': {'ar': 14, 'en': 1}, 'sec_per_clip': 0.29}
+whisper-base-lid ar-jor-casa-g25 {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 6}, 'sec_per_clip': 0.3}
+whisper-base-lid ar-mor-casa {'expected': 'ar', 'accuracy': 0.6, 'predicted': {'ar': 9, 'pt': 3, 'zh': 1, 'hi': 1, 'ro': 1}, 'sec_per_clip': 0.29}
+whisper-base-lid ar-mor-casa-g25 {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 4}, 'sec_per_clip': 0.3}
+whisper-base-lid ar-sau-lahg {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 15}, 'sec_per_clip': 0.3}
+whisper-base-lid ar-sud-lahg {'expected': 'ar', 'accuracy': 0.93, 'predicted': {'ar': 14, 'fa': 1}, 'sec_per_clip': 0.3}
+whisper-base-lid ar-uae-casa {'expected': 'ar', 'accuracy': 0.87, 'predicted': {'ar': 13, 'pt': 1, 'te': 1}, 'sec_per_clip': 0.29}
+whisper-base-lid ar-uae-casa-g25 {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 5}, 'sec_per_clip': 0.3}
+whisper-base-lid ar-yem-lahg {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 15}, 'sec_per_clip': 0.3}
+whisper-base-lid en-libri {'expected': 'en', 'accuracy': 1.0, 'predicted': {'en': 15}, 'sec_per_clip': 0.29}
+whisper-base-lid hi-fleurs {'expected': 'hi', 'accuracy': 0.93, 'predicted': {'hi': 14, 'ur': 1}, 'sec_per_clip': 0.3}
+whisper-base-lid hi-indicvoices {'expected': 'hi', 'accuracy': 0.93, 'predicted': {'hi': 14, 'bn': 1}, 'sec_per_clip': 0.3}
+whisper-base-lid hinglish-mucs {'expected': 'hi-en', 'accuracy': 0.93, 'predicted': {'hi': 13, 'ar': 1, 'en': 1}, 'sec_per_clip': 0.3}
+whisper-base-lid hinglish-mucs-g25 {'expected': 'hi-en', 'accuracy': 1.0, 'predicted': {'hi': 10}, 'sec_per_clip': 0.3}
+whisper-base-lid kn-fleurs {'expected': 'kn', 'accuracy': 0.8, 'predicted': {'kn': 12, 'mr': 1, 'te': 1, 'si': 1}, 'sec_per_clip': 0.3}
+whisper-base-lid kn-indicvoices {'expected': 'kn', 'accuracy': 0.33, 'predicted': {'kn': 5, 'en': 2, 'mr': 2, 'te': 2, 'hi': 1, 'tr': 1, 'ml': 1, 'ta': 1}, 'sec_per_clip': 0.29}
+whisper-base-lid ta-fleurs {'expected': 'ta', 'accuracy': 0.67, 'predicted': {'ta': 10, 'ml': 5}, 'sec_per_clip': 0.3}
+whisper-base-lid ta-indicvoices {'expected': 'ta', 'accuracy': 0.6, 'predicted': {'ta': 9, 'ml': 3, 'en': 1, 'te': 1, 'ja': 1}, 'sec_per_clip': 0.3}
+whisper-turbo-lid ar-egy-casa {'expected': 'ar', 'accuracy': 0.67, 'predicted': {'ar': 10, 'pt': 1, 'en': 1, 'ko': 1, 'hr': 1, 'el': 1}, 'sec_per_clip': 6.25}
+whisper-turbo-lid ar-egy-casa-g25 {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 5}, 'sec_per_clip': 4.6}
+whisper-turbo-lid ar-fleurs {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 15}, 'sec_per_clip': 4.37}
+whisper-turbo-lid ar-irq-lahg {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 15}, 'sec_per_clip': 4.27}
+whisper-turbo-lid ar-jor-casa {'expected': 'ar', 'accuracy': 0.93, 'predicted': {'ar': 14, 'en': 1}, 'sec_per_clip': 4.19}
+whisper-turbo-lid ar-jor-casa-g25 {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 6}, 'sec_per_clip': 4.09}
+whisper-turbo-lid ar-mor-casa {'expected': 'ar', 'accuracy': 0.73, 'predicted': {'ar': 11, 'de': 1, 'nl': 1, 'tr': 1, 'ro': 1}, 'sec_per_clip': 4.1}
+whisper-turbo-lid ar-mor-casa-g25 {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 4}, 'sec_per_clip': 4.1}
+whisper-turbo-lid ar-sau-lahg {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 15}, 'sec_per_clip': 4.09}
+whisper-turbo-lid ar-sud-lahg {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 15}, 'sec_per_clip': 4.09}
+whisper-turbo-lid ar-uae-casa {'expected': 'ar', 'accuracy': 0.87, 'predicted': {'ar': 13, 'en': 1, 'pt': 1}, 'sec_per_clip': 4.08}
+whisper-turbo-lid ar-uae-casa-g25 {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 5}, 'sec_per_clip': 4.1}
+whisper-turbo-lid ar-yem-lahg {'expected': 'ar', 'accuracy': 1.0, 'predicted': {'ar': 15}, 'sec_per_clip': 4.85}
+whisper-turbo-lid en-libri {'expected': 'en', 'accuracy': 1.0, 'predicted': {'en': 15}, 'sec_per_clip': 4.5}
+whisper-turbo-lid hi-fleurs {'expected': 'hi', 'accuracy': 0.87, 'predicted': {'hi': 13, 'ur': 2}, 'sec_per_clip': 6.35}
+whisper-turbo-lid hi-indicvoices {'expected': 'hi', 'accuracy': 0.4, 'predicted': {'hi': 6, 'ur': 4, 'en': 2, 'ko': 2, 'pt': 1}, 'sec_per_clip': 5.88}
+whisper-turbo-lid hinglish-mucs {'expected': 'hi-en', 'accuracy': 0.73, 'predicted': {'hi': 11, 'ur': 3, 'ar': 1}, 'sec_per_clip': 5.99}
+whisper-turbo-lid hinglish-mucs-g25 {'expected': 'hi-en', 'accuracy': 1.0, 'predicted': {'hi': 10}, 'sec_per_clip': 7.54}
+whisper-turbo-lid kn-fleurs {'expected': 'kn', 'accuracy': 0.0, 'predicted': {'ta': 14, 'gu': 1}, 'sec_per_clip': 5.46}
+whisper-turbo-lid kn-indicvoices {'expected': 'kn', 'accuracy': 0.0, 'predicted': {'ta': 6, 'en': 4, 'hi': 2, 'fi': 1, 'ko': 1, 'es': 1}, 'sec_per_clip': 6.33}
+whisper-turbo-lid ta-fleurs {'expected': 'ta', 'accuracy': 1.0, 'predicted': {'ta': 15}, 'sec_per_clip': 6.6}
+whisper-turbo-lid ta-indicvoices {'expected': 'ta', 'accuracy': 0.47, 'predicted': {'en': 8, 'ta': 7}, 'sec_per_clip': 8.45}
+18:13:40 DONE lid
+18:13:40 START ./get_model.sh qwen3-1.7b-q4 (attempt 1)
+18:16:56 DONE ./get_model.sh qwen3-1.7b-q4
+18:16:56 START notes-qwen3-1.7b-q4 (attempt 1)
+SKIPPED {'llm': 'qwen3-1.7b-q4', 'gguf': 'Qwen3-1.7B-Q4_K_M.gguf', 'licence': 'Apache-2.0', 'error': 'not measured yet, needs a machine with more free memory (needs more than 1536 MB, stopped at 1602 MB)'}
+18:17:01 DONE notes-qwen3-1.7b-q4
+18:17:01 START ./get_model.sh --rm qwen3-1.7b-q4 (attempt 1)
+18:17:01 DONE ./get_model.sh --rm qwen3-1.7b-q4
+18:17:01 START ./get_model.sh qwen3.5-2b-q4 (attempt 1)
+18:20:37 DONE ./get_model.sh qwen3.5-2b-q4
+18:20:37 START notes-qwen3.5-2b-q4 (attempt 1)
+{"llm": "qwen3.5-2b-q4", "transcript": "hinglish", "out_lang": "en", "wall_s": 22.9, "prompt_tok_s": 172.1, "gen_tok_s": 20.3, "gen_tokens": 368, "todo_owner_recall": 1.0}
+{"llm": "qwen3.5-2b-q4", "transcript": "hinglish", "out_lang": "native", "wall_s": 22.6, "prompt_tok_s": 186.6, "gen_tok_s": 17.5, "gen_tokens": 317, "todo_owner_recall": 1.0}
+{"llm": "qwen3.5-2b-q4", "transcript": "arabic_egy_en", "out_lang": "en", "wall_s": 17.9, "prompt_tok_s": 151.6, "gen_tok_s": 17.2, "gen_tokens": 230, "todo_owner_recall": 1.0}
+{"llm": "qwen3.5-2b-q4", "transcript": "arabic_egy_en", "out_lang": "native", "wall_s": 22.5, "prompt_tok_s": 179.9, "gen_tok_s": 13.0, "gen_tokens": 241, "todo_owner_recall": 0.0}
+{"llm": "qwen3.5-2b-q4", "transcript": "tamil_en", "out_lang": "en", "wall_s": 21.6, "prompt_tok_s": 140.9, "gen_tok_s": 18.8, "gen_tokens": 303, "todo_owner_recall": 0.75}
+{"llm": "qwen3.5-2b-q4", "transcript": "tamil_en", "out_lang": "native", "wall_s": 23.2, "prompt_tok_s": 200.5, "gen_tok_s": 16.3, "gen_tokens": 316, "todo_owner_recall": 1.0}
+{"llm": "qwen3.5-2b-q4", "gguf": "Qwen3.5-2B-Q4_K_M.gguf", "licence": "Apache-2.0", "load_s": 3.1, "disk_mb": 1222, "peak_rss_mb": 1481, "footprint_mb": 783}
+18:22:51 DONE notes-qwen3.5-2b-q4
+18:22:51 START ./get_model.sh --rm qwen3.5-2b-q4 (attempt 1)
+18:22:51 DONE ./get_model.sh --rm qwen3.5-2b-q4
+18:22:51 QUEUE FINISHED: ./get_model.sh cohere-nano ./get_model.sh nemotron ./get_model.sh omnilingual ./get_model.sh whisper-ar-dialectal matrix ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25; ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8; ./get_model.sh --rm sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11; ./get_model.sh --rm sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05; ./get_model.sh --rm ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin ./get_model.sh whisper-base lid ./get_model.sh qwen3-1.7b-q4 notes-qwen3-1.7b-q4 ./get_model.sh --rm qwen3-1.7b-q4 ./get_model.sh qwen3.5-2b-q4 notes-qwen3.5-2b-q4 ./get_model.sh --rm qwen3.5-2b-q4
+18:23:10 START ./get_model.sh cohere-nano (attempt 1)
+18:24:33 DONE ./get_model.sh cohere-nano
+18:24:33 START ./get_model.sh qwen3-asr (attempt 1)
+18:26:54 DONE ./get_model.sh qwen3-asr
+18:26:54 START uv run python run_matrix.py cohere-nano-int8 qwen3-asr-0.6b-int8 (attempt 1)
+=== cohere-nano-int8 on ar-egy-casa-g25
+SKIPPED {"model": "cohere-nano-int8", "set": "ar-egy-casa-g25", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1547 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-fleurs
+SKIPPED {"model": "cohere-nano-int8", "set": "ar-fleurs", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1565 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-irq-lahg
+{"model": "cohere-nano-int8", "set": "ar-irq-lahg", "lang": "ar", "clips": 20, "audio_s": 362.7, "wall_s": 19.83, "load_s": 1.66, "rtf": 0.055, "rtf_warm": 0.05, "peak_rss_mb": 1619, "footprint_mb": 1631, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-jor-casa-g25
+{"model": "cohere-nano-int8", "set": "ar-jor-casa-g25", "lang": "ar", "clips": 6, "audio_s": 125.8, "wall_s": 8.66, "load_s": 1.72, "rtf": 0.069, "rtf_warm": 0.055, "peak_rss_mb": 1360, "footprint_mb": 1603, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-mor-casa-g25
+SKIPPED {"model": "cohere-nano-int8", "set": "ar-mor-casa-g25", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1552 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-sau-lahg
+SKIPPED {"model": "cohere-nano-int8", "set": "ar-sau-lahg", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1643 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-sud-lahg
+SKIPPED {"model": "cohere-nano-int8", "set": "ar-sud-lahg", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1589 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-uae-casa-g25
+SKIPPED {"model": "cohere-nano-int8", "set": "ar-uae-casa-g25", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1575 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== cohere-nano-int8 on ar-yem-lahg
+{"model": "cohere-nano-int8", "set": "ar-yem-lahg", "lang": "ar", "clips": 20, "audio_s": 341.3, "wall_s": 18.44, "load_s": 1.61, "rtf": 0.054, "rtf_warm": 0.049, "peak_rss_mb": 1625, "footprint_mb": 1639, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on en-libri
+{"model": "cohere-nano-int8", "set": "en-libri", "lang": "en", "clips": 30, "audio_s": 217.7, "wall_s": 21.54, "load_s": 1.64, "rtf": 0.099, "rtf_warm": 0.091, "peak_rss_mb": 1573, "footprint_mb": 1604, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on hi-fleurs
+{"model": "cohere-nano-int8", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 3.2, "load_s": 2.27, "rtf": 0.01, "rtf_warm": 0.003, "peak_rss_mb": 1206, "footprint_mb": 1393, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on hi-indicvoices
+{"model": "cohere-nano-int8", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 4.42, "load_s": 3.69, "rtf": 0.027, "rtf_warm": 0.004, "peak_rss_mb": 1033, "footprint_mb": 1445, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on hinglish-mucs-g25
+{"model": "cohere-nano-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 3.68, "load_s": 2.33, "rtf": 0.018, "rtf_warm": 0.007, "peak_rss_mb": 1046, "footprint_mb": 1395, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on kn-fleurs
+skip cohere-nano-int8 on kn-fleurs: language not supported by model
+=== cohere-nano-int8 on kn-indicvoices
+skip cohere-nano-int8 on kn-indicvoices: language not supported by model
+=== cohere-nano-int8 on ta-fleurs
+skip cohere-nano-int8 on ta-fleurs: language not supported by model
+=== cohere-nano-int8 on ta-indicvoices
+skip cohere-nano-int8 on ta-indicvoices: language not supported by model
+=== qwen3-asr-0.6b-int8 on ar-egy-casa-g25
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-egy-casa-g25", "lang": "ar", "clips": 5, "audio_s": 110.2, "wall_s": 103.36, "load_s": 5.96, "rtf": 0.938, "rtf_warm": 0.884, "peak_rss_mb": 1216, "footprint_mb": 2558, "wer": 68.8, "cer": 33.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-fleurs
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "ar-fleurs", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1867 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-irq-lahg
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "ar-irq-lahg", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1828 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-jor-casa-g25
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "ar-jor-casa-g25", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1787 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-mor-casa-g25
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "ar-mor-casa-g25", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1754 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-sau-lahg
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "ar-sau-lahg", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1678 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-sud-lahg
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "ar-sud-lahg", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1780 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-uae-casa-g25
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "ar-uae-casa-g25", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1657 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on ar-yem-lahg
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "ar-yem-lahg", "lang": "ar", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1670 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on en-libri
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "en-libri", "lang": "en", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1592 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on hi-fleurs
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "hi-fleurs", "lang": "hi", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1815 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on hi-indicvoices
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "hi-indicvoices", "lang": "hi", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1645 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on hinglish-mucs-g25
+SKIPPED {"model": "qwen3-asr-0.6b-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1632 MB))", "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0"}
+=== qwen3-asr-0.6b-int8 on kn-fleurs
+skip qwen3-asr-0.6b-int8 on kn-fleurs: language not supported by model
+=== qwen3-asr-0.6b-int8 on kn-indicvoices
+skip qwen3-asr-0.6b-int8 on kn-indicvoices: language not supported by model
+=== qwen3-asr-0.6b-int8 on ta-fleurs
+skip qwen3-asr-0.6b-int8 on ta-fleurs: language not supported by model
+=== qwen3-asr-0.6b-int8 on ta-indicvoices
+skip qwen3-asr-0.6b-int8 on ta-indicvoices: language not supported by model
+18:36:43 DONE uv run python run_matrix.py cohere-nano-int8 qwen3-asr-0.6b-int8
+18:36:43 START ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8; ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 (attempt 1)
+18:36:43 DONE ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8; ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
+18:36:43 START ./get_model.sh whisper-ar-dialectal (attempt 1)
+18:38:34 DONE ./get_model.sh whisper-ar-dialectal
+18:38:34 START uv run python bench.py whisper-turbo-ar-dialectal-q5 ar-egy-casa-g25 ar-jor-casa-g25 ar-mor-casa-g25 ar-fleurs (attempt 1)
+{"model": "whisper-turbo-ar-dialectal-q5", "set": "ar-egy-casa-g25", "lang": "ar", "clips": 5, "audio_s": 110.2, "wall_s": 51.01, "load_s": 0.0, "rtf": 0.463, "rtf_warm": 0.463, "peak_rss_mb": 843, "footprint_mb": 800, "wer": 50.3, "cer": 19.9, "daemon_peak_mb": null, "daemons": null, "disk_mb": 547, "runtime": "whisper.cpp (Metal)", "licence": "Apache-2.0 (training data licence unstated)", "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"}
+{"model": "whisper-turbo-ar-dialectal-q5", "set": "ar-jor-casa-g25", "lang": "ar", "clips": 6, "audio_s": 125.8, "wall_s": 56.83, "load_s": 0.0, "rtf": 0.452, "rtf_warm": 0.452, "peak_rss_mb": 850, "footprint_mb": 802, "wer": 35.0, "cer": 12.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 547, "runtime": "whisper.cpp (Metal)", "licence": "Apache-2.0 (training data licence unstated)", "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"}
+{"model": "whisper-turbo-ar-dialectal-q5", "set": "ar-mor-casa-g25", "lang": "ar", "clips": 4, "audio_s": 96.2, "wall_s": 72.89, "load_s": 0.0, "rtf": 0.757, "rtf_warm": 0.757, "peak_rss_mb": 854, "footprint_mb": 807, "wer": 62.3, "cer": 23.2, "daemon_peak_mb": null, "daemons": null, "disk_mb": 547, "runtime": "whisper.cpp (Metal)", "licence": "Apache-2.0 (training data licence unstated)", "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"}
+{"model": "whisper-turbo-ar-dialectal-q5", "set": "ar-fleurs", "lang": "ar", "clips": 25, "audio_s": 271.9, "wall_s": 165.7, "load_s": 0.0, "rtf": 0.609, "rtf_warm": 0.609, "peak_rss_mb": 769, "footprint_mb": 800, "wer": 15.4, "cer": 4.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 547, "runtime": "whisper.cpp (Metal)", "licence": "Apache-2.0 (training data licence unstated)", "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"}
+18:44:21 DONE uv run python bench.py whisper-turbo-ar-dialectal-q5 ar-egy-casa-g25 ar-jor-casa-g25 ar-mor-casa-g25 ar-fleurs
+18:44:21 START ./get_model.sh --rm ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin (attempt 1)
+18:44:21 DONE ./get_model.sh --rm ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin
+18:44:21 START ./get_model.sh parakeet-v2 (attempt 1)
+18:45:51 DONE ./get_model.sh parakeet-v2
+18:45:51 START uv run python bench.py parakeet-v2-int8 en-libri (attempt 1)
+{"model": "parakeet-v2-int8", "set": "en-libri", "lang": "en", "clips": 30, "audio_s": 217.7, "wall_s": 27.69, "load_s": 2.17, "rtf": 0.127, "rtf_warm": 0.117, "peak_rss_mb": 1469, "footprint_mb": 1552, "wer": 1.6, "cer": 0.6, "daemon_peak_mb": null, "daemons": null, "disk_mb": 661, "runtime": "sherpa-onnx (CPU)", "licence": "CC-BY-4.0", "note": ""}
+18:46:19 DONE uv run python bench.py parakeet-v2-int8 en-libri
+18:46:19 START ./get_model.sh --rm sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 (attempt 1)
+18:46:19 DONE ./get_model.sh --rm sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+18:46:19 START uv run python bench.py whisper-turbo-q5 en-libri hi-fleurs (attempt 1)
+{"model": "whisper-turbo-q5", "set": "en-libri", "lang": "en", "clips": 30, "audio_s": 217.7, "wall_s": 173.42, "load_s": 0.0, "rtf": 0.797, "rtf_warm": 0.797, "peak_rss_mb": 839, "footprint_mb": 810, "wer": 2.0, "cer": 0.7, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+{"model": "whisper-turbo-q5", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 212.81, "load_s": 0.0, "rtf": 0.644, "rtf_warm": 0.644, "peak_rss_mb": 776, "footprint_mb": 809, "wer": 31.8, "cer": 15.1, "skel_wer": 20.1, "skel_cer": 11.6, "daemon_peak_mb": null, "daemons": null, "disk_mb": 574, "runtime": "whisper.cpp (Metal)", "licence": "MIT", "note": ""}
+18:52:45 DONE uv run python bench.py whisper-turbo-q5 en-libri hi-fleurs
+18:52:45 START uv run python bench.py indicconformer-int8 hi-fleurs kn-fleurs hinglish-mucs-g25 (attempt 1)
+{"model": "indicconformer-int8", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 28.4, "load_s": 0.46, "rtf": 0.086, "rtf_warm": 0.085, "peak_rss_mb": 480, "footprint_mb": 619, "wer": 11.4, "cer": 4.9, "skel_wer": 8.6, "skel_cer": 4.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 188, "runtime": "sherpa-onnx (CPU)", "licence": "MIT (AI4Bharat); community ONNX export", "note": "one ~188 MB model per language"}
+{"model": "indicconformer-int8", "set": "kn-fleurs", "lang": "kn", "clips": 25, "audio_s": 326.3, "wall_s": 40.54, "load_s": 0.65, "rtf": 0.124, "rtf_warm": 0.122, "peak_rss_mb": 643, "footprint_mb": 620, "wer": 18.6, "cer": 3.6, "daemon_peak_mb": null, "daemons": null, "disk_mb": 188, "runtime": "sherpa-onnx (CPU)", "licence": "MIT (AI4Bharat); community ONNX export", "note": "one ~188 MB model per language"}
+{"model": "indicconformer-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 23.3, "load_s": 0.92, "rtf": 0.113, "rtf_warm": 0.109, "peak_rss_mb": 628, "footprint_mb": 669, "wer": 58.4, "cer": 49.9, "skel_wer": 44.1, "skel_cer": 28.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 188, "runtime": "sherpa-onnx (CPU)", "licence": "MIT (AI4Bharat); community ONNX export", "note": "one ~188 MB model per language"}
+18:54:18 DONE uv run python bench.py indicconformer-int8 hi-fleurs kn-fleurs hinglish-mucs-g25
+18:54:18 START uv run python bench.py apple-sf en-libri (attempt 1)
+{"model": "apple-sf", "set": "en-libri", "lang": "en", "clips": 30, "audio_s": 217.7, "wall_s": 53.58, "load_s": 0.14, "rtf": 0.246, "rtf_warm": 0.246, "peak_rss_mb": 22, "footprint_mb": 12, "wer": 8.7, "cer": 2.8, "daemon_peak_mb": 324, "daemons": ["localspeechrecognition"], "disk_mb": 0, "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API", "note": "macOS-only; work happens partly in system speech daemons"}
+18:55:12 DONE uv run python bench.py apple-sf en-libri
+18:55:12 QUEUE FINISHED: ./get_model.sh cohere-nano ./get_model.sh qwen3-asr uv run python run_matrix.py cohere-nano-int8 qwen3-asr-0.6b-int8 ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8; ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 ./get_model.sh whisper-ar-dialectal uv run python bench.py whisper-turbo-ar-dialectal-q5 ar-egy-casa-g25 ar-jor-casa-g25 ar-mor-casa-g25 ar-fleurs ./get_model.sh --rm ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin ./get_model.sh parakeet-v2 uv run python bench.py parakeet-v2-int8 en-libri ./get_model.sh --rm sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 uv run python bench.py whisper-turbo-q5 en-libri hi-fleurs uv run python bench.py indicconformer-int8 hi-fleurs kn-fleurs hinglish-mucs-g25 uv run python bench.py apple-sf en-libri

@@ -1,0 +1,21 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "ta-indicvoices",
+ "lang": "ta",
+ "clips": 25,
+ "audio_s": 154.2,
+ "wall_s": 17.72,
+ "load_s": 0.42,
+ "rtf": 0.115,
+ "rtf_warm": 0.112,
+ "peak_rss_mb": 1047,
+ "footprint_mb": 1023,
+ "wer": 89.3,
+ "cer": 44.6,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": ""
+}

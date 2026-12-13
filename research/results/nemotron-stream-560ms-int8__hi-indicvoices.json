@@ -1,0 +1,23 @@
+{
+ "model": "nemotron-stream-560ms-int8",
+ "set": "hi-indicvoices",
+ "lang": "hi",
+ "clips": 25,
+ "audio_s": 166.1,
+ "wall_s": 25.17,
+ "load_s": 0.78,
+ "rtf": 0.152,
+ "rtf_warm": 0.147,
+ "peak_rss_mb": 1202,
+ "footprint_mb": 1179,
+ "wer": 30.2,
+ "cer": 19.0,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 475,
+ "runtime": "sherpa-onnx streaming (CPU)",
+ "licence": "OpenMDW-1.1",
+ "note": "true streaming, 560 ms chunks",
+ "skel_wer": 26.1,
+ "skel_cer": 16.7
+}

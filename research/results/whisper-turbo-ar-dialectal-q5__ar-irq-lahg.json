@@ -1,0 +1,21 @@
+{
+ "model": "whisper-turbo-ar-dialectal-q5",
+ "set": "ar-irq-lahg",
+ "lang": "ar",
+ "clips": 20,
+ "audio_s": 362.7,
+ "wall_s": 76.61,
+ "load_s": 0.0,
+ "rtf": 0.211,
+ "rtf_warm": 0.211,
+ "peak_rss_mb": 832,
+ "footprint_mb": 813,
+ "wer": 18.4,
+ "cer": 5.1,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 547,
+ "runtime": "whisper.cpp (Metal)",
+ "licence": "Apache-2.0 (training data licence unstated)",
+ "note": "oddadmix fine-tune; lahgtna sets are in-domain for it"
+}

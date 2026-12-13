@@ -1,0 +1,21 @@
+{
+ "model": "omnilingual-300m-int8",
+ "set": "ar-sau-lahg",
+ "lang": "ar",
+ "clips": 20,
+ "audio_s": 302.6,
+ "wall_s": 39.06,
+ "load_s": 0.44,
+ "rtf": 0.129,
+ "rtf_warm": 0.128,
+ "peak_rss_mb": 1363,
+ "footprint_mb": 1338,
+ "wer": 68.2,
+ "cer": 36.9,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 292,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0",
+ "note": ""
+}

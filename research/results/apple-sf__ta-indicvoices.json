@@ -1,0 +1,8 @@
+{
+ "model": "apple-sf",
+ "set": "ta-indicvoices",
+ "lang": "ta",
+ "error": "main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for ta-IN",
+ "runtime": "Apple SFSpeechRecognizer (on-device)",
+ "licence": "macOS system API"
+}

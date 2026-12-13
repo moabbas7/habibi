@@ -1,0 +1,8 @@
+{
+ "model": "cohere-nano-int8",
+ "set": "ar-sau-lahg",
+ "lang": "ar",
+ "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1643 MB))",
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0"
+}

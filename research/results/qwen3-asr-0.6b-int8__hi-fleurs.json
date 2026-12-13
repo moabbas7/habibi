@@ -1,0 +1,8 @@
+{
+ "model": "qwen3-asr-0.6b-int8",
+ "set": "hi-fleurs",
+ "lang": "hi",
+ "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1815 MB))",
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "Apache-2.0"
+}

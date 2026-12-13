@@ -1,0 +1,21 @@
+{
+ "model": "whisper-turbo-q5",
+ "set": "ar-sau-lahg",
+ "lang": "ar",
+ "clips": 20,
+ "audio_s": 302.6,
+ "wall_s": 76.28,
+ "load_s": 0.0,
+ "rtf": 0.252,
+ "rtf_warm": 0.252,
+ "peak_rss_mb": 783,
+ "footprint_mb": 807,
+ "wer": 21.7,
+ "cer": 8.1,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 574,
+ "runtime": "whisper.cpp (Metal)",
+ "licence": "MIT",
+ "note": ""
+}

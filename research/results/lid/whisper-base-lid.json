@@ -1,0 +1,211 @@
+{
+ "model": "whisper-base-lid",
+ "sets": {
+  "ar-egy-casa": {
+   "expected": "ar",
+   "accuracy": 0.8,
+   "predicted": {
+    "ar": 12,
+    "pt": 1,
+    "en": 1,
+    "ko": 1
+   },
+   "sec_per_clip": 0.31
+  },
+  "ar-egy-casa-g25": {
+   "expected": "ar",
+   "accuracy": 1.0,
+   "predicted": {
+    "ar": 5
+   },
+   "sec_per_clip": 0.31
+  },
+  "ar-fleurs": {
+   "expected": "ar",
+   "accuracy": 1.0,
+   "predicted": {
+    "ar": 15
+   },
+   "sec_per_clip": 0.3
+  },
+  "ar-irq-lahg": {
+   "expected": "ar",
+   "accuracy": 1.0,
+   "predicted": {
+    "ar": 15
+   },
+   "sec_per_clip": 0.3
+  },
+  "ar-jor-casa": {
+   "expected": "ar",
+   "accuracy": 0.93,
+   "predicted": {
+    "ar": 14,
+    "en": 1
+   },
+   "sec_per_clip": 0.29
+  },
+  "ar-jor-casa-g25": {
+   "expected": "ar",
+   "accuracy": 1.0,
+   "predicted": {
+    "ar": 6
+   },
+   "sec_per_clip": 0.3
+  },
+  "ar-mor-casa": {
+   "expected": "ar",
+   "accuracy": 0.6,
+   "predicted": {
+    "ar": 9,
+    "pt": 3,
+    "zh": 1,
+    "hi": 1,
+    "ro": 1
+   },
+   "sec_per_clip": 0.29
+  },
+  "ar-mor-casa-g25": {
+   "expected": "ar",
+   "accuracy": 1.0,
+   "predicted": {
+    "ar": 4
+   },
+   "sec_per_clip": 0.3
+  },
+  "ar-sau-lahg": {
+   "expected": "ar",
+   "accuracy": 1.0,
+   "predicted": {
+    "ar": 15
+   },
+   "sec_per_clip": 0.3
+  },
+  "ar-sud-lahg": {
+   "expected": "ar",
+   "accuracy": 0.93,
+   "predicted": {
+    "ar": 14,
+    "fa": 1
+   },
+   "sec_per_clip": 0.3
+  },
+  "ar-uae-casa": {
+   "expected": "ar",
+   "accuracy": 0.87,
+   "predicted": {
+    "ar": 13,
+    "pt": 1,
+    "te": 1
+   },
+   "sec_per_clip": 0.29
+  },
+  "ar-uae-casa-g25": {
+   "expected": "ar",
+   "accuracy": 1.0,
+   "predicted": {
+    "ar": 5
+   },
+   "sec_per_clip": 0.3
+  },
+  "ar-yem-lahg": {
+   "expected": "ar",
+   "accuracy": 1.0,
+   "predicted": {
+    "ar": 15
+   },
+   "sec_per_clip": 0.3
+  },
+  "en-libri": {
+   "expected": "en",
+   "accuracy": 1.0,
+   "predicted": {
+    "en": 15
+   },
+   "sec_per_clip": 0.29
+  },
+  "hi-fleurs": {
+   "expected": "hi",
+   "accuracy": 0.93,
+   "predicted": {
+    "hi": 14,
+    "ur": 1
+   },
+   "sec_per_clip": 0.3
+  },
+  "hi-indicvoices": {
+   "expected": "hi",
+   "accuracy": 0.93,
+   "predicted": {
+    "hi": 14,
+    "bn": 1
+   },
+   "sec_per_clip": 0.3
+  },
+  "hinglish-mucs": {
+   "expected": "hi-en",
+   "accuracy": 0.93,
+   "predicted": {
+    "hi": 13,
+    "ar": 1,
+    "en": 1
+   },
+   "sec_per_clip": 0.3
+  },
+  "hinglish-mucs-g25": {
+   "expected": "hi-en",
+   "accuracy": 1.0,
+   "predicted": {
+    "hi": 10
+   },
+   "sec_per_clip": 0.3
+  },
+  "kn-fleurs": {
+   "expected": "kn",
+   "accuracy": 0.8,
+   "predicted": {
+    "kn": 12,
+    "mr": 1,
+    "te": 1,
+    "si": 1
+   },
+   "sec_per_clip": 0.3
+  },
+  "kn-indicvoices": {
+   "expected": "kn",
+   "accuracy": 0.33,
+   "predicted": {
+    "kn": 5,
+    "en": 2,
+    "mr": 2,
+    "te": 2,
+    "hi": 1,
+    "tr": 1,
+    "ml": 1,
+    "ta": 1
+   },
+   "sec_per_clip": 0.29
+  },
+  "ta-fleurs": {
+   "expected": "ta",
+   "accuracy": 0.67,
+   "predicted": {
+    "ta": 10,
+    "ml": 5
+   },
+   "sec_per_clip": 0.3
+  },
+  "ta-indicvoices": {
+   "expected": "ta",
+   "accuracy": 0.6,
+   "predicted": {
+    "ta": 9,
+    "ml": 3,
+    "en": 1,
+    "te": 1,
+    "ja": 1
+   },
+   "sec_per_clip": 0.3
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "model": "indicconformer-int8",
+ "set": "ta-fleurs",
+ "lang": "ta",
+ "clips": 25,
+ "audio_s": 284.8,
+ "wall_s": 7.04,
+ "load_s": 0.21,
+ "rtf": 0.025,
+ "rtf_warm": 0.024,
+ "peak_rss_mb": 665,
+ "footprint_mb": 640,
+ "wer": 26.4,
+ "cer": 8.5,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 188,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "MIT (AI4Bharat); community ONNX export",
+ "note": "one ~188 MB model per language"
+}

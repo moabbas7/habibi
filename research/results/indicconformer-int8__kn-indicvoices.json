@@ -1,0 +1,21 @@
+{
+ "model": "indicconformer-int8",
+ "set": "kn-indicvoices",
+ "lang": "kn",
+ "clips": 25,
+ "audio_s": 146.6,
+ "wall_s": 6.04,
+ "load_s": 0.27,
+ "rtf": 0.041,
+ "rtf_warm": 0.039,
+ "peak_rss_mb": 654,
+ "footprint_mb": 629,
+ "wer": 42.9,
+ "cer": 11.1,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 188,
+ "runtime": "sherpa-onnx (CPU)",
+ "licence": "MIT (AI4Bharat); community ONNX export",
+ "note": "one ~188 MB model per language"
+}

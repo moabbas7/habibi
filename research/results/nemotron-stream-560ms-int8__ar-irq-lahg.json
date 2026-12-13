@@ -1,0 +1,21 @@
+{
+ "model": "nemotron-stream-560ms-int8",
+ "set": "ar-irq-lahg",
+ "lang": "ar",
+ "clips": 20,
+ "audio_s": 362.7,
+ "wall_s": 50.82,
+ "load_s": 0.81,
+ "rtf": 0.14,
+ "rtf_warm": 0.138,
+ "peak_rss_mb": 1175,
+ "footprint_mb": 1176,
+ "wer": 42.1,
+ "cer": 13.8,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 475,
+ "runtime": "sherpa-onnx streaming (CPU)",
+ "licence": "OpenMDW-1.1",
+ "note": "true streaming, 560 ms chunks"
+}
