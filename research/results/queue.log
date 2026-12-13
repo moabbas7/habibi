@@ -625,3 +625,653 @@ skip qwen3-asr-0.6b-int8 on ta-indicvoices: language not supported by model
 {"model": "apple-sf", "set": "en-libri", "lang": "en", "clips": 30, "audio_s": 217.7, "wall_s": 53.58, "load_s": 0.14, "rtf": 0.246, "rtf_warm": 0.246, "peak_rss_mb": 22, "footprint_mb": 12, "wer": 8.7, "cer": 2.8, "daemon_peak_mb": 324, "daemons": ["localspeechrecognition"], "disk_mb": 0, "runtime": "Apple SFSpeechRecognizer (on-device)", "licence": "macOS system API", "note": "macOS-only; work happens partly in system speech daemons"}
 18:55:12 DONE uv run python bench.py apple-sf en-libri
 18:55:12 QUEUE FINISHED: ./get_model.sh cohere-nano ./get_model.sh qwen3-asr uv run python run_matrix.py cohere-nano-int8 qwen3-asr-0.6b-int8 ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8; ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 ./get_model.sh whisper-ar-dialectal uv run python bench.py whisper-turbo-ar-dialectal-q5 ar-egy-casa-g25 ar-jor-casa-g25 ar-mor-casa-g25 ar-fleurs ./get_model.sh --rm ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin ./get_model.sh parakeet-v2 uv run python bench.py parakeet-v2-int8 en-libri ./get_model.sh --rm sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 uv run python bench.py whisper-turbo-q5 en-libri hi-fleurs uv run python bench.py indicconformer-int8 hi-fleurs kn-fleurs hinglish-mucs-g25 uv run python bench.py apple-sf en-libri
+19:19:37 START ./get_model.sh itf-env (attempt 1)
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Fetching 15 files:  13%|█▎        | 2/15 [00:00<00:01,  7.85it/s]Fetching 15 files:  60%|██████    | 9/15 [00:00<00:00, 29.83it/s]Fetching 15 files:  93%|█████████▎| 14/15 [00:00<00:00, 28.32it/s]Fetching 15 files: 100%|██████████| 15/15 [00:00<00:00, 26.79it/s]
+19:19:40 DONE ./get_model.sh itf-env
+19:19:40 START uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized (attempt 1)
+=== itflex-native on ar-egy-casa-g25
+skip itflex-native on ar-egy-casa-g25: language not supported by model
+=== itflex-native on ar-fleurs
+skip itflex-native on ar-fleurs: language not supported by model
+=== itflex-native on ar-irq-lahg
+skip itflex-native on ar-irq-lahg: language not supported by model
+=== itflex-native on ar-jor-casa-g25
+skip itflex-native on ar-jor-casa-g25: language not supported by model
+=== itflex-native on ar-mor-casa-g25
+skip itflex-native on ar-mor-casa-g25: language not supported by model
+=== itflex-native on ar-sau-lahg
+skip itflex-native on ar-sau-lahg: language not supported by model
+=== itflex-native on ar-sud-lahg
+skip itflex-native on ar-sud-lahg: language not supported by model
+=== itflex-native on ar-uae-casa-g25
+skip itflex-native on ar-uae-casa-g25: language not supported by model
+=== itflex-native on ar-yem-lahg
+skip itflex-native on ar-yem-lahg: language not supported by model
+=== itflex-native on en-libri
+skip itflex-native on en-libri: language not supported by model
+=== itflex-native on hi-fleurs
+
+[guard] STOPPED: macOS memory pressure is critical. Nothing else will start; free space or memory, then re-run.
+19:19:58 GUARD TRIPPED uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized
+19:19:59 START uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized (attempt 2)
+=== itflex-native on ar-egy-casa-g25
+skip itflex-native on ar-egy-casa-g25: language not supported by model
+=== itflex-native on ar-fleurs
+skip itflex-native on ar-fleurs: language not supported by model
+=== itflex-native on ar-irq-lahg
+skip itflex-native on ar-irq-lahg: language not supported by model
+=== itflex-native on ar-jor-casa-g25
+skip itflex-native on ar-jor-casa-g25: language not supported by model
+=== itflex-native on ar-mor-casa-g25
+skip itflex-native on ar-mor-casa-g25: language not supported by model
+=== itflex-native on ar-sau-lahg
+skip itflex-native on ar-sau-lahg: language not supported by model
+=== itflex-native on ar-sud-lahg
+skip itflex-native on ar-sud-lahg: language not supported by model
+=== itflex-native on ar-uae-casa-g25
+skip itflex-native on ar-uae-casa-g25: language not supported by model
+=== itflex-native on ar-yem-lahg
+skip itflex-native on ar-yem-lahg: language not supported by model
+=== itflex-native on en-libri
+skip itflex-native on en-libri: language not supported by model
+=== itflex-native on hi-fleurs
+
+[guard] STOPPED: macOS memory pressure is critical. Nothing else will start; free space or memory, then re-run.
+19:20:04 GUARD TRIPPED uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized
+19:20:04 STOP: guard tripped twice on uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized
+19:28:04 START ./get_model.sh qwen3.5-4b-q4 (attempt 1)
+19:36:32 DONE ./get_model.sh qwen3.5-4b-q4
+19:36:32 START notes-qwen3.5-4b-q4 (attempt 1)
+{"llm": "qwen3.5-4b-q4", "transcript": "hinglish", "out_lang": "en", "wall_s": 20.0, "prompt_tok_s": 178.0, "gen_tok_s": 17.8, "gen_tokens": 275, "todo_owner_recall": 1.0}
+{"llm": "qwen3.5-4b-q4", "transcript": "hinglish", "out_lang": "native", "wall_s": 20.6, "prompt_tok_s": 174.8, "gen_tok_s": 17.7, "gen_tokens": 280, "todo_owner_recall": 1.0}
+{"llm": "qwen3.5-4b-q4", "transcript": "arabic_egy_en", "out_lang": "en", "wall_s": 17.7, "prompt_tok_s": 177.3, "gen_tok_s": 17.8, "gen_tokens": 245, "todo_owner_recall": 0.75}
+{"llm": "qwen3.5-4b-q4", "transcript": "arabic_egy_en", "out_lang": "native", "wall_s": 16.6, "prompt_tok_s": 172.6, "gen_tok_s": 17.8, "gen_tokens": 223, "todo_owner_recall": 1.0}
+{"llm": "qwen3.5-4b-q4", "transcript": "tamil_en", "out_lang": "en", "wall_s": 20.6, "prompt_tok_s": 174.1, "gen_tok_s": 17.9, "gen_tokens": 288, "todo_owner_recall": 1.0}
+{"llm": "qwen3.5-4b-q4", "transcript": "tamil_en", "out_lang": "native", "wall_s": 54.9, "prompt_tok_s": 176.5, "gen_tok_s": 17.8, "gen_tokens": 900, "todo_owner_recall": 1.0}
+{"llm": "qwen3.5-4b-q4", "gguf": "Qwen3.5-4B-Q4_K_M.gguf", "licence": "Apache-2.0", "load_s": 6.1, "disk_mb": 2614, "peak_rss_mb": 2205, "footprint_mb": 1803}
+19:39:09 DONE notes-qwen3.5-4b-q4
+19:39:09 QUEUE FINISHED: ./get_model.sh qwen3.5-4b-q4 notes-qwen3.5-4b-q4
+19:39:09 START ./get_model.sh --rm qwen3.5-4b-q4 (attempt 1)
+19:39:09 DONE ./get_model.sh --rm qwen3.5-4b-q4
+19:39:09 QUEUE FINISHED: ./get_model.sh --rm qwen3.5-4b-q4
+19:39:09 START ./get_model.sh gemma4-e2b-q4 (attempt 1)
+19:48:42 DONE ./get_model.sh gemma4-e2b-q4
+19:48:42 START notes-gemma4-e2b-q4 (attempt 1)
+{"llm": "gemma4-e2b-q4", "transcript": "hinglish", "out_lang": "en", "wall_s": 29.5, "prompt_tok_s": 545.3, "gen_tok_s": 30.2, "gen_tokens": 850, "todo_owner_recall": 1.0}
+{"llm": "gemma4-e2b-q4", "transcript": "hinglish", "out_lang": "native", "wall_s": 29.8, "prompt_tok_s": 977.3, "gen_tok_s": 29.9, "gen_tokens": 868, "todo_owner_recall": 1.0}
+{"llm": "gemma4-e2b-q4", "transcript": "arabic_egy_en", "out_lang": "en", "wall_s": 31.9, "prompt_tok_s": 965.4, "gen_tok_s": 28.8, "gen_tokens": 900, "todo_owner_recall": 1.0}
+{"llm": "gemma4-e2b-q4", "transcript": "arabic_egy_en", "out_lang": "native", "wall_s": 31.9, "prompt_tok_s": 975.3, "gen_tok_s": 28.8, "gen_tokens": 900, "todo_owner_recall": 1.0}
+{"llm": "gemma4-e2b-q4", "transcript": "tamil_en", "out_lang": "en", "wall_s": 31.7, "prompt_tok_s": 939.6, "gen_tok_s": 29.0, "gen_tokens": 900, "todo_owner_recall": 0.0}
+{"llm": "gemma4-e2b-q4", "transcript": "tamil_en", "out_lang": "native", "wall_s": 26.2, "prompt_tok_s": 968.2, "gen_tok_s": 28.9, "gen_tokens": 741, "todo_owner_recall": 0.75}
+{"llm": "gemma4-e2b-q4", "gguf": "gemma-4-E2B-it-Q4_K_M.gguf", "licence": "Apache-2.0", "load_s": 3.6, "disk_mb": 2963, "peak_rss_mb": 2618, "footprint_mb": 403}
+19:51:47 DONE notes-gemma4-e2b-q4
+19:51:47 QUEUE FINISHED: ./get_model.sh gemma4-e2b-q4 notes-gemma4-e2b-q4
+19:51:47 START ./get_model.sh --rm gemma4-e2b-q4 (attempt 1)
+19:51:47 DONE ./get_model.sh --rm gemma4-e2b-q4
+19:51:47 QUEUE FINISHED: ./get_model.sh --rm gemma4-e2b-q4
+19:51:47 START ./get_model.sh jais3-3.7b-q4 (attempt 1)
+curl: (18) Transferred a partial file
+19:55:34 STOP: ./get_model.sh jais3-3.7b-q4 failed (exit 18)
+20:04:57 START ./get_model.sh jais3-3.7b-q4 (attempt 1)
+verified models/llm/Jais-3-3.7B-Q4_K_M.gguf (3156606176 bytes, size ok, sha256 ok)
+20:13:12 DONE ./get_model.sh jais3-3.7b-q4
+20:13:12 START notes-jais3-3.7b-q4 (attempt 1)
+{"llm": "jais3-3.7b-q4", "transcript": "hinglish", "out_lang": "en", "wall_s": 57.3, "prompt_tok_s": 166.8, "gen_tok_s": 17.0, "gen_tokens": 900, "todo_owner_recall": 0.0}
+{"llm": "jais3-3.7b-q4", "transcript": "hinglish", "out_lang": "native", "wall_s": 57.0, "prompt_tok_s": 184.8, "gen_tok_s": 17.0, "gen_tokens": 900, "todo_owner_recall": 0.0}
+{"llm": "jais3-3.7b-q4", "transcript": "arabic_egy_en", "out_lang": "en", "wall_s": 55.4, "prompt_tok_s": 180.4, "gen_tok_s": 17.2, "gen_tokens": 900, "todo_owner_recall": 0.0}
+{"llm": "jais3-3.7b-q4", "transcript": "arabic_egy_en", "out_lang": "native", "wall_s": 58.6, "prompt_tok_s": 182.2, "gen_tok_s": 16.2, "gen_tokens": 900, "todo_owner_recall": 0.0}
+{"llm": "jais3-3.7b-q4", "transcript": "tamil_en", "out_lang": "en", "wall_s": 63.3, "prompt_tok_s": 166.9, "gen_tok_s": 15.6, "gen_tokens": 900, "todo_owner_recall": 0.0}
+{"llm": "jais3-3.7b-q4", "transcript": "tamil_en", "out_lang": "native", "wall_s": 64.6, "prompt_tok_s": 161.5, "gen_tok_s": 15.3, "gen_tokens": 900, "todo_owner_recall": 0.0}
+{"llm": "jais3-3.7b-q4", "gguf": "Jais-3-3.7B-Q4_K_M.gguf", "licence": "Apache-2.0", "load_s": 7.1, "disk_mb": 3010, "peak_rss_mb": 1623, "footprint_mb": 1872}
+20:19:16 DONE notes-jais3-3.7b-q4
+20:19:16 QUEUE FINISHED: ./get_model.sh jais3-3.7b-q4 notes-jais3-3.7b-q4
+20:19:16 START ./get_model.sh --rm jais3-3.7b-q4 (attempt 1)
+20:19:16 DONE ./get_model.sh --rm jais3-3.7b-q4
+20:19:17 QUEUE FINISHED: ./get_model.sh --rm jais3-3.7b-q4
+20:19:17 START ./get_model.sh qwen3-1.7b-q4 (attempt 1)
+verified models/llm/Qwen3-1.7B-Q4_K_M.gguf (1107409472 bytes, size ok, sha256 ok)
+20:22:56 DONE ./get_model.sh qwen3-1.7b-q4
+20:22:56 START notes-qwen3-1.7b-q4 (attempt 1)
+{"llm": "qwen3-1.7b-q4", "transcript": "hinglish", "out_lang": "en", "wall_s": 8.6, "prompt_tok_s": 490.5, "gen_tok_s": 39.5, "gen_tokens": 275, "todo_owner_recall": 1.0}
+{"llm": "qwen3-1.7b-q4", "transcript": "hinglish", "out_lang": "native", "wall_s": 8.8, "prompt_tok_s": 492.8, "gen_tok_s": 39.6, "gen_tokens": 283, "todo_owner_recall": 1.0}
+{"llm": "qwen3-1.7b-q4", "transcript": "arabic_egy_en", "out_lang": "en", "wall_s": 8.5, "prompt_tok_s": 485.9, "gen_tok_s": 39.8, "gen_tokens": 274, "todo_owner_recall": 1.0}
+{"llm": "qwen3-1.7b-q4", "transcript": "arabic_egy_en", "out_lang": "native", "wall_s": 9.1, "prompt_tok_s": 500.5, "gen_tok_s": 38.7, "gen_tokens": 293, "todo_owner_recall": 1.0}
+{"llm": "qwen3-1.7b-q4", "transcript": "tamil_en", "out_lang": "en", "wall_s": 11.4, "prompt_tok_s": 475.6, "gen_tok_s": 37.0, "gen_tokens": 318, "todo_owner_recall": 0.5}
+{"llm": "qwen3-1.7b-q4", "transcript": "tamil_en", "out_lang": "native", "wall_s": 11.0, "prompt_tok_s": 469.9, "gen_tok_s": 36.7, "gen_tokens": 299, "todo_owner_recall": 0.5}
+{"llm": "qwen3-1.7b-q4", "gguf": "Qwen3-1.7B-Q4_K_M.gguf", "licence": "Apache-2.0", "load_s": 1.0, "disk_mb": 1056, "peak_rss_mb": 1871, "footprint_mb": 1212}
+20:23:55 DONE notes-qwen3-1.7b-q4
+20:23:55 QUEUE FINISHED: ./get_model.sh qwen3-1.7b-q4 notes-qwen3-1.7b-q4
+20:23:55 START ./get_model.sh --rm qwen3-1.7b-q4 (attempt 1)
+20:23:55 DONE ./get_model.sh --rm qwen3-1.7b-q4
+20:23:55 QUEUE FINISHED: ./get_model.sh --rm qwen3-1.7b-q4
+20:23:55 START [ -x itf-env/bin/python ] || ./get_model.sh itf-env (attempt 1)
+20:23:55 DONE [ -x itf-env/bin/python ] || ./get_model.sh itf-env
+20:23:55 START ./get_model.sh itflex-hub84-onnx (attempt 1)
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files:  10%|█         | 1/10 [00:00<00:02,  3.72it/s]Fetching 10 files:  40%|████      | 4/10 [00:00<00:00, 12.05it/s]Fetching 10 files:  60%|██████    | 6/10 [00:01<00:01,  3.80it/s]Fetching 10 files:  70%|███████   | 7/10 [00:01<00:00,  3.06it/s]Fetching 10 files:  80%|████████  | 8/10 [00:02<00:00,  2.30it/s]Fetching 10 files:  90%|█████████ | 9/10 [02:16<00:35, 35.77s/it]Fetching 10 files: 100%|██████████| 10/10 [04:35<00:00, 64.33s/it]Fetching 10 files: 100%|██████████| 10/10 [04:35<00:00, 27.57s/it]
+20:28:32 DONE ./get_model.sh itflex-hub84-onnx
+20:28:32 START uv run python run_matrix.py itflex-port-native itflex-port-mixed itflex-port-romanized (attempt 1)
+=== itflex-port-native on ar-egy-casa-g25
+skip itflex-port-native on ar-egy-casa-g25: language not supported by model
+=== itflex-port-native on ar-fleurs
+skip itflex-port-native on ar-fleurs: language not supported by model
+=== itflex-port-native on ar-irq-lahg
+skip itflex-port-native on ar-irq-lahg: language not supported by model
+=== itflex-port-native on ar-jor-casa-g25
+skip itflex-port-native on ar-jor-casa-g25: language not supported by model
+=== itflex-port-native on ar-mor-casa-g25
+skip itflex-port-native on ar-mor-casa-g25: language not supported by model
+=== itflex-port-native on ar-sau-lahg
+skip itflex-port-native on ar-sau-lahg: language not supported by model
+=== itflex-port-native on ar-sud-lahg
+skip itflex-port-native on ar-sud-lahg: language not supported by model
+=== itflex-port-native on ar-uae-casa-g25
+skip itflex-port-native on ar-uae-casa-g25: language not supported by model
+=== itflex-port-native on ar-yem-lahg
+skip itflex-port-native on ar-yem-lahg: language not supported by model
+=== itflex-port-native on en-libri
+skip itflex-port-native on en-libri: language not supported by model
+=== itflex-port-native on hi-fleurs
+{"model": "itflex-port-native", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 246.69, "load_s": 3.85, "rtf": 0.747, "rtf_warm": 0.735, "peak_rss_mb": 2165, "footprint_mb": 1850, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; native output"}
+=== itflex-port-native on hi-indicvoices
+{"model": "itflex-port-native", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 229.43, "load_s": 3.62, "rtf": 1.381, "rtf_warm": 1.359, "peak_rss_mb": 2184, "footprint_mb": 1905, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; native output"}
+=== itflex-port-native on hinglish-mucs-g25
+{"model": "itflex-port-native", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 108.53, "load_s": 3.56, "rtf": 0.528, "rtf_warm": 0.51, "peak_rss_mb": 2415, "footprint_mb": 2068, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; native output"}
+=== itflex-port-native on kn-fleurs
+{"model": "itflex-port-native", "set": "kn-fleurs", "lang": "kn", "clips": 25, "audio_s": 326.3, "wall_s": 313.69, "load_s": 3.72, "rtf": 0.961, "rtf_warm": 0.95, "peak_rss_mb": 2228, "footprint_mb": 2018, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; native output"}
+=== itflex-port-native on kn-indicvoices
+{"model": "itflex-port-native", "set": "kn-indicvoices", "lang": "kn", "clips": 25, "audio_s": 146.6, "wall_s": 271.11, "load_s": 3.52, "rtf": 1.85, "rtf_warm": 1.826, "peak_rss_mb": 2230, "footprint_mb": 1977, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; native output"}
+=== itflex-port-native on ta-fleurs
+{"model": "itflex-port-native", "set": "ta-fleurs", "lang": "ta", "clips": 25, "audio_s": 284.8, "wall_s": 244.16, "load_s": 3.69, "rtf": 0.857, "rtf_warm": 0.844, "peak_rss_mb": 2311, "footprint_mb": 2027, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; native output"}
+=== itflex-port-native on ta-indicvoices
+{"model": "itflex-port-native", "set": "ta-indicvoices", "lang": "ta", "clips": 25, "audio_s": 154.2, "wall_s": 221.29, "load_s": 3.72, "rtf": 1.435, "rtf_warm": 1.411, "peak_rss_mb": 2160, "footprint_mb": 1834, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; native output"}
+=== itflex-port-mixed on ar-egy-casa-g25
+skip itflex-port-mixed on ar-egy-casa-g25: language not supported by model
+=== itflex-port-mixed on ar-fleurs
+skip itflex-port-mixed on ar-fleurs: language not supported by model
+=== itflex-port-mixed on ar-irq-lahg
+skip itflex-port-mixed on ar-irq-lahg: language not supported by model
+=== itflex-port-mixed on ar-jor-casa-g25
+skip itflex-port-mixed on ar-jor-casa-g25: language not supported by model
+=== itflex-port-mixed on ar-mor-casa-g25
+skip itflex-port-mixed on ar-mor-casa-g25: language not supported by model
+=== itflex-port-mixed on ar-sau-lahg
+skip itflex-port-mixed on ar-sau-lahg: language not supported by model
+=== itflex-port-mixed on ar-sud-lahg
+skip itflex-port-mixed on ar-sud-lahg: language not supported by model
+=== itflex-port-mixed on ar-uae-casa-g25
+skip itflex-port-mixed on ar-uae-casa-g25: language not supported by model
+=== itflex-port-mixed on ar-yem-lahg
+skip itflex-port-mixed on ar-yem-lahg: language not supported by model
+=== itflex-port-mixed on en-libri
+skip itflex-port-mixed on en-libri: language not supported by model
+=== itflex-port-mixed on hi-fleurs
+{"model": "itflex-port-mixed", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 243.74, "load_s": 3.76, "rtf": 0.738, "rtf_warm": 0.727, "peak_rss_mb": 2212, "footprint_mb": 1847, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; mixed output"}
+=== itflex-port-mixed on hi-indicvoices
+{"model": "itflex-port-mixed", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 224.11, "load_s": 3.7, "rtf": 1.349, "rtf_warm": 1.327, "peak_rss_mb": 2212, "footprint_mb": 1904, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; mixed output"}
+=== itflex-port-mixed on hinglish-mucs-g25
+{"model": "itflex-port-mixed", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 111.08, "load_s": 3.73, "rtf": 0.54, "rtf_warm": 0.522, "peak_rss_mb": 2378, "footprint_mb": 2063, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; mixed output"}
+=== itflex-port-mixed on kn-fleurs
+{"model": "itflex-port-mixed", "set": "kn-fleurs", "lang": "kn", "clips": 25, "audio_s": 326.3, "wall_s": 259.95, "load_s": 3.66, "rtf": 0.797, "rtf_warm": 0.785, "peak_rss_mb": 2204, "footprint_mb": 2019, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; mixed output"}
+=== itflex-port-mixed on kn-indicvoices
+{"model": "itflex-port-mixed", "set": "kn-indicvoices", "lang": "kn", "clips": 25, "audio_s": 146.6, "wall_s": 225.94, "load_s": 3.8, "rtf": 1.541, "rtf_warm": 1.515, "peak_rss_mb": 2160, "footprint_mb": 1977, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; mixed output"}
+=== itflex-port-mixed on ta-fleurs
+{"model": "itflex-port-mixed", "set": "ta-fleurs", "lang": "ta", "clips": 25, "audio_s": 284.8, "wall_s": 236.5, "load_s": 3.74, "rtf": 0.83, "rtf_warm": 0.817, "peak_rss_mb": 2273, "footprint_mb": 2027, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; mixed output"}
+=== itflex-port-mixed on ta-indicvoices
+{"model": "itflex-port-mixed", "set": "ta-indicvoices", "lang": "ta", "clips": 25, "audio_s": 154.2, "wall_s": 217.43, "load_s": 3.76, "rtf": 1.41, "rtf_warm": 1.385, "peak_rss_mb": 2189, "footprint_mb": 1832, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; mixed output"}
+=== itflex-port-romanized on ar-egy-casa-g25
+skip itflex-port-romanized on ar-egy-casa-g25: language not supported by model
+=== itflex-port-romanized on ar-fleurs
+skip itflex-port-romanized on ar-fleurs: language not supported by model
+=== itflex-port-romanized on ar-irq-lahg
+skip itflex-port-romanized on ar-irq-lahg: language not supported by model
+=== itflex-port-romanized on ar-jor-casa-g25
+skip itflex-port-romanized on ar-jor-casa-g25: language not supported by model
+=== itflex-port-romanized on ar-mor-casa-g25
+skip itflex-port-romanized on ar-mor-casa-g25: language not supported by model
+=== itflex-port-romanized on ar-sau-lahg
+skip itflex-port-romanized on ar-sau-lahg: language not supported by model
+=== itflex-port-romanized on ar-sud-lahg
+skip itflex-port-romanized on ar-sud-lahg: language not supported by model
+=== itflex-port-romanized on ar-uae-casa-g25
+skip itflex-port-romanized on ar-uae-casa-g25: language not supported by model
+=== itflex-port-romanized on ar-yem-lahg
+skip itflex-port-romanized on ar-yem-lahg: language not supported by model
+=== itflex-port-romanized on en-libri
+skip itflex-port-romanized on en-libri: language not supported by model
+=== itflex-port-romanized on hi-fleurs
+{"model": "itflex-port-romanized", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 240.51, "load_s": 3.86, "rtf": 0.728, "rtf_warm": 0.716, "peak_rss_mb": 2211, "footprint_mb": 1847, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; romanized output"}
+=== itflex-port-romanized on hi-indicvoices
+{"model": "itflex-port-romanized", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 231.25, "load_s": 3.88, "rtf": 1.392, "rtf_warm": 1.369, "peak_rss_mb": 2153, "footprint_mb": 1904, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; romanized output"}
+=== itflex-port-romanized on hinglish-mucs-g25
+{"model": "itflex-port-romanized", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 116.42, "load_s": 3.85, "rtf": 0.566, "rtf_warm": 0.547, "peak_rss_mb": 2391, "footprint_mb": 2065, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; romanized output"}
+=== itflex-port-romanized on kn-fleurs
+{"model": "itflex-port-romanized", "set": "kn-fleurs", "lang": "kn", "clips": 25, "audio_s": 326.3, "wall_s": 237.23, "load_s": 3.7, "rtf": 0.727, "rtf_warm": 0.716, "peak_rss_mb": 2338, "footprint_mb": 2017, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; romanized output"}
+=== itflex-port-romanized on kn-indicvoices
+{"model": "itflex-port-romanized", "set": "kn-indicvoices", "lang": "kn", "clips": 25, "audio_s": 146.6, "wall_s": 229.54, "load_s": 3.86, "rtf": 1.566, "rtf_warm": 1.54, "peak_rss_mb": 2206, "footprint_mb": 1975, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; romanized output"}
+=== itflex-port-romanized on ta-fleurs
+{"model": "itflex-port-romanized", "set": "ta-fleurs", "lang": "ta", "clips": 25, "audio_s": 284.8, "wall_s": 265.69, "load_s": 3.83, "rtf": 0.933, "rtf_warm": 0.919, "peak_rss_mb": 2346, "footprint_mb": 2029, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; romanized output"}
+=== itflex-port-romanized on ta-indicvoices
+{"model": "itflex-port-romanized", "set": "ta-indicvoices", "lang": "ta", "clips": 25, "audio_s": 154.2, "wall_s": 361.58, "load_s": 3.9, "rtf": 2.345, "rtf_warm": 2.319, "peak_rss_mb": 2183, "footprint_mb": 1832, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 1517, "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)", "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)", "note": "community quantised port, not the official model; romanized output"}
+21:51:46 DONE uv run python run_matrix.py itflex-port-native itflex-port-mixed itflex-port-romanized
+21:51:46 QUEUE FINISHED: [ -x itf-env/bin/python ] || ./get_model.sh itf-env ./get_model.sh itflex-hub84-onnx uv run python run_matrix.py itflex-port-native itflex-port-mixed itflex-port-romanized
+21:51:46 START ./get_model.sh --rm itflex-hub84-onnx (attempt 1)
+21:51:46 DONE ./get_model.sh --rm itflex-hub84-onnx
+21:51:46 QUEUE FINISHED: ./get_model.sh --rm itflex-hub84-onnx
+21:51:46 START ./get_model.sh cohere-nano (attempt 1)
+verified models/sherpa-onnx-cohere-transcribe-2.0-nano-int8.tar.bz2 (515904224 bytes, size ok)
+21:54:07 DONE ./get_model.sh cohere-nano
+21:54:07 START FORCE=1 uv run python run_matrix.py cohere-nano-int8 (attempt 1)
+=== cohere-nano-int8 on ar-egy-casa-g25
+{"model": "cohere-nano-int8", "set": "ar-egy-casa-g25", "lang": "ar", "clips": 5, "audio_s": 110.2, "wall_s": 7.31, "load_s": 2.31, "rtf": 0.066, "rtf_warm": 0.045, "peak_rss_mb": 1553, "footprint_mb": 1577, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-fleurs
+{"model": "cohere-nano-int8", "set": "ar-fleurs", "lang": "ar", "clips": 25, "audio_s": 271.9, "wall_s": 14.34, "load_s": 1.71, "rtf": 0.053, "rtf_warm": 0.046, "peak_rss_mb": 1367, "footprint_mb": 1619, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-irq-lahg
+{"model": "cohere-nano-int8", "set": "ar-irq-lahg", "lang": "ar", "clips": 20, "audio_s": 362.7, "wall_s": 17.89, "load_s": 1.8, "rtf": 0.049, "rtf_warm": 0.044, "peak_rss_mb": 1308, "footprint_mb": 1631, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-jor-casa-g25
+{"model": "cohere-nano-int8", "set": "ar-jor-casa-g25", "lang": "ar", "clips": 6, "audio_s": 125.8, "wall_s": 7.48, "load_s": 1.7, "rtf": 0.059, "rtf_warm": 0.046, "peak_rss_mb": 1376, "footprint_mb": 1603, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-mor-casa-g25
+{"model": "cohere-nano-int8", "set": "ar-mor-casa-g25", "lang": "ar", "clips": 4, "audio_s": 96.2, "wall_s": 6.05, "load_s": 1.6, "rtf": 0.063, "rtf_warm": 0.046, "peak_rss_mb": 1550, "footprint_mb": 1557, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-sau-lahg
+{"model": "cohere-nano-int8", "set": "ar-sau-lahg", "lang": "ar", "clips": 20, "audio_s": 302.6, "wall_s": 15.61, "load_s": 1.59, "rtf": 0.052, "rtf_warm": 0.046, "peak_rss_mb": 1481, "footprint_mb": 1650, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-sud-lahg
+{"model": "cohere-nano-int8", "set": "ar-sud-lahg", "lang": "ar", "clips": 20, "audio_s": 339.8, "wall_s": 17.41, "load_s": 1.7, "rtf": 0.051, "rtf_warm": 0.046, "peak_rss_mb": 1357, "footprint_mb": 1603, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-uae-casa-g25
+{"model": "cohere-nano-int8", "set": "ar-uae-casa-g25", "lang": "ar", "clips": 5, "audio_s": 109.6, "wall_s": 6.89, "load_s": 1.91, "rtf": 0.063, "rtf_warm": 0.045, "peak_rss_mb": 1261, "footprint_mb": 1599, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on ar-yem-lahg
+{"model": "cohere-nano-int8", "set": "ar-yem-lahg", "lang": "ar", "clips": 20, "audio_s": 341.3, "wall_s": 16.69, "load_s": 1.68, "rtf": 0.049, "rtf_warm": 0.044, "peak_rss_mb": 1585, "footprint_mb": 1638, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on en-libri
+{"model": "cohere-nano-int8", "set": "en-libri", "lang": "en", "clips": 30, "audio_s": 217.7, "wall_s": 11.98, "load_s": 1.62, "rtf": 0.055, "rtf_warm": 0.048, "peak_rss_mb": 1573, "footprint_mb": 1601, "wer": 100.0, "cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on hi-fleurs
+{"model": "cohere-nano-int8", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 2.35, "load_s": 1.59, "rtf": 0.007, "rtf_warm": 0.002, "peak_rss_mb": 1417, "footprint_mb": 1393, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on hi-indicvoices
+{"model": "cohere-nano-int8", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 2.01, "load_s": 1.56, "rtf": 0.012, "rtf_warm": 0.003, "peak_rss_mb": 1417, "footprint_mb": 1393, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on hinglish-mucs-g25
+{"model": "cohere-nano-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 2.11, "load_s": 1.58, "rtf": 0.01, "rtf_warm": 0.003, "peak_rss_mb": 1412, "footprint_mb": 1393, "wer": 100.0, "cer": 100.0, "skel_wer": 100.0, "skel_cer": 100.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 515, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== cohere-nano-int8 on kn-fleurs
+skip cohere-nano-int8 on kn-fleurs: language not supported by model
+=== cohere-nano-int8 on kn-indicvoices
+skip cohere-nano-int8 on kn-indicvoices: language not supported by model
+=== cohere-nano-int8 on ta-fleurs
+skip cohere-nano-int8 on ta-fleurs: language not supported by model
+=== cohere-nano-int8 on ta-indicvoices
+skip cohere-nano-int8 on ta-indicvoices: language not supported by model
+21:56:15 DONE FORCE=1 uv run python run_matrix.py cohere-nano-int8
+21:56:15 QUEUE FINISHED: ./get_model.sh cohere-nano FORCE=1 uv run python run_matrix.py cohere-nano-int8
+21:56:15 START ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8 (attempt 1)
+21:56:15 DONE ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8
+21:56:15 QUEUE FINISHED: ./get_model.sh --rm sherpa-onnx-cohere-transcribe-2.0-nano-int8
+21:56:16 START ./get_model.sh qwen3-asr (attempt 1)
+verified models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2 (878702423 bytes, size ok)
+22:00:03 DONE ./get_model.sh qwen3-asr
+22:00:03 START FORCE=1 uv run python run_matrix.py qwen3-asr-0.6b-int8 (attempt 1)
+=== qwen3-asr-0.6b-int8 on ar-egy-casa-g25
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-egy-casa-g25", "lang": "ar", "clips": 5, "audio_s": 110.2, "wall_s": 50.29, "load_s": 3.06, "rtf": 0.456, "rtf_warm": 0.429, "peak_rss_mb": 1716, "footprint_mb": 2558, "wer": 68.8, "cer": 33.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-fleurs
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-fleurs", "lang": "ar", "clips": 25, "audio_s": 271.9, "wall_s": 75.95, "load_s": 2.41, "rtf": 0.279, "rtf_warm": 0.27, "peak_rss_mb": 2162, "footprint_mb": 2401, "wer": 29.4, "cer": 9.8, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-irq-lahg
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-irq-lahg", "lang": "ar", "clips": 20, "audio_s": 362.7, "wall_s": 132.69, "load_s": 2.39, "rtf": 0.366, "rtf_warm": 0.359, "peak_rss_mb": 2413, "footprint_mb": 2899, "wer": 47.9, "cer": 16.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-jor-casa-g25
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-jor-casa-g25", "lang": "ar", "clips": 6, "audio_s": 125.8, "wall_s": 43.58, "load_s": 2.39, "rtf": 0.347, "rtf_warm": 0.328, "peak_rss_mb": 2260, "footprint_mb": 2175, "wer": 50.0, "cer": 19.4, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-mor-casa-g25
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-mor-casa-g25", "lang": "ar", "clips": 4, "audio_s": 96.2, "wall_s": 64.03, "load_s": 2.37, "rtf": 0.665, "rtf_warm": 0.641, "peak_rss_mb": 1819, "footprint_mb": 2071, "wer": 92.4, "cer": 50.6, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-sau-lahg
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-sau-lahg", "lang": "ar", "clips": 20, "audio_s": 302.6, "wall_s": 143.59, "load_s": 2.84, "rtf": 0.474, "rtf_warm": 0.465, "peak_rss_mb": 2037, "footprint_mb": 2681, "wer": 37.2, "cer": 13.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-sud-lahg
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-sud-lahg", "lang": "ar", "clips": 20, "audio_s": 339.8, "wall_s": 113.23, "load_s": 2.4, "rtf": 0.333, "rtf_warm": 0.326, "peak_rss_mb": 2169, "footprint_mb": 2647, "wer": 45.9, "cer": 23.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-uae-casa-g25
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-uae-casa-g25", "lang": "ar", "clips": 5, "audio_s": 109.6, "wall_s": 44.38, "load_s": 2.45, "rtf": 0.405, "rtf_warm": 0.382, "peak_rss_mb": 2079, "footprint_mb": 2283, "wer": 66.7, "cer": 28.1, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on ar-yem-lahg
+{"model": "qwen3-asr-0.6b-int8", "set": "ar-yem-lahg", "lang": "ar", "clips": 20, "audio_s": 341.3, "wall_s": 105.91, "load_s": 2.38, "rtf": 0.31, "rtf_warm": 0.303, "peak_rss_mb": 2385, "footprint_mb": 2833, "wer": 43.3, "cer": 17.5, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on en-libri
+{"model": "qwen3-asr-0.6b-int8", "set": "en-libri", "lang": "en", "clips": 30, "audio_s": 217.7, "wall_s": 56.37, "load_s": 2.38, "rtf": 0.259, "rtf_warm": 0.248, "peak_rss_mb": 2306, "footprint_mb": 2564, "wer": 3.1, "cer": 1.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on hi-fleurs
+{"model": "qwen3-asr-0.6b-int8", "set": "hi-fleurs", "lang": "hi", "clips": 25, "audio_s": 330.3, "wall_s": 195.16, "load_s": 2.39, "rtf": 0.591, "rtf_warm": 0.584, "peak_rss_mb": 2267, "footprint_mb": 2625, "wer": 22.9, "cer": 9.2, "skel_wer": 16.1, "skel_cer": 7.0, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on hi-indicvoices
+{"model": "qwen3-asr-0.6b-int8", "set": "hi-indicvoices", "lang": "hi", "clips": 25, "audio_s": 166.1, "wall_s": 92.36, "load_s": 2.4, "rtf": 0.556, "rtf_warm": 0.542, "peak_rss_mb": 2168, "footprint_mb": 2323, "wer": 40.9, "cer": 28.7, "skel_wer": 36.1, "skel_cer": 24.4, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on hinglish-mucs-g25
+{"model": "qwen3-asr-0.6b-int8", "set": "hinglish-mucs-g25", "lang": "hi-en", "clips": 10, "audio_s": 205.7, "wall_s": 129.61, "load_s": 2.39, "rtf": 0.63, "rtf_warm": 0.619, "peak_rss_mb": 2073, "footprint_mb": 2796, "wer": 56.6, "cer": 49.7, "skel_wer": 44.1, "skel_cer": 27.9, "daemon_peak_mb": null, "daemons": null, "disk_mb": 879, "runtime": "sherpa-onnx (CPU)", "licence": "Apache-2.0", "note": ""}
+=== qwen3-asr-0.6b-int8 on kn-fleurs
+skip qwen3-asr-0.6b-int8 on kn-fleurs: language not supported by model
+=== qwen3-asr-0.6b-int8 on kn-indicvoices
+skip qwen3-asr-0.6b-int8 on kn-indicvoices: language not supported by model
+=== qwen3-asr-0.6b-int8 on ta-fleurs
+skip qwen3-asr-0.6b-int8 on ta-fleurs: language not supported by model
+=== qwen3-asr-0.6b-int8 on ta-indicvoices
+skip qwen3-asr-0.6b-int8 on ta-indicvoices: language not supported by model
+22:21:20 DONE FORCE=1 uv run python run_matrix.py qwen3-asr-0.6b-int8
+22:21:20 QUEUE FINISHED: ./get_model.sh qwen3-asr FORCE=1 uv run python run_matrix.py qwen3-asr-0.6b-int8
+22:21:20 START ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 (attempt 1)
+22:21:20 DONE ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
+22:21:20 QUEUE FINISHED: ./get_model.sh --rm sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
+22:21:20 START [ -x itf-env/bin/python ] || ./get_model.sh itf-env (attempt 1)
+22:21:20 DONE [ -x itf-env/bin/python ] || ./get_model.sh itf-env
+22:21:20 START uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized (attempt 1)
+=== itflex-native on ar-egy-casa-g25
+skip itflex-native on ar-egy-casa-g25: language not supported by model
+=== itflex-native on ar-fleurs
+skip itflex-native on ar-fleurs: language not supported by model
+=== itflex-native on ar-irq-lahg
+skip itflex-native on ar-irq-lahg: language not supported by model
+=== itflex-native on ar-jor-casa-g25
+skip itflex-native on ar-jor-casa-g25: language not supported by model
+=== itflex-native on ar-mor-casa-g25
+skip itflex-native on ar-mor-casa-g25: language not supported by model
+=== itflex-native on ar-sau-lahg
+skip itflex-native on ar-sau-lahg: language not supported by model
+=== itflex-native on ar-sud-lahg
+skip itflex-native on ar-sud-lahg: language not supported by model
+=== itflex-native on ar-uae-casa-g25
+skip itflex-native on ar-uae-casa-g25: language not supported by model
+=== itflex-native on ar-yem-lahg
+skip itflex-native on ar-yem-lahg: language not supported by model
+=== itflex-native on en-libri
+skip itflex-native on en-libri: language not supported by model
+=== itflex-native on hi-fleurs
+
+[guard] STOPPED: macOS memory pressure is critical. Nothing else will start; free space or memory, then re-run.
+22:21:28 GUARD TRIPPED uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized
+22:21:28 START uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized (attempt 2)
+=== itflex-native on ar-egy-casa-g25
+skip itflex-native on ar-egy-casa-g25: language not supported by model
+=== itflex-native on ar-fleurs
+skip itflex-native on ar-fleurs: language not supported by model
+=== itflex-native on ar-irq-lahg
+skip itflex-native on ar-irq-lahg: language not supported by model
+=== itflex-native on ar-jor-casa-g25
+skip itflex-native on ar-jor-casa-g25: language not supported by model
+=== itflex-native on ar-mor-casa-g25
+skip itflex-native on ar-mor-casa-g25: language not supported by model
+=== itflex-native on ar-sau-lahg
+skip itflex-native on ar-sau-lahg: language not supported by model
+=== itflex-native on ar-sud-lahg
+skip itflex-native on ar-sud-lahg: language not supported by model
+=== itflex-native on ar-uae-casa-g25
+skip itflex-native on ar-uae-casa-g25: language not supported by model
+=== itflex-native on ar-yem-lahg
+skip itflex-native on ar-yem-lahg: language not supported by model
+=== itflex-native on en-libri
+skip itflex-native on en-libri: language not supported by model
+=== itflex-native on hi-fleurs
+
+[guard] STOPPED: macOS memory pressure is critical. Nothing else will start; free space or memory, then re-run.
+22:21:35 GUARD TRIPPED uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized
+22:21:35 STOP: guard tripped twice on uv run python run_matrix.py itflex-native itflex-mixed itflex-romanized
+Indic-Transcribe-Flex (official): not measured: ran out of memory on this Mac. Recording it and deleting its downloads.
+marked itflex-native__hi-fleurs.json
+marked itflex-native__hi-indicvoices.json
+marked itflex-native__hinglish-mucs-g25.json
+marked itflex-native__kn-fleurs.json
+marked itflex-native__kn-indicvoices.json
+marked itflex-native__ta-fleurs.json
+marked itflex-native__ta-indicvoices.json
+marked itflex-mixed__hi-fleurs.json
+marked itflex-mixed__hi-indicvoices.json
+marked itflex-mixed__hinglish-mucs-g25.json
+marked itflex-mixed__kn-fleurs.json
+marked itflex-mixed__kn-indicvoices.json
+marked itflex-mixed__ta-fleurs.json
+marked itflex-mixed__ta-indicvoices.json
+marked itflex-romanized__hi-fleurs.json
+marked itflex-romanized__hi-indicvoices.json
+marked itflex-romanized__hinglish-mucs-g25.json
+marked itflex-romanized__kn-fleurs.json
+marked itflex-romanized__kn-indicvoices.json
+marked itflex-romanized__ta-fleurs.json
+marked itflex-romanized__ta-indicvoices.json
+22:21:35 START ./get_model.sh --rm itf-env (attempt 1)
+22:21:39 DONE ./get_model.sh --rm itf-env
+22:21:39 QUEUE FINISHED: ./get_model.sh --rm itf-env
+22:21:39 START uv run python summarize.py (attempt 1)
+
+### ar-egy-casa
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-ar-dialectal-q5 | 48.7 | 19.1 | 2.884 | 702 / 800 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+
+### ar-egy-casa-g25
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-ar-dialectal-q5 | 50.3 | 19.9 | 0.463 | 843 / 800 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+| whisper-turbo-q5 | 53.9 | 23.5 | 0.21 | 800 / 807 / – | 574 | MIT | whisper.cpp (Metal) |
+| nemotron-stream-560ms-int8 | 60.5 | 32.7 | 0.138 | 1077 / 1175 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| qwen3-asr-0.6b-int8 | 68.8 | 33.8 | 0.456 | 1716 / 2558 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 79.6 | 46.8 | 0.104 | 1098 / 1073 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.066 | 1553 / 1577 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)** |
+
+### ar-fleurs
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-q5 | 11.3 | 2.7 | 0.272 | 762 / 805 / – | 574 | MIT | whisper.cpp (Metal) |
+| nemotron-stream-560ms-int8 | 14.7 | 7.0 | 0.139 | 1204 / 1179 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| whisper-turbo-ar-dialectal-q5 | 15.4 | 4.0 | 0.609 | 769 / 800 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+| omnilingual-300m-int8 | 25.7 | 6.2 | 0.09 | 1243 / 1218 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| qwen3-asr-0.6b-int8 | 29.4 | 9.8 | 0.279 | 2162 / 2401 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.053 | 1367 / 1619 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)** |
+
+### ar-irq-lahg
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-ar-dialectal-q5 | 18.4 | 5.1 | 0.211 | 832 / 813 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+| whisper-turbo-q5 | 37.8 | 15.3 | 0.226 | 804 / 807 / – | 574 | MIT | whisper.cpp (Metal) |
+| nemotron-stream-560ms-int8 | 42.1 | 13.8 | 0.14 | 1175 / 1176 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| qwen3-asr-0.6b-int8 | 47.9 | 16.5 | 0.366 | 2413 / 2899 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 87.2 | 58.7 | 0.098 | 1299 / 1274 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.049 | 1308 / 1631 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)** |
+
+### ar-jor-casa-g25
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-ar-dialectal-q5 | 35.0 | 12.5 | 0.452 | 850 / 802 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+| whisper-turbo-q5 | 40.4 | 14.0 | 0.207 | 840 / 809 / – | 574 | MIT | whisper.cpp (Metal) |
+| qwen3-asr-0.6b-int8 | 50.0 | 19.4 | 0.347 | 2260 / 2175 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| nemotron-stream-560ms-int8 | 52.5 | 22.8 | 0.142 | 1198 / 1175 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| omnilingual-300m-int8 | 68.9 | 33.8 | 0.126 | 1113 / 1089 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.059 | 1376 / 1603 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)** |
+
+### ar-mor-casa-g25
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-ar-dialectal-q5 | 62.3 | 23.2 | 0.757 | 854 / 807 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+| whisper-turbo-q5 | 83.4 | 33.9 | 0.229 | 782 / 808 / – | 574 | MIT | whisper.cpp (Metal) |
+| nemotron-stream-560ms-int8 | 86.4 | 46.5 | 0.142 | 1200 / 1175 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| qwen3-asr-0.6b-int8 | 92.4 | 50.6 | 0.665 | 1819 / 2071 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 98.0 | 83.6 | 0.144 | 1097 / 1072 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.063 | 1550 / 1557 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)** |
+
+### ar-sau-lahg
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-ar-dialectal-q5 | 9.6 | 3.3 | 0.23 | 771 / 809 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+| whisper-turbo-q5 | 21.7 | 8.1 | 0.252 | 783 / 807 / – | 574 | MIT | whisper.cpp (Metal) |
+| nemotron-stream-560ms-int8 | 26.4 | 9.6 | 0.142 | 1199 / 1176 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| qwen3-asr-0.6b-int8 | 37.2 | 13.5 | 0.474 | 2037 / 2681 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 68.2 | 36.9 | 0.129 | 1363 / 1338 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.052 | 1481 / 1650 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)** |
+
+### ar-sud-lahg
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-ar-dialectal-q5 | 23.8 | 10.1 | 0.237 | 840 / 806 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+| whisper-turbo-q5 | 32.7 | 13.5 | 0.235 | 777 / 808 / – | 574 | MIT | whisper.cpp (Metal) |
+| nemotron-stream-560ms-int8 | 39.0 | 18.8 | 0.139 | 1143 / 1178 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| qwen3-asr-0.6b-int8 | 45.9 | 23.5 | 0.333 | 2169 / 2647 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 63.8 | 43.5 | 0.133 | 1184 / 1159 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.051 | 1357 / 1603 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)** |
+
+### ar-uae-casa-g25
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-ar-dialectal-q5 | 51.8 | 18.9 | 0.192 | 757 / 797 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+| nemotron-stream-560ms-int8 | 64.9 | 27.8 | 0.148 | 1199 / 1176 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| whisper-turbo-q5 | 65.6 | 37.4 | 0.181 | 759 / 809 / – | 574 | MIT | whisper.cpp (Metal) |
+| qwen3-asr-0.6b-int8 | 66.7 | 28.1 | 0.405 | 2079 / 2283 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 81.9 | 40.2 | 0.137 | 1109 / 1085 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.063 | 1261 / 1599 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)** |
+
+### ar-yem-lahg
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| whisper-turbo-ar-dialectal-q5 | 23.6 | 8.2 | 0.195 | 810 / 809 / – | 547 | Apache-2.0 (training data licence unstated) | whisper.cpp (Metal) |
+| whisper-turbo-q5 | 30.6 | 14.7 | 0.19 | 766 / 808 / – | 574 | MIT | whisper.cpp (Metal) |
+| nemotron-stream-560ms-int8 | 34.6 | 13.6 | 0.14 | 1203 / 1178 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| qwen3-asr-0.6b-int8 | 43.3 | 17.5 | 0.31 | 2385 / 2833 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 57.9 | 35.4 | 0.131 | 1248 / 1284 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.049 | 1585 / 1638 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)** |
+
+### en-libri
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| parakeet-v2-int8 | 1.6 | 0.6 | 0.127 | 1469 / 1552 / – | 661 | CC-BY-4.0 | sherpa-onnx (CPU) |
+| whisper-turbo-q5 | 2.0 | 0.7 | 0.797 | 839 / 810 / – | 574 | MIT | whisper.cpp (Metal) |
+| qwen3-asr-0.6b-int8 | 3.1 | 1.0 | 0.259 | 2306 / 2564 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| nemotron-stream-560ms-int8 | 4.3 | 1.3 | 0.151 | 1179 / 1179 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| omnilingual-300m-int8 | 5.3 | 1.7 | 0.116 | 1201 / 1176 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| apple-sf | 8.7 | 2.8 | 0.246 | 22 / 12 / 324 | 0 | macOS system API | Apple SFSpeechRecognizer (on-device) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.055 | 1573 / 1601 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+
+### hi-fleurs
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| indicconformer-int8 | 11.4 | 4.9 | 0.086 | 480 / 619 / – | 188 | MIT (AI4Bharat); community ONNX export | sherpa-onnx (CPU) |
+| nemotron-stream-560ms-int8 | 14.3 | 6.7 | 0.141 | 1072 / 1180 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| qwen3-asr-0.6b-int8 | 22.9 | 9.2 | 0.591 | 2267 / 2625 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 24.1 | 7.9 | 0.124 | 1255 / 1203 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| whisper-turbo-q5 | 31.8 | 15.1 | 0.644 | 776 / 809 / – | 574 | MIT | whisper.cpp (Metal) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.007 | 1417 / 1393 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| itflex-port-mixed | 100.0 | 100.0 | 0.738 | 2212 / 1847 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-native | 100.0 | 100.0 | 0.747 | 2165 / 1850 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-romanized | 100.0 | 100.0 | 0.728 | 2211 / 1847 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: hi-IN: on-device recognition not available (would need Apple servers)** |
+| itflex-mixed | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-native | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-romanized | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+
+### hi-indicvoices
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| indicconformer-int8 | 18.9 | 8.8 | 0.04 | 640 / 614 / – | 188 | MIT (AI4Bharat); community ONNX export | sherpa-onnx (CPU) |
+| nemotron-stream-560ms-int8 | 30.2 | 19.0 | 0.152 | 1202 / 1179 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| omnilingual-300m-int8 | 40.7 | 19.0 | 0.119 | 1183 / 1190 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| qwen3-asr-0.6b-int8 | 40.9 | 28.7 | 0.556 | 2168 / 2323 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| whisper-turbo-q5 | 41.2 | 24.4 | 0.578 | 812 / 812 / – | 574 | MIT | whisper.cpp (Metal) |
+| cohere-nano-int8 | 100.0 | 100.0 | 0.012 | 1417 / 1393 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| itflex-port-mixed | 100.0 | 100.0 | 1.349 | 2212 / 1904 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-native | 100.0 | 100.0 | 1.381 | 2184 / 1905 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-romanized | 100.0 | 100.0 | 1.392 | 2153 / 1904 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: hi-IN: on-device recognition not available (would need Apple servers)** |
+| itflex-mixed | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-native | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-romanized | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+
+### hinglish-mucs
+
+| Model | WER % | CER % | skeleton WER/CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|---|
+| indicconformer-int8 | 58.2 | 51.6 | 45.1 / 34.7 | 0.068 | 513 / 562 / – | 188 | MIT (AI4Bharat); community ONNX export | sherpa-onnx (CPU) |
+
+### hinglish-mucs-g25
+
+| Model | WER % | CER % | skeleton WER/CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|---|
+| nemotron-stream-560ms-int8 | 54.7 | 48.9 | 38.1 / 23.8 | 0.14 | 1203 / 1178 / – | 475 | OpenMDW-1.1 | sherpa-onnx streaming (CPU) |
+| whisper-turbo-q5 | 55.0 | 42.5 | 41.9 / 28.6 | 0.219 | 790 / 807 / – | 574 | MIT | whisper.cpp (Metal) |
+| qwen3-asr-0.6b-int8 | 56.6 | 49.7 | 44.1 / 27.9 | 0.63 | 2073 / 2796 / – | 879 | Apache-2.0 | sherpa-onnx (CPU) |
+| indicconformer-int8 | 58.4 | 49.9 | 44.1 / 28.8 | 0.113 | 628 / 669 / – | 188 | MIT (AI4Bharat); community ONNX export | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 63.5 | 48.5 | 50.3 / 29.0 | 0.135 | 1389 / 1368 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| hinglish-swift-int8 | 96.8 | 82.2 | 38.9 / 23.4 | 0.103 | 856 / 831 / – | 150 | Apache-2.0 (Oriserve) | sherpa-onnx (CPU) |
+| cohere-nano-int8 | 100.0 | 100.0 | 100.0 / 100.0 | 0.01 | 1412 / 1393 / – | 515 | Apache-2.0 | sherpa-onnx (CPU) |
+| itflex-port-mixed | 100.0 | 100.0 | 100.0 / 100.0 | 0.54 | 2378 / 2063 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-native | 100.0 | 100.0 | 100.0 / 100.0 | 0.528 | 2415 / 2068 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-romanized | 100.0 | 100.0 | 100.0 / 100.0 | 0.566 | 2391 / 2065 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| apple-sf-hinglish-translit | — | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: hi-IN-translit: on-device recognition not available (would need Apple servers)** |
+| apple-sf | — | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:42: Fatal error: hi-IN: on-device recognition not available (would need Apple servers)** |
+| itflex-mixed | — | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-native | — | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-romanized | — | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+
+### kn-fleurs
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| indicconformer-int8 | 18.6 | 3.6 | 0.124 | 643 / 620 / – | 188 | MIT (AI4Bharat); community ONNX export | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 35.8 | 6.0 | 0.12 | 1262 / 1237 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| whisper-turbo-q5 | 65.5 | 25.2 | 0.903 | 849 / 808 / – | 574 | MIT | whisper.cpp (Metal) |
+| itflex-port-mixed | 100.0 | 100.0 | 0.797 | 2204 / 2019 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-native | 100.0 | 100.0 | 0.961 | 2228 / 2018 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-romanized | 100.0 | 100.0 | 0.727 | 2338 / 2017 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for kn-IN** |
+| itflex-mixed | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-native | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-romanized | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+
+### kn-indicvoices
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| indicconformer-int8 | 42.9 | 11.1 | 0.041 | 654 / 629 / – | 188 | MIT (AI4Bharat); community ONNX export | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 86.5 | 46.4 | 0.118 | 1080 / 1059 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| whisper-turbo-q5 | 94.7 | 48.7 | 1.036 | 798 / 810 / – | 574 | MIT | whisper.cpp (Metal) |
+| itflex-port-mixed | 100.0 | 100.0 | 1.541 | 2160 / 1977 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-native | 100.0 | 100.0 | 1.85 | 2230 / 1977 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-romanized | 100.0 | 100.0 | 1.566 | 2206 / 1975 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for kn-IN** |
+| itflex-mixed | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-native | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-romanized | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+
+### ta-fleurs
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| indicconformer-int8 | 26.4 | 8.5 | 0.025 | 665 / 640 / – | 188 | MIT (AI4Bharat); community ONNX export | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 49.0 | 10.9 | 0.12 | 1064 / 1266 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| whisper-turbo-q5 | 70.6 | 19.9 | 0.342 | 779 / 808 / – | 574 | MIT | whisper.cpp (Metal) |
+| itflex-port-mixed | 100.0 | 100.0 | 0.83 | 2273 / 2027 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-native | 100.0 | 100.0 | 0.857 | 2311 / 2027 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-romanized | 100.0 | 100.0 | 0.933 | 2346 / 2029 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for ta-IN** |
+| itflex-mixed | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-native | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-romanized | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+
+### ta-indicvoices
+
+| Model | WER % | CER % | RTF | Peak mem MB (RSS / footprint / daemon) | Disk MB | Licence | Runtime |
+|---|---|---|---|---|---|---|---|
+| indicconformer-int8 | 37.3 | 9.9 | 0.04 | 605 / 580 / – | 188 | MIT (AI4Bharat); community ONNX export | sherpa-onnx (CPU) |
+| omnilingual-300m-int8 | 89.3 | 44.6 | 0.115 | 1047 / 1023 / – | 292 | Apache-2.0 | sherpa-onnx (CPU) |
+| whisper-turbo-q5 | 90.7 | 52.0 | 0.965 | 850 / 813 / – | 574 | MIT | whisper.cpp (Metal) |
+| itflex-port-mixed | 100.0 | 100.0 | 1.41 | 2189 / 1832 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-native | 100.0 | 100.0 | 1.435 | 2160 / 1834 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| itflex-port-romanized | 100.0 | 100.0 | 2.345 | 2183 / 1832 / – | 1517 | Indic Open Model License v1.0 (port card wrongly says Apache-2.0) | ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx) |
+| apple-sf | — | — | — | — | — | macOS system API | Apple SFSpeechRecognizer (on-device) — **not run: main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for ta-IN** |
+| itflex-mixed | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-native | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+| itflex-romanized | — | — | — | — | — | Indic Open Model License v1.0 (custom, attribution + share-alike) | PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only) — **not run: not measured: ran out of memory on this Mac** |
+22:21:39 DONE uv run python summarize.py
+22:21:39 START uv run python make_doc.py (attempt 1)
+updated /Users/moabbas7/Projects/habibi/docs/research.md
+22:21:39 DONE uv run python make_doc.py
+22:21:39 QUEUE FINISHED: uv run python summarize.py uv run python make_doc.py

@@ -2,7 +2,20 @@
  "model": "qwen3-asr-0.6b-int8",
  "set": "en-libri",
  "lang": "en",
- "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1592 MB))",
+ "clips": 30,
+ "audio_s": 217.7,
+ "wall_s": 56.37,
+ "load_s": 2.38,
+ "rtf": 0.259,
+ "rtf_warm": 0.248,
+ "peak_rss_mb": 2306,
+ "footprint_mb": 2564,
+ "wer": 3.1,
+ "cer": 1.0,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 879,
  "runtime": "sherpa-onnx (CPU)",
- "licence": "Apache-2.0"
+ "licence": "Apache-2.0",
+ "note": ""
 }

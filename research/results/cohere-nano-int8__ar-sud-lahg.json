@@ -2,7 +2,19 @@
  "model": "cohere-nano-int8",
  "set": "ar-sud-lahg",
  "lang": "ar",
- "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1589 MB))",
+ "clips": 20,
+ "audio_s": 339.8,
+ "wall_s": 17.41,
+ "load_s": 1.7,
+ "rtf": 0.051,
+ "rtf_warm": 0.046,
+ "peak_rss_mb": 1357,
+ "footprint_mb": 1603,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 515,
  "runtime": "sherpa-onnx (CPU)",
- "licence": "Apache-2.0"
+ "licence": "Apache-2.0",
+ "note": "",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
 }

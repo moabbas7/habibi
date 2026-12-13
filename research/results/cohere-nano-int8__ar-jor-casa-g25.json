@@ -2,7 +2,19 @@
  "model": "cohere-nano-int8",
  "set": "ar-jor-casa-g25",
  "lang": "ar",
+ "clips": 6,
+ "audio_s": 125.8,
+ "wall_s": 7.48,
+ "load_s": 1.7,
+ "rtf": 0.059,
+ "rtf_warm": 0.046,
+ "peak_rss_mb": 1376,
+ "footprint_mb": 1603,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 515,
  "runtime": "sherpa-onnx (CPU)",
  "licence": "Apache-2.0",
- "error": "empty transcripts from the harness (sherpa-onnx Cohere integration unverified), with peak memory near the 1.5 GB cap"
+ "note": "",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
 }

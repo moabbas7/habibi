@@ -59,6 +59,7 @@ def sherpa(kind, model_dir, **opts):
 
 # ---------- Indic-Transcribe-Flex (official PyTorch code, separate venv) ----------
 ITF_PY = HERE / "itf-env" / "bin" / "python"
+ITF_ONNX_PY = HERE / "itf-onnx-env" / "bin" / "python"   # Hub84 port: no PyTorch, no official weights
 
 
 def itflex(mode, device="mps", dtype="fp16"):
@@ -70,7 +71,7 @@ def itflex(mode, device="mps", dtype="fp16"):
 
 def itflex_port(mode):
     def build(manifest, hyp_file, lang):
-        return [str(ITF_PY), str(HERE / "workers" / "itf_onnx_run.py"), str(manifest), str(hyp_file),
+        return [str(ITF_ONNX_PY), str(HERE / "workers" / "itf_onnx_run.py"), str(manifest), str(hyp_file),
                 mode, lang, str(M / "itflex-hub84-onnx")], None
     return build
 

@@ -2,5 +2,70 @@
  "llm": "qwen3-1.7b-q4",
  "gguf": "Qwen3-1.7B-Q4_K_M.gguf",
  "licence": "Apache-2.0",
- "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB, stopped at 1602 MB)"
+ "load_s": 1.0,
+ "disk_mb": 1056,
+ "peak_rss_mb": 1871,
+ "footprint_mb": 1212,
+ "runs": [
+  {
+   "llm": "qwen3-1.7b-q4",
+   "transcript": "hinglish",
+   "out_lang": "en",
+   "wall_s": 8.6,
+   "prompt_tok_s": 490.5,
+   "gen_tok_s": 39.5,
+   "gen_tokens": 275,
+   "todo_owner_recall": 1.0
+  },
+  {
+   "llm": "qwen3-1.7b-q4",
+   "transcript": "hinglish",
+   "out_lang": "native",
+   "wall_s": 8.8,
+   "prompt_tok_s": 492.8,
+   "gen_tok_s": 39.6,
+   "gen_tokens": 283,
+   "todo_owner_recall": 1.0
+  },
+  {
+   "llm": "qwen3-1.7b-q4",
+   "transcript": "arabic_egy_en",
+   "out_lang": "en",
+   "wall_s": 8.5,
+   "prompt_tok_s": 485.9,
+   "gen_tok_s": 39.8,
+   "gen_tokens": 274,
+   "todo_owner_recall": 1.0
+  },
+  {
+   "llm": "qwen3-1.7b-q4",
+   "transcript": "arabic_egy_en",
+   "out_lang": "native",
+   "wall_s": 9.1,
+   "prompt_tok_s": 500.5,
+   "gen_tok_s": 38.7,
+   "gen_tokens": 293,
+   "todo_owner_recall": 1.0
+  },
+  {
+   "llm": "qwen3-1.7b-q4",
+   "transcript": "tamil_en",
+   "out_lang": "en",
+   "wall_s": 11.4,
+   "prompt_tok_s": 475.6,
+   "gen_tok_s": 37.0,
+   "gen_tokens": 318,
+   "todo_owner_recall": 0.5
+  },
+  {
+   "llm": "qwen3-1.7b-q4",
+   "transcript": "tamil_en",
+   "out_lang": "native",
+   "wall_s": 11.0,
+   "prompt_tok_s": 469.9,
+   "gen_tok_s": 36.7,
+   "gen_tokens": 299,
+   "todo_owner_recall": 0.5
+  }
+ ]
 }

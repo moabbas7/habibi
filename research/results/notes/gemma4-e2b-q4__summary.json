@@ -1,0 +1,71 @@
+{
+ "llm": "gemma4-e2b-q4",
+ "gguf": "gemma-4-E2B-it-Q4_K_M.gguf",
+ "licence": "Apache-2.0",
+ "load_s": 3.6,
+ "disk_mb": 2963,
+ "peak_rss_mb": 2618,
+ "footprint_mb": 403,
+ "runs": [
+  {
+   "llm": "gemma4-e2b-q4",
+   "transcript": "hinglish",
+   "out_lang": "en",
+   "wall_s": 29.5,
+   "prompt_tok_s": 545.3,
+   "gen_tok_s": 30.2,
+   "gen_tokens": 850,
+   "todo_owner_recall": 1.0
+  },
+  {
+   "llm": "gemma4-e2b-q4",
+   "transcript": "hinglish",
+   "out_lang": "native",
+   "wall_s": 29.8,
+   "prompt_tok_s": 977.3,
+   "gen_tok_s": 29.9,
+   "gen_tokens": 868,
+   "todo_owner_recall": 1.0
+  },
+  {
+   "llm": "gemma4-e2b-q4",
+   "transcript": "arabic_egy_en",
+   "out_lang": "en",
+   "wall_s": 31.9,
+   "prompt_tok_s": 965.4,
+   "gen_tok_s": 28.8,
+   "gen_tokens": 900,
+   "error": "not measured: cut off"
+  },
+  {
+   "llm": "gemma4-e2b-q4",
+   "transcript": "arabic_egy_en",
+   "out_lang": "native",
+   "wall_s": 31.9,
+   "prompt_tok_s": 975.3,
+   "gen_tok_s": 28.8,
+   "gen_tokens": 900,
+   "error": "not measured: cut off"
+  },
+  {
+   "llm": "gemma4-e2b-q4",
+   "transcript": "tamil_en",
+   "out_lang": "en",
+   "wall_s": 31.7,
+   "prompt_tok_s": 939.6,
+   "gen_tok_s": 29.0,
+   "gen_tokens": 900,
+   "error": "not measured: empty output"
+  },
+  {
+   "llm": "gemma4-e2b-q4",
+   "transcript": "tamil_en",
+   "out_lang": "native",
+   "wall_s": 26.2,
+   "prompt_tok_s": 968.2,
+   "gen_tok_s": 28.9,
+   "gen_tokens": 741,
+   "todo_owner_recall": 0.75
+  }
+ ]
+}

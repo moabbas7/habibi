@@ -1,0 +1,71 @@
+{
+ "llm": "jais3-3.7b-q4",
+ "gguf": "Jais-3-3.7B-Q4_K_M.gguf",
+ "licence": "Apache-2.0",
+ "load_s": 7.1,
+ "disk_mb": 3010,
+ "peak_rss_mb": 1623,
+ "footprint_mb": 1872,
+ "runs": [
+  {
+   "llm": "jais3-3.7b-q4",
+   "transcript": "hinglish",
+   "out_lang": "en",
+   "wall_s": 57.3,
+   "prompt_tok_s": 166.8,
+   "gen_tok_s": 17.0,
+   "gen_tokens": 900,
+   "error": "not measured: empty output"
+  },
+  {
+   "llm": "jais3-3.7b-q4",
+   "transcript": "hinglish",
+   "out_lang": "native",
+   "wall_s": 57.0,
+   "prompt_tok_s": 184.8,
+   "gen_tok_s": 17.0,
+   "gen_tokens": 900,
+   "error": "not measured: empty output"
+  },
+  {
+   "llm": "jais3-3.7b-q4",
+   "transcript": "arabic_egy_en",
+   "out_lang": "en",
+   "wall_s": 55.4,
+   "prompt_tok_s": 180.4,
+   "gen_tok_s": 17.2,
+   "gen_tokens": 900,
+   "error": "not measured: empty output"
+  },
+  {
+   "llm": "jais3-3.7b-q4",
+   "transcript": "arabic_egy_en",
+   "out_lang": "native",
+   "wall_s": 58.6,
+   "prompt_tok_s": 182.2,
+   "gen_tok_s": 16.2,
+   "gen_tokens": 900,
+   "error": "not measured: empty output"
+  },
+  {
+   "llm": "jais3-3.7b-q4",
+   "transcript": "tamil_en",
+   "out_lang": "en",
+   "wall_s": 63.3,
+   "prompt_tok_s": 166.9,
+   "gen_tok_s": 15.6,
+   "gen_tokens": 900,
+   "error": "not measured: empty output"
+  },
+  {
+   "llm": "jais3-3.7b-q4",
+   "transcript": "tamil_en",
+   "out_lang": "native",
+   "wall_s": 64.6,
+   "prompt_tok_s": 161.5,
+   "gen_tok_s": 15.3,
+   "gen_tokens": 900,
+   "error": "not measured: empty output"
+  }
+ ]
+}

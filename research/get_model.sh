@@ -93,6 +93,8 @@ if [ "$1" = "--rm" ]; then
     qwen3.5-2b-q4) rm -f models/llm/Qwen3.5-2B-Q4_K_M.gguf ;;
     qwen3-1.7b-q4) rm -f models/llm/Qwen3-1.7B-Q4_K_M.gguf ;;
     itf-env) rm -rf itf-env ~/.cache/huggingface/hub/models--bodhan-ai--indic-transcribe-flex ;;
+    itf-onnx-env) rm -rf itf-onnx-env ~/.cache/huggingface/hub/models--bodhan-ai--indic-transcribe-flex ;;
+    itflex-hub84-onnx) rm -rf models/itflex-hub84-onnx ~/.cache/huggingface/hub/models--Hub84--indic-transcribe-flex-onnx ;;
     *) rm -rf "models/$2"; rm -f "models/$2.tar.bz2" ;;
   esac
   exit 0
@@ -125,6 +127,10 @@ case $1 in
     { [ -x itf-env/bin/python ] || retry uv venv -q --python 3.12 itf-env; } && \
     retry env VIRTUAL_ENV=itf-env uv pip install -q torch torchaudio "transformers>=4.44" sentencepiece soundfile huggingface_hub onnxruntime numpy accelerate && \
     retry itf-env/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('bodhan-ai/indic-transcribe-flex', allow_patterns=['*.py','*.json','*.model','*.safetensors'], ignore_patterns=['nemo/*'])" || exit $? ;;
+  itf-onnx-env)  # light venv for the Hub84 ONNX port: ONNX Runtime + the OFFICIAL tokenizer/code files only
+    { [ -x itf-onnx-env/bin/python ] || retry uv venv -q --python 3.12 itf-onnx-env; } && \
+    retry env VIRTUAL_ENV=itf-onnx-env uv pip install -q onnxruntime numpy soundfile sentencepiece "transformers>=4.44" huggingface_hub && \
+    retry itf-onnx-env/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('bodhan-ai/indic-transcribe-flex', allow_patterns=['*.py','*.json','*.model'], ignore_patterns=['nemo/*'])" || exit $? ;;
   itflex-hub84-onnx)  # community 8-bit ONNX port (see notes/itflex-ports-check.md)
     retry uv run python -c "from huggingface_hub import snapshot_download; snapshot_download('Hub84/indic-transcribe-flex-onnx', local_dir='models/itflex-hub84-onnx')" || exit $? ;;
   *) echo "unknown model $1"; exit 2 ;;

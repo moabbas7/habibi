@@ -2,7 +2,20 @@
  "model": "qwen3-asr-0.6b-int8",
  "set": "ar-sud-lahg",
  "lang": "ar",
- "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1780 MB))",
+ "clips": 20,
+ "audio_s": 339.8,
+ "wall_s": 113.23,
+ "load_s": 2.4,
+ "rtf": 0.333,
+ "rtf_warm": 0.326,
+ "peak_rss_mb": 2169,
+ "footprint_mb": 2647,
+ "wer": 45.9,
+ "cer": 23.5,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 879,
  "runtime": "sherpa-onnx (CPU)",
- "licence": "Apache-2.0"
+ "licence": "Apache-2.0",
+ "note": ""
 }

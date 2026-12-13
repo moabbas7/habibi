@@ -1,0 +1,20 @@
+{
+ "model": "itflex-port-romanized",
+ "set": "hinglish-mucs-g25",
+ "lang": "hi-en",
+ "clips": 10,
+ "audio_s": 205.7,
+ "wall_s": 116.42,
+ "load_s": 3.85,
+ "rtf": 0.566,
+ "rtf_warm": 0.547,
+ "peak_rss_mb": 2391,
+ "footprint_mb": 2065,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 1517,
+ "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)",
+ "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)",
+ "note": "community quantised port, not the official model; romanized output",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
+}

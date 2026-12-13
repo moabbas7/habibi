@@ -2,7 +2,20 @@
  "model": "qwen3-asr-0.6b-int8",
  "set": "ar-mor-casa-g25",
  "lang": "ar",
- "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1754 MB))",
+ "clips": 4,
+ "audio_s": 96.2,
+ "wall_s": 64.03,
+ "load_s": 2.37,
+ "rtf": 0.665,
+ "rtf_warm": 0.641,
+ "peak_rss_mb": 1819,
+ "footprint_mb": 2071,
+ "wer": 92.4,
+ "cer": 50.6,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 879,
  "runtime": "sherpa-onnx (CPU)",
- "licence": "Apache-2.0"
+ "licence": "Apache-2.0",
+ "note": ""
 }

@@ -132,7 +132,9 @@ def notes():
     out = ["Three meeting transcripts written for this test (Hinglish; Egyptian Arabic with English; "
            "Tamil with English), each with planted decisions and to-dos. Each model wrote notes in "
            "English and in the meeting's own language. *Owner recall* = share of planted to-dos whose "
-           "owner appears under Action items (automatic, rough); quality is graded by hand in the text.", "",
+           "owner appears under Action items (automatic, rough), over the runs that produced a complete answer; "
+           "quality is graded by hand in the text. A run with an empty answer, or one that stopped at the "
+           "token limit, is not scored (Status column).", "",
            "| Model | Licence | Disk MB | Peak RSS / footprint MB | Gen tok/s (median) | Owner recall EN / native (mean) | Status |",
            "|---|---|---|---|---|---|---|"]
     for m in NOTES_PLANNED + ["apple-fm"]:
@@ -147,11 +149,22 @@ def notes():
             out.append(f"| {m} | {r.get('licence', '')} | | | | | {r['error']} |")
             continue
         runs = r["runs"]
+        ok = [x for x in runs if "error" not in x and x.get("todo_owner_recall") is not None]
+        bad = [x for x in runs if x not in ok]
         tok = statistics.median([x["gen_tok_s"] for x in runs if x.get("gen_tok_s")] or [0])
-        en = statistics.mean([x["todo_owner_recall"] for x in runs if x["out_lang"] == "en"])
-        na = statistics.mean([x["todo_owner_recall"] for x in runs if x["out_lang"] == "native"])
+
+        def mean(lang):
+            v = [x["todo_owner_recall"] for x in ok if x["out_lang"] == lang]
+            return f"{statistics.mean(v):.2f}" if v else "–"
+        reasons = sorted({x.get("error", "failed").replace("not measured: ", "") for x in bad})
+        if not ok:
+            status = f"not measured: {' / '.join(reasons)} on all {len(runs)} runs"
+        elif bad:
+            status = f"measured; {len(bad)} of {len(runs)} runs not scored ({' / '.join(reasons)})"
+        else:
+            status = "measured"
         out.append(f"| {m} | {r['licence']} | {r.get('disk_mb')} | {r.get('peak_rss_mb')} / {r.get('footprint_mb')} | "
-                   f"{tok:.1f} | {en:.2f} / {na:.2f} | measured |")
+                   f"{tok:.1f} | {mean('en')} / {mean('native')} | {status} |")
     return "\n".join(out)
 
 
@@ -159,6 +172,8 @@ def canon(err):
     e = err.split("Fatal error: ")[-1]
     if "more free memory" in e:
         return "needs more than 1.5 GB at once (stopped by the per-job cap)"
+    if "empty output" in e:
+        return "not measured: empty output (the engine ran but returned no text on any clip, so no score)"
     if "no SFSpeechRecognizer" in e:
         return "Apple has no recognizer for this language"
     if "on-device recognition not available" in e:
@@ -170,7 +185,8 @@ def not_measured(res):
     out = []
     for m, label in PLANNED.items():
         if not any(k[0] == m and "error" not in v for k, v in res.items()):
-            out.append(f"- **{label}** (`{m}`): {BIG}.")
+            why = sorted({canon(v["error"]) for k, v in res.items() if k[0] == m}) or [BIG]
+            out.append(f"- **{label}** (`{m}`): {'; '.join(why)}.")
     errs = {}
     for (m, s), r in res.items():
         if "error" in r and m not in PLANNED:

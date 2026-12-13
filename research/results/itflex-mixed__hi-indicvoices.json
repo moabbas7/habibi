@@ -1,0 +1,8 @@
+{
+ "model": "itflex-mixed",
+ "set": "hi-indicvoices",
+ "lang": "hi",
+ "error": "not measured: ran out of memory on this Mac",
+ "runtime": "PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",
+ "licence": "Indic Open Model License v1.0 (custom, attribution + share-alike)"
+}

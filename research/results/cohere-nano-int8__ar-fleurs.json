@@ -2,7 +2,19 @@
  "model": "cohere-nano-int8",
  "set": "ar-fleurs",
  "lang": "ar",
- "error": "not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1565 MB))",
+ "clips": 25,
+ "audio_s": 271.9,
+ "wall_s": 14.34,
+ "load_s": 1.71,
+ "rtf": 0.053,
+ "rtf_warm": 0.046,
+ "peak_rss_mb": 1367,
+ "footprint_mb": 1619,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 515,
  "runtime": "sherpa-onnx (CPU)",
- "licence": "Apache-2.0"
+ "licence": "Apache-2.0",
+ "note": "",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
 }

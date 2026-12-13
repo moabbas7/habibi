@@ -2,7 +2,19 @@
  "model": "cohere-nano-int8",
  "set": "hi-fleurs",
  "lang": "hi",
+ "clips": 25,
+ "audio_s": 330.3,
+ "wall_s": 2.35,
+ "load_s": 1.59,
+ "rtf": 0.007,
+ "rtf_warm": 0.002,
+ "peak_rss_mb": 1417,
+ "footprint_mb": 1393,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 515,
  "runtime": "sherpa-onnx (CPU)",
  "licence": "Apache-2.0",
- "error": "empty transcripts from the harness (sherpa-onnx Cohere integration unverified), with peak memory near the 1.5 GB cap"
+ "note": "",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
 }

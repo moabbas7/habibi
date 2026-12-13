@@ -3,110 +3,152 @@ ar-egy-casa,whisper-turbo-ar-dialectal-q5,48.7,19.1,,,2.884,2.884,702,800,,547,A
 ar-egy-casa-g25,whisper-turbo-ar-dialectal-q5,50.3,19.9,,,0.463,0.463,843,800,,547,Apache-2.0 (training data licence unstated),whisper.cpp (Metal),5,110.2,
 ar-egy-casa-g25,whisper-turbo-q5,53.9,23.5,,,0.21,0.21,800,807,,574,MIT,whisper.cpp (Metal),5,110.2,
 ar-egy-casa-g25,nemotron-stream-560ms-int8,60.5,32.7,,,0.138,0.129,1077,1175,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),5,110.2,
-ar-egy-casa-g25,qwen3-asr-0.6b-int8,68.8,33.8,,,0.938,0.884,1216,2558,,879,Apache-2.0,sherpa-onnx (CPU),5,110.2,
+ar-egy-casa-g25,qwen3-asr-0.6b-int8,68.8,33.8,,,0.456,0.429,1716,2558,,879,Apache-2.0,sherpa-onnx (CPU),5,110.2,
 ar-egy-casa-g25,omnilingual-300m-int8,79.6,46.8,,,0.104,0.1,1098,1073,,292,Apache-2.0,sherpa-onnx (CPU),5,110.2,
 ar-egy-casa-g25,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)
-ar-egy-casa-g25,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1547 MB))"
+ar-egy-casa-g25,cohere-nano-int8,,,,,0.066,0.045,1553,1577,,515,Apache-2.0,sherpa-onnx (CPU),5,110.2,not measured: empty output (engine ran but returned no text on any clip)
 ar-fleurs,whisper-turbo-q5,11.3,2.7,,,0.272,0.272,762,805,,574,MIT,whisper.cpp (Metal),25,271.9,
 ar-fleurs,nemotron-stream-560ms-int8,14.7,7.0,,,0.139,0.136,1204,1179,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),25,271.9,
 ar-fleurs,whisper-turbo-ar-dialectal-q5,15.4,4.0,,,0.609,0.609,769,800,,547,Apache-2.0 (training data licence unstated),whisper.cpp (Metal),25,271.9,
 ar-fleurs,omnilingual-300m-int8,25.7,6.2,,,0.09,0.088,1243,1218,,292,Apache-2.0,sherpa-onnx (CPU),25,271.9,
+ar-fleurs,qwen3-asr-0.6b-int8,29.4,9.8,,,0.279,0.27,2162,2401,,879,Apache-2.0,sherpa-onnx (CPU),25,271.9,
 ar-fleurs,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)
-ar-fleurs,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1565 MB))"
-ar-fleurs,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1867 MB))"
+ar-fleurs,cohere-nano-int8,,,,,0.053,0.046,1367,1619,,515,Apache-2.0,sherpa-onnx (CPU),25,271.9,not measured: empty output (engine ran but returned no text on any clip)
 ar-irq-lahg,whisper-turbo-ar-dialectal-q5,18.4,5.1,,,0.211,0.211,832,813,,547,Apache-2.0 (training data licence unstated),whisper.cpp (Metal),20,362.7,
 ar-irq-lahg,whisper-turbo-q5,37.8,15.3,,,0.226,0.226,804,807,,574,MIT,whisper.cpp (Metal),20,362.7,
 ar-irq-lahg,nemotron-stream-560ms-int8,42.1,13.8,,,0.14,0.138,1175,1176,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),20,362.7,
+ar-irq-lahg,qwen3-asr-0.6b-int8,47.9,16.5,,,0.366,0.359,2413,2899,,879,Apache-2.0,sherpa-onnx (CPU),20,362.7,
 ar-irq-lahg,omnilingual-300m-int8,87.2,58.7,,,0.098,0.097,1299,1274,,292,Apache-2.0,sherpa-onnx (CPU),20,362.7,
 ar-irq-lahg,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)
-ar-irq-lahg,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,not measured yet: harness got empty transcripts (sherpa-onnx Cohere integration unverified) and peak RSS 1619 MB is near/over the 1.5 GB cap; retried in the big-memory session
-ar-irq-lahg,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1828 MB))"
+ar-irq-lahg,cohere-nano-int8,,,,,0.049,0.044,1308,1631,,515,Apache-2.0,sherpa-onnx (CPU),20,362.7,not measured: empty output (engine ran but returned no text on any clip)
 ar-jor-casa-g25,whisper-turbo-ar-dialectal-q5,35.0,12.5,,,0.452,0.452,850,802,,547,Apache-2.0 (training data licence unstated),whisper.cpp (Metal),6,125.8,
 ar-jor-casa-g25,whisper-turbo-q5,40.4,14.0,,,0.207,0.207,840,809,,574,MIT,whisper.cpp (Metal),6,125.8,
+ar-jor-casa-g25,qwen3-asr-0.6b-int8,50.0,19.4,,,0.347,0.328,2260,2175,,879,Apache-2.0,sherpa-onnx (CPU),6,125.8,
 ar-jor-casa-g25,nemotron-stream-560ms-int8,52.5,22.8,,,0.142,0.136,1198,1175,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),6,125.8,
 ar-jor-casa-g25,omnilingual-300m-int8,68.9,33.8,,,0.126,0.122,1113,1089,,292,Apache-2.0,sherpa-onnx (CPU),6,125.8,
 ar-jor-casa-g25,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)
-ar-jor-casa-g25,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,not measured yet: harness got empty transcripts (sherpa-onnx Cohere integration unverified) and peak RSS 1360 MB is near/over the 1.5 GB cap; retried in the big-memory session
-ar-jor-casa-g25,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1787 MB))"
+ar-jor-casa-g25,cohere-nano-int8,,,,,0.059,0.046,1376,1603,,515,Apache-2.0,sherpa-onnx (CPU),6,125.8,not measured: empty output (engine ran but returned no text on any clip)
 ar-mor-casa-g25,whisper-turbo-ar-dialectal-q5,62.3,23.2,,,0.757,0.757,854,807,,547,Apache-2.0 (training data licence unstated),whisper.cpp (Metal),4,96.2,
 ar-mor-casa-g25,whisper-turbo-q5,83.4,33.9,,,0.229,0.229,782,808,,574,MIT,whisper.cpp (Metal),4,96.2,
 ar-mor-casa-g25,nemotron-stream-560ms-int8,86.4,46.5,,,0.142,0.134,1200,1175,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),4,96.2,
+ar-mor-casa-g25,qwen3-asr-0.6b-int8,92.4,50.6,,,0.665,0.641,1819,2071,,879,Apache-2.0,sherpa-onnx (CPU),4,96.2,
 ar-mor-casa-g25,omnilingual-300m-int8,98.0,83.6,,,0.144,0.139,1097,1072,,292,Apache-2.0,sherpa-onnx (CPU),4,96.2,
 ar-mor-casa-g25,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)
-ar-mor-casa-g25,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1552 MB))"
-ar-mor-casa-g25,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1754 MB))"
+ar-mor-casa-g25,cohere-nano-int8,,,,,0.063,0.046,1550,1557,,515,Apache-2.0,sherpa-onnx (CPU),4,96.2,not measured: empty output (engine ran but returned no text on any clip)
 ar-sau-lahg,whisper-turbo-ar-dialectal-q5,9.6,3.3,,,0.23,0.23,771,809,,547,Apache-2.0 (training data licence unstated),whisper.cpp (Metal),20,302.6,
 ar-sau-lahg,whisper-turbo-q5,21.7,8.1,,,0.252,0.252,783,807,,574,MIT,whisper.cpp (Metal),20,302.6,
 ar-sau-lahg,nemotron-stream-560ms-int8,26.4,9.6,,,0.142,0.139,1199,1176,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),20,302.6,
+ar-sau-lahg,qwen3-asr-0.6b-int8,37.2,13.5,,,0.474,0.465,2037,2681,,879,Apache-2.0,sherpa-onnx (CPU),20,302.6,
 ar-sau-lahg,omnilingual-300m-int8,68.2,36.9,,,0.129,0.128,1363,1338,,292,Apache-2.0,sherpa-onnx (CPU),20,302.6,
 ar-sau-lahg,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)
-ar-sau-lahg,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1643 MB))"
-ar-sau-lahg,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1678 MB))"
+ar-sau-lahg,cohere-nano-int8,,,,,0.052,0.046,1481,1650,,515,Apache-2.0,sherpa-onnx (CPU),20,302.6,not measured: empty output (engine ran but returned no text on any clip)
 ar-sud-lahg,whisper-turbo-ar-dialectal-q5,23.8,10.1,,,0.237,0.237,840,806,,547,Apache-2.0 (training data licence unstated),whisper.cpp (Metal),20,339.8,
 ar-sud-lahg,whisper-turbo-q5,32.7,13.5,,,0.235,0.235,777,808,,574,MIT,whisper.cpp (Metal),20,339.8,
 ar-sud-lahg,nemotron-stream-560ms-int8,39.0,18.8,,,0.139,0.137,1143,1178,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),20,339.8,
+ar-sud-lahg,qwen3-asr-0.6b-int8,45.9,23.5,,,0.333,0.326,2169,2647,,879,Apache-2.0,sherpa-onnx (CPU),20,339.8,
 ar-sud-lahg,omnilingual-300m-int8,63.8,43.5,,,0.133,0.132,1184,1159,,292,Apache-2.0,sherpa-onnx (CPU),20,339.8,
 ar-sud-lahg,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)
-ar-sud-lahg,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1589 MB))"
-ar-sud-lahg,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1780 MB))"
+ar-sud-lahg,cohere-nano-int8,,,,,0.051,0.046,1357,1603,,515,Apache-2.0,sherpa-onnx (CPU),20,339.8,not measured: empty output (engine ran but returned no text on any clip)
 ar-uae-casa-g25,whisper-turbo-ar-dialectal-q5,51.8,18.9,,,0.192,0.192,757,797,,547,Apache-2.0 (training data licence unstated),whisper.cpp (Metal),5,109.6,
 ar-uae-casa-g25,nemotron-stream-560ms-int8,64.9,27.8,,,0.148,0.14,1199,1176,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),5,109.6,
 ar-uae-casa-g25,whisper-turbo-q5,65.6,37.4,,,0.181,0.181,759,809,,574,MIT,whisper.cpp (Metal),5,109.6,
+ar-uae-casa-g25,qwen3-asr-0.6b-int8,66.7,28.1,,,0.405,0.382,2079,2283,,879,Apache-2.0,sherpa-onnx (CPU),5,109.6,
 ar-uae-casa-g25,omnilingual-300m-int8,81.9,40.2,,,0.137,0.133,1109,1085,,292,Apache-2.0,sherpa-onnx (CPU),5,109.6,
 ar-uae-casa-g25,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)
-ar-uae-casa-g25,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1575 MB))"
-ar-uae-casa-g25,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1657 MB))"
+ar-uae-casa-g25,cohere-nano-int8,,,,,0.063,0.045,1261,1599,,515,Apache-2.0,sherpa-onnx (CPU),5,109.6,not measured: empty output (engine ran but returned no text on any clip)
 ar-yem-lahg,whisper-turbo-ar-dialectal-q5,23.6,8.2,,,0.195,0.195,810,809,,547,Apache-2.0 (training data licence unstated),whisper.cpp (Metal),20,341.3,
 ar-yem-lahg,whisper-turbo-q5,30.6,14.7,,,0.19,0.19,766,808,,574,MIT,whisper.cpp (Metal),20,341.3,
 ar-yem-lahg,nemotron-stream-560ms-int8,34.6,13.6,,,0.14,0.138,1203,1178,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),20,341.3,
+ar-yem-lahg,qwen3-asr-0.6b-int8,43.3,17.5,,,0.31,0.303,2385,2833,,879,Apache-2.0,sherpa-onnx (CPU),20,341.3,
 ar-yem-lahg,omnilingual-300m-int8,57.9,35.4,,,0.131,0.13,1248,1284,,292,Apache-2.0,sherpa-onnx (CPU),20,341.3,
 ar-yem-lahg,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: ar-SA: on-device recognition not available (would need Apple servers)
-ar-yem-lahg,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,not measured yet: harness got empty transcripts (sherpa-onnx Cohere integration unverified) and peak RSS 1625 MB is near/over the 1.5 GB cap; retried in the big-memory session
-ar-yem-lahg,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1670 MB))"
+ar-yem-lahg,cohere-nano-int8,,,,,0.049,0.044,1585,1638,,515,Apache-2.0,sherpa-onnx (CPU),20,341.3,not measured: empty output (engine ran but returned no text on any clip)
 en-libri,parakeet-v2-int8,1.6,0.6,,,0.127,0.117,1469,1552,,661,CC-BY-4.0,sherpa-onnx (CPU),30,217.7,
 en-libri,whisper-turbo-q5,2.0,0.7,,,0.797,0.797,839,810,,574,MIT,whisper.cpp (Metal),30,217.7,
+en-libri,qwen3-asr-0.6b-int8,3.1,1.0,,,0.259,0.248,2306,2564,,879,Apache-2.0,sherpa-onnx (CPU),30,217.7,
 en-libri,nemotron-stream-560ms-int8,4.3,1.3,,,0.151,0.147,1179,1179,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),30,217.7,
 en-libri,omnilingual-300m-int8,5.3,1.7,,,0.116,0.114,1201,1176,,292,Apache-2.0,sherpa-onnx (CPU),30,217.7,
 en-libri,apple-sf,8.7,2.8,,,0.246,0.246,22,12,324,0,macOS system API,Apple SFSpeechRecognizer (on-device),30,217.7,
-en-libri,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,not measured yet: harness got empty transcripts (sherpa-onnx Cohere integration unverified) and peak RSS 1573 MB is near/over the 1.5 GB cap; retried in the big-memory session
-en-libri,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1592 MB))"
+en-libri,cohere-nano-int8,,,,,0.055,0.048,1573,1601,,515,Apache-2.0,sherpa-onnx (CPU),30,217.7,not measured: empty output (engine ran but returned no text on any clip)
 hi-fleurs,indicconformer-int8,11.4,4.9,8.6,4.5,0.086,0.085,480,619,,188,MIT (AI4Bharat); community ONNX export,sherpa-onnx (CPU),25,330.3,
 hi-fleurs,nemotron-stream-560ms-int8,14.3,6.7,10.0,5.4,0.141,0.138,1072,1180,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),25,330.3,
+hi-fleurs,qwen3-asr-0.6b-int8,22.9,9.2,16.1,7.0,0.591,0.584,2267,2625,,879,Apache-2.0,sherpa-onnx (CPU),25,330.3,
 hi-fleurs,omnilingual-300m-int8,24.1,7.9,15.0,6.0,0.124,0.122,1255,1203,,292,Apache-2.0,sherpa-onnx (CPU),25,330.3,
 hi-fleurs,whisper-turbo-q5,31.8,15.1,20.1,11.6,0.644,0.644,776,809,,574,MIT,whisper.cpp (Metal),25,330.3,
 hi-fleurs,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: hi-IN: on-device recognition not available (would need Apple servers)
-hi-fleurs,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,not measured yet: harness got empty transcripts (sherpa-onnx Cohere integration unverified) and peak RSS 1206 MB is near/over the 1.5 GB cap; retried in the big-memory session
-hi-fleurs,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1815 MB))"
+hi-fleurs,cohere-nano-int8,,,,,0.007,0.002,1417,1393,,515,Apache-2.0,sherpa-onnx (CPU),25,330.3,not measured: empty output (engine ran but returned no text on any clip)
+hi-fleurs,itflex-mixed,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+hi-fleurs,itflex-native,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+hi-fleurs,itflex-port-mixed,,,,,0.738,0.727,2212,1847,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,330.3,not measured: empty output (engine ran but returned no text on any clip)
+hi-fleurs,itflex-port-native,,,,,0.747,0.735,2165,1850,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,330.3,not measured: empty output (engine ran but returned no text on any clip)
+hi-fleurs,itflex-port-romanized,,,,,0.728,0.716,2211,1847,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,330.3,not measured: empty output (engine ran but returned no text on any clip)
+hi-fleurs,itflex-romanized,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
 hi-indicvoices,indicconformer-int8,18.9,8.8,12.3,6.9,0.04,0.039,640,614,,188,MIT (AI4Bharat); community ONNX export,sherpa-onnx (CPU),25,166.1,
 hi-indicvoices,nemotron-stream-560ms-int8,30.2,19.0,26.1,16.7,0.152,0.147,1202,1179,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),25,166.1,
 hi-indicvoices,omnilingual-300m-int8,40.7,19.0,29.2,13.4,0.119,0.116,1183,1190,,292,Apache-2.0,sherpa-onnx (CPU),25,166.1,
+hi-indicvoices,qwen3-asr-0.6b-int8,40.9,28.7,36.1,24.4,0.556,0.542,2168,2323,,879,Apache-2.0,sherpa-onnx (CPU),25,166.1,
 hi-indicvoices,whisper-turbo-q5,41.2,24.4,31.1,19.8,0.578,0.578,812,812,,574,MIT,whisper.cpp (Metal),25,166.1,
 hi-indicvoices,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: hi-IN: on-device recognition not available (would need Apple servers)
-hi-indicvoices,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,not measured yet: harness got empty transcripts (sherpa-onnx Cohere integration unverified) and peak RSS 1033 MB is near/over the 1.5 GB cap; retried in the big-memory session
-hi-indicvoices,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1645 MB))"
+hi-indicvoices,cohere-nano-int8,,,,,0.012,0.003,1417,1393,,515,Apache-2.0,sherpa-onnx (CPU),25,166.1,not measured: empty output (engine ran but returned no text on any clip)
+hi-indicvoices,itflex-mixed,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+hi-indicvoices,itflex-native,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+hi-indicvoices,itflex-port-mixed,,,,,1.349,1.327,2212,1904,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,166.1,not measured: empty output (engine ran but returned no text on any clip)
+hi-indicvoices,itflex-port-native,,,,,1.381,1.359,2184,1905,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,166.1,not measured: empty output (engine ran but returned no text on any clip)
+hi-indicvoices,itflex-port-romanized,,,,,1.392,1.369,2153,1904,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,166.1,not measured: empty output (engine ran but returned no text on any clip)
+hi-indicvoices,itflex-romanized,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
 hinglish-mucs,indicconformer-int8,58.2,51.6,45.1,34.7,0.068,0.065,513,562,,188,MIT (AI4Bharat); community ONNX export,sherpa-onnx (CPU),30,199.7,
 hinglish-mucs-g25,nemotron-stream-560ms-int8,54.7,48.9,38.1,23.8,0.14,0.136,1203,1178,,475,OpenMDW-1.1,sherpa-onnx streaming (CPU),10,205.7,
 hinglish-mucs-g25,whisper-turbo-q5,55.0,42.5,41.9,28.6,0.219,0.219,790,807,,574,MIT,whisper.cpp (Metal),10,205.7,
+hinglish-mucs-g25,qwen3-asr-0.6b-int8,56.6,49.7,44.1,27.9,0.63,0.619,2073,2796,,879,Apache-2.0,sherpa-onnx (CPU),10,205.7,
 hinglish-mucs-g25,indicconformer-int8,58.4,49.9,44.1,28.8,0.113,0.109,628,669,,188,MIT (AI4Bharat); community ONNX export,sherpa-onnx (CPU),10,205.7,
 hinglish-mucs-g25,omnilingual-300m-int8,63.5,48.5,50.3,29.0,0.135,0.133,1389,1368,,292,Apache-2.0,sherpa-onnx (CPU),10,205.7,
 hinglish-mucs-g25,hinglish-swift-int8,96.8,82.2,38.9,23.4,0.103,0.101,856,831,,150,Apache-2.0 (Oriserve),sherpa-onnx (CPU),10,205.7,
 hinglish-mucs-g25,apple-sf-hinglish-translit,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: hi-IN-translit: on-device recognition not available (would need Apple servers)
 hinglish-mucs-g25,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:42: Fatal error: hi-IN: on-device recognition not available (would need Apple servers)
-hinglish-mucs-g25,cohere-nano-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,not measured yet: harness got empty transcripts (sherpa-onnx Cohere integration unverified) and peak RSS 1046 MB is near/over the 1.5 GB cap; retried in the big-memory session
-hinglish-mucs-g25,qwen3-asr-0.6b-int8,,,,,,,,,,,Apache-2.0,sherpa-onnx (CPU),,,"not measured yet, needs a machine with more free memory (needs more than 1536 MB (stopped at 1632 MB))"
+hinglish-mucs-g25,cohere-nano-int8,,,,,0.01,0.003,1412,1393,,515,Apache-2.0,sherpa-onnx (CPU),10,205.7,not measured: empty output (engine ran but returned no text on any clip)
+hinglish-mucs-g25,itflex-mixed,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+hinglish-mucs-g25,itflex-native,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+hinglish-mucs-g25,itflex-port-mixed,,,,,0.54,0.522,2378,2063,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),10,205.7,not measured: empty output (engine ran but returned no text on any clip)
+hinglish-mucs-g25,itflex-port-native,,,,,0.528,0.51,2415,2068,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),10,205.7,not measured: empty output (engine ran but returned no text on any clip)
+hinglish-mucs-g25,itflex-port-romanized,,,,,0.566,0.547,2391,2065,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),10,205.7,not measured: empty output (engine ran but returned no text on any clip)
+hinglish-mucs-g25,itflex-romanized,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
 kn-fleurs,indicconformer-int8,18.6,3.6,,,0.124,0.122,643,620,,188,MIT (AI4Bharat); community ONNX export,sherpa-onnx (CPU),25,326.3,
 kn-fleurs,omnilingual-300m-int8,35.8,6.0,,,0.12,0.119,1262,1237,,292,Apache-2.0,sherpa-onnx (CPU),25,326.3,
 kn-fleurs,whisper-turbo-q5,65.5,25.2,,,0.903,0.903,849,808,,574,MIT,whisper.cpp (Metal),25,326.3,
 kn-fleurs,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for kn-IN
+kn-fleurs,itflex-mixed,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+kn-fleurs,itflex-native,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+kn-fleurs,itflex-port-mixed,,,,,0.797,0.785,2204,2019,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,326.3,not measured: empty output (engine ran but returned no text on any clip)
+kn-fleurs,itflex-port-native,,,,,0.961,0.95,2228,2018,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,326.3,not measured: empty output (engine ran but returned no text on any clip)
+kn-fleurs,itflex-port-romanized,,,,,0.727,0.716,2338,2017,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,326.3,not measured: empty output (engine ran but returned no text on any clip)
+kn-fleurs,itflex-romanized,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
 kn-indicvoices,indicconformer-int8,42.9,11.1,,,0.041,0.039,654,629,,188,MIT (AI4Bharat); community ONNX export,sherpa-onnx (CPU),25,146.6,
 kn-indicvoices,omnilingual-300m-int8,86.5,46.4,,,0.118,0.115,1080,1059,,292,Apache-2.0,sherpa-onnx (CPU),25,146.6,
 kn-indicvoices,whisper-turbo-q5,94.7,48.7,,,1.036,1.036,798,810,,574,MIT,whisper.cpp (Metal),25,146.6,
 kn-indicvoices,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for kn-IN
+kn-indicvoices,itflex-mixed,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+kn-indicvoices,itflex-native,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+kn-indicvoices,itflex-port-mixed,,,,,1.541,1.515,2160,1977,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,146.6,not measured: empty output (engine ran but returned no text on any clip)
+kn-indicvoices,itflex-port-native,,,,,1.85,1.826,2230,1977,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,146.6,not measured: empty output (engine ran but returned no text on any clip)
+kn-indicvoices,itflex-port-romanized,,,,,1.566,1.54,2206,1975,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,146.6,not measured: empty output (engine ran but returned no text on any clip)
+kn-indicvoices,itflex-romanized,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
 ta-fleurs,indicconformer-int8,26.4,8.5,,,0.025,0.024,665,640,,188,MIT (AI4Bharat); community ONNX export,sherpa-onnx (CPU),25,284.8,
 ta-fleurs,omnilingual-300m-int8,49.0,10.9,,,0.12,0.118,1064,1266,,292,Apache-2.0,sherpa-onnx (CPU),25,284.8,
 ta-fleurs,whisper-turbo-q5,70.6,19.9,,,0.342,0.342,779,808,,574,MIT,whisper.cpp (Metal),25,284.8,
 ta-fleurs,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for ta-IN
+ta-fleurs,itflex-mixed,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+ta-fleurs,itflex-native,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+ta-fleurs,itflex-port-mixed,,,,,0.83,0.817,2273,2027,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,284.8,not measured: empty output (engine ran but returned no text on any clip)
+ta-fleurs,itflex-port-native,,,,,0.857,0.844,2311,2027,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,284.8,not measured: empty output (engine ran but returned no text on any clip)
+ta-fleurs,itflex-port-romanized,,,,,0.933,0.919,2346,2029,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,284.8,not measured: empty output (engine ran but returned no text on any clip)
+ta-fleurs,itflex-romanized,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
 ta-indicvoices,indicconformer-int8,37.3,9.9,,,0.04,0.038,605,580,,188,MIT (AI4Bharat); community ONNX export,sherpa-onnx (CPU),25,154.2,
 ta-indicvoices,omnilingual-300m-int8,89.3,44.6,,,0.115,0.112,1047,1023,,292,Apache-2.0,sherpa-onnx (CPU),25,154.2,
 ta-indicvoices,whisper-turbo-q5,90.7,52.0,,,0.965,0.965,850,813,,574,MIT,whisper.cpp (Metal),25,154.2,
 ta-indicvoices,apple-sf,,,,,,,,,,,macOS system API,Apple SFSpeechRecognizer (on-device),,,main/AppleASR.swift:39: Fatal error: no SFSpeechRecognizer for ta-IN
+ta-indicvoices,itflex-mixed,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+ta-indicvoices,itflex-native,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac
+ta-indicvoices,itflex-port-mixed,,,,,1.41,1.385,2189,1832,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,154.2,not measured: empty output (engine ran but returned no text on any clip)
+ta-indicvoices,itflex-port-native,,,,,1.435,1.411,2160,1834,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,154.2,not measured: empty output (engine ran but returned no text on any clip)
+ta-indicvoices,itflex-port-romanized,,,,,2.345,2.319,2183,1832,,1517,Indic Open Model License v1.0 (port card wrongly says Apache-2.0),ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx),25,154.2,not measured: empty output (engine ran but returned no text on any clip)
+ta-indicvoices,itflex-romanized,,,,,,,,,,,"Indic Open Model License v1.0 (custom, attribution + share-alike)","PyTorch MPS fp16, direct-to-GPU loading (official repo code; research only)",,,not measured: ran out of memory on this Mac

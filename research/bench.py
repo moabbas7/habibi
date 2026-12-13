@@ -12,6 +12,10 @@ Metrics
   peak_rss  maximum resident set size of the engine process (MB)
   footprint macOS "peak memory footprint" (includes GPU/Metal allocations on unified memory)
   WER/CER   after textnorm.normalize(), corpus-level (jiwer)
+
+A run whose hypotheses are ALL empty is recorded as an error ("not measured: empty
+output"), never scored: 100% WER from no output is a broken engine, not a measurement.
+`--check-empty` applies that rule to existing results without rescoring anything else.
 """
 import json
 import re
@@ -96,6 +100,38 @@ def score(rows, hyps, lang):
     return m
 
 
+EMPTY = "not measured: empty output (engine ran but returned no text on any clip)"
+
+
+def empty_clips(rows, hyps, lang):
+    """Number of clips whose hypothesis is empty after normalisation, and the clip count."""
+    n = [r for r in rows if normalize(r["text"], lang)]
+    return sum(1 for r in n if not normalize(hyps.get(r["id"], {}).get("text", ""), lang)), len(n)
+
+
+def mark_empty(res):
+    """An all-empty run is a failure of the engine or harness, never a score: turn it into an error.
+    Speed and memory stay in the file for reference; make_doc ignores any result with an error."""
+    for k in ("wer", "cer", "skel_wer", "skel_cer"):
+        res.pop(k, None)
+    res["error"] = EMPTY
+    return res
+
+
+def check_empty():
+    """Apply the empty-output rule to existing results that have raw hypotheses. Changes nothing else."""
+    for f in sorted(RES.glob("*__*.json")):
+        res = json.loads(f.read_text())
+        hf = RAW / f"{res['model']}__{res['set']}.jsonl"
+        if "error" in res or not hf.exists():
+            continue
+        hyps = {json.loads(l)["id"]: json.loads(l) for l in open(hf)}
+        empty, n = empty_clips(load_manifest(res["set"]), hyps, res["lang"])
+        if n and empty == n:
+            f.write_text(json.dumps(mark_empty(res), ensure_ascii=False, indent=1))
+            print("marked empty output:", f.name)
+
+
 def rescore():
     """Recompute accuracy metrics for every finished run from saved hypotheses."""
     for f in sorted(RES.glob("*__*.json")):
@@ -104,7 +140,12 @@ def rescore():
         if "error" in res or not hf.exists():
             continue
         hyps = {json.loads(l)["id"]: json.loads(l) for l in open(hf)}
-        res.update(score(load_manifest(res["set"]), hyps, res["lang"]))
+        rows = load_manifest(res["set"])
+        empty, n = empty_clips(rows, hyps, res["lang"])
+        if n and empty == n:
+            mark_empty(res)
+        else:
+            res.update(score(rows, hyps, res["lang"]), empty_clips=empty)
         f.write_text(json.dumps(res, ensure_ascii=False, indent=1))
 
 
@@ -146,7 +187,8 @@ def bench(model_name, set_name):
             hyps[r["id"]] = r
     if load_s is None:
         load_s = next(iter(hyps.values())).get("load_s", 0.0)
-    metrics = score(rows, hyps, lang)
+    empty, n = empty_clips(rows, hyps, lang)
+    metrics = score(rows, hyps, lang) if empty < n else {}
     audio = sum(r["duration"] for r in rows)
     res = {
         "model": model_name, "set": set_name, "lang": lang, "clips": len(rows),
@@ -154,12 +196,14 @@ def bench(model_name, set_name):
         "rtf": round(wall / audio, 3), "rtf_warm": round((wall - load_s) / audio, 3),
         "peak_rss_mb": round(rss) if rss else None,
         "footprint_mb": round(fp) if fp else None,
-        **metrics,
+        **metrics, "empty_clips": empty,
         "daemon_peak_mb": round(p.daemon_mb) if hasattr(p, "daemon_mb") else None,
         "daemons": getattr(p, "daemon_names", None),
         "disk_mb": spec.get("disk_mb"), "runtime": spec["runtime"], "licence": spec["licence"],
         "note": spec.get("note", ""),
     }
+    if not metrics:
+        mark_empty(res)
     out = RES / f"{model_name}__{set_name}.json"
     out.write_text(json.dumps(res, ensure_ascii=False, indent=1))
     print(json.dumps(res, ensure_ascii=False))
@@ -169,6 +213,9 @@ def bench(model_name, set_name):
 if __name__ == "__main__":
     if sys.argv[1:] == ["--rescore"]:
         rescore()
+        raise SystemExit
+    if sys.argv[1:] == ["--check-empty"]:
+        check_empty()
         raise SystemExit
     m, *sets = sys.argv[1:]
     guard.preflight(f"bench {m}")

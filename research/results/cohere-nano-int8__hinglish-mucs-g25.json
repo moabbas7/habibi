@@ -2,7 +2,19 @@
  "model": "cohere-nano-int8",
  "set": "hinglish-mucs-g25",
  "lang": "hi-en",
+ "clips": 10,
+ "audio_s": 205.7,
+ "wall_s": 2.11,
+ "load_s": 1.58,
+ "rtf": 0.01,
+ "rtf_warm": 0.003,
+ "peak_rss_mb": 1412,
+ "footprint_mb": 1393,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 515,
  "runtime": "sherpa-onnx (CPU)",
  "licence": "Apache-2.0",
- "error": "empty transcripts from the harness (sherpa-onnx Cohere integration unverified), with peak memory near the 1.5 GB cap"
+ "note": "",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
 }

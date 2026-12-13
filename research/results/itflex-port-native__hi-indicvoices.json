@@ -1,0 +1,20 @@
+{
+ "model": "itflex-port-native",
+ "set": "hi-indicvoices",
+ "lang": "hi",
+ "clips": 25,
+ "audio_s": 166.1,
+ "wall_s": 229.43,
+ "load_s": 3.62,
+ "rtf": 1.381,
+ "rtf_warm": 1.359,
+ "peak_rss_mb": 2184,
+ "footprint_mb": 1905,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 1517,
+ "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)",
+ "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)",
+ "note": "community quantised port, not the official model; native output",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
+}

@@ -1,0 +1,20 @@
+{
+ "model": "itflex-port-mixed",
+ "set": "ta-fleurs",
+ "lang": "ta",
+ "clips": 25,
+ "audio_s": 284.8,
+ "wall_s": 236.5,
+ "load_s": 3.74,
+ "rtf": 0.83,
+ "rtf_warm": 0.817,
+ "peak_rss_mb": 2273,
+ "footprint_mb": 2027,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 1517,
+ "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)",
+ "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)",
+ "note": "community quantised port, not the official model; mixed output",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
+}

@@ -1,0 +1,20 @@
+{
+ "model": "itflex-port-native",
+ "set": "kn-fleurs",
+ "lang": "kn",
+ "clips": 25,
+ "audio_s": 326.3,
+ "wall_s": 313.69,
+ "load_s": 3.72,
+ "rtf": 0.961,
+ "rtf_warm": 0.95,
+ "peak_rss_mb": 2228,
+ "footprint_mb": 2018,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 1517,
+ "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)",
+ "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)",
+ "note": "community quantised port, not the official model; native output",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
+}

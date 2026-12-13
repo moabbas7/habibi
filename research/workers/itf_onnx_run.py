@@ -11,6 +11,7 @@ no official weights are downloaded.
     itf-env/bin/python itf_onnx_run.py <manifest> <out.jsonl> <mode> <lang> <port_dir>
 """
 import json
+import os
 import sys
 import time
 
@@ -19,6 +20,7 @@ import onnxruntime as ort
 import soundfile as sf
 from huggingface_hub import snapshot_download
 
+DEBUG = bool(os.environ.get("ITF_DEBUG"))
 MODES = {"native": (False, False), "mixed": (True, False), "romanized": (False, True)}
 manifest, out, mode, lang, port_dir = sys.argv[1:6]
 lang = lang.split("-")[0]
@@ -56,18 +58,26 @@ def transcribe(audio: np.ndarray, max_new=448) -> str:
             past_k, past_v = new_k, new_v
         else:
             past_k, past_v = np.concatenate([past_k, new_k]), np.concatenate([past_v, new_v])
-        nxt = int(np.argmax(logits[0, -1]))
+        # The port's decoder returns logits for the LAST position only, shape [1, vocab]. (Indexing it as
+        # [batch, time, vocab] with logits[0, -1] picked one scalar, so argmax was always token 0, EOS
+        # never came and every clip decoded to an empty string: the 13 Dec 2026 run.)
+        nxt = int(np.argmax(logits.reshape(-1, logits.shape[-1])[-1]))
         ids.append(nxt)
         if nxt in STOP:
             break
         feed = [nxt]
-    return tok.decode(tok.strip_prompt_and_trim(ids, prompt))
+    out = tok.strip_prompt_and_trim(ids, prompt)
+    if DEBUG:
+        print("prompt", prompt, tok.ids_to_pieces(prompt), file=sys.stderr)
+        print("first ids", out[:20], tok.ids_to_pieces(out[:20]), "n", len(out), file=sys.stderr)
+    return tok.decode(out)
 
 
 with open(manifest) as f, open(out, "w") as w:
     for line in f:
         r = json.loads(line)
         a, sr = sf.read(r["audio"], dtype="float32")
+        assert sr == 16000 and a.ndim == 1, f"expected 16 kHz mono, got {sr} Hz {a.shape}"
         t = time.perf_counter()
         text = transcribe(a)
         w.write(json.dumps({"id": r["id"], "text": text, "sec": round(time.perf_counter() - t, 3),

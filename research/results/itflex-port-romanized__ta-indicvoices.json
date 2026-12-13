@@ -1,0 +1,20 @@
+{
+ "model": "itflex-port-romanized",
+ "set": "ta-indicvoices",
+ "lang": "ta",
+ "clips": 25,
+ "audio_s": 154.2,
+ "wall_s": 361.58,
+ "load_s": 3.9,
+ "rtf": 2.345,
+ "rtf_warm": 2.319,
+ "peak_rss_mb": 2183,
+ "footprint_mb": 1832,
+ "daemon_peak_mb": null,
+ "daemons": null,
+ "disk_mb": 1517,
+ "runtime": "ONNX Runtime CPU (COMMUNITY 8-bit port Hub84/indic-transcribe-flex-onnx)",
+ "licence": "Indic Open Model License v1.0 (port card wrongly says Apache-2.0)",
+ "note": "community quantised port, not the official model; romanized output",
+ "error": "not measured: empty output (engine ran but returned no text on any clip)"
+}
