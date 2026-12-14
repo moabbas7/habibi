@@ -1,0 +1,350 @@
+//! Meetings saved on disk.
+//!
+//! Each meeting is a folder the user can open in Finder:
+//!
+//! ```text
+//! ~/Documents/Habibi/2026-12-13 1405 Meeting/
+//!     transcript.md   front matter + one line per final segment, written as it arrives
+//!     you.wav         microphone, 16 kHz mono
+//!     others.wav      system audio, 16 kHz mono
+//! ```
+//!
+//! The folders are the only record: the list of past meetings is read back from them.
+
+use std::fs::{self, File, OpenOptions};
+use std::io::{BufWriter, Write};
+use std::path::{Path, PathBuf};
+
+use chrono::{DateTime, Local};
+use serde::{Deserialize, Serialize};
+
+use crate::audio::{SAMPLE_RATE, StreamKind};
+use crate::pipeline::Segment;
+
+pub const TRANSCRIPT_FILE: &str = "transcript.md";
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct FrontMatter {
+    pub title: String,
+    pub started: DateTime<Local>,
+    /// Seconds; absent while recording or if the app stopped unexpectedly.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration_s: Option<u64>,
+    pub language: String,
+    pub model: String,
+}
+
+/// A meeting in the list.
+#[derive(Debug, Clone, Serialize)]
+pub struct MeetingSummary {
+    /// The folder name.
+    pub id: String,
+    pub title: String,
+    pub started: DateTime<Local>,
+    pub duration_s: Option<u64>,
+    pub path: PathBuf,
+}
+
+/// One saved transcript line.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct TranscriptLine {
+    pub time: String,
+    pub speaker: String,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct MeetingDetail {
+    pub summary: MeetingSummary,
+    pub lines: Vec<TranscriptLine>,
+}
+
+pub struct MeetingStore {
+    root: PathBuf,
+}
+
+impl MeetingStore {
+    pub fn new(root: impl Into<PathBuf>) -> Self {
+        Self { root: root.into() }
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// Past meetings, newest first. Folders without a readable transcript are skipped.
+    pub fn list(&self) -> Vec<MeetingSummary> {
+        let Ok(entries) = fs::read_dir(&self.root) else {
+            return vec![];
+        };
+        let mut out: Vec<MeetingSummary> = entries
+            .flatten()
+            .filter(|e| e.path().is_dir())
+            .filter_map(|e| read_summary(&e.path()))
+            .collect();
+        out.sort_by_key(|m| std::cmp::Reverse(m.started));
+        out
+    }
+
+    pub fn read(&self, id: &str) -> Option<MeetingDetail> {
+        // Only plain folder names inside the store.
+        if id.contains('/') || id.contains('\\') || id.starts_with('.') {
+            return None;
+        }
+        let dir = self.root.join(id);
+        let summary = read_summary(&dir)?;
+        let text = fs::read_to_string(dir.join(TRANSCRIPT_FILE)).ok()?;
+        Some(MeetingDetail {
+            summary,
+            lines: parse_lines(&text),
+        })
+    }
+
+    /// Create the folder and files for a new recording.
+    pub fn create(
+        &self,
+        started: DateTime<Local>,
+        language: &str,
+        model: &str,
+    ) -> std::io::Result<Recording> {
+        fs::create_dir_all(&self.root)?;
+        let base = format!("{} Meeting", started.format("%Y-%m-%d %H%M"));
+        let mut dir = self.root.join(&base);
+        let mut n = 2;
+        while dir.exists() {
+            dir = self.root.join(format!("{base} ({n})"));
+            n += 1;
+        }
+        fs::create_dir(&dir)?;
+        let front = FrontMatter {
+            title: format!("Meeting, {}", started.format("%-d %b %Y, %H:%M")),
+            started,
+            duration_s: None,
+            language: language.into(),
+            model: model.into(),
+        };
+        let mut md = File::create(dir.join(TRANSCRIPT_FILE))?;
+        md.write_all(render_header(&front).as_bytes())?;
+        md.flush()?;
+        let spec = hound::WavSpec {
+            channels: 1,
+            sample_rate: SAMPLE_RATE,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let wav = |kind: StreamKind| {
+            hound::WavWriter::create(dir.join(format!("{}.wav", kind.file_stem())), spec)
+                .map_err(std::io::Error::other)
+        };
+        Ok(Recording {
+            you: wav(StreamKind::You)?,
+            others: wav(StreamKind::Others)?,
+            dir,
+            front,
+            samples_since_flush: 0,
+        })
+    }
+}
+
+/// A meeting being recorded.
+pub struct Recording {
+    dir: PathBuf,
+    front: FrontMatter,
+    you: hound::WavWriter<BufWriter<File>>,
+    others: hound::WavWriter<BufWriter<File>>,
+    samples_since_flush: usize,
+}
+
+impl Recording {
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
+    pub fn id(&self) -> String {
+        self.dir
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    }
+
+    /// Append 16 kHz mono audio to the stream's WAV file.
+    pub fn write_audio(&mut self, stream: StreamKind, samples: &[f32]) -> std::io::Result<()> {
+        let w = match stream {
+            StreamKind::You => &mut self.you,
+            StreamKind::Others => &mut self.others,
+        };
+        for &s in samples {
+            let v = (s.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
+            w.write_sample(v).map_err(std::io::Error::other)?;
+        }
+        // Flushing also rewrites the WAV header, so the files stay playable after a crash.
+        self.samples_since_flush += samples.len();
+        if self.samples_since_flush > SAMPLE_RATE as usize * 10 {
+            self.samples_since_flush = 0;
+            self.you.flush().map_err(std::io::Error::other)?;
+            self.others.flush().map_err(std::io::Error::other)?;
+        }
+        Ok(())
+    }
+
+    /// Append one final segment to transcript.md.
+    pub fn append_segment(&self, seg: &Segment) -> std::io::Result<()> {
+        append_line(&self.dir, seg)
+    }
+
+    /// Close the audio files and record the duration.
+    pub fn finish(self, duration_s: u64) -> std::io::Result<PathBuf> {
+        self.you.finalize().map_err(std::io::Error::other)?;
+        self.others.finalize().map_err(std::io::Error::other)?;
+        let mut front = self.front;
+        front.duration_s = Some(duration_s);
+        set_front_matter(&self.dir.join(TRANSCRIPT_FILE), &front)?;
+        Ok(self.dir)
+    }
+}
+
+/// Appends a final segment to a meeting's transcript. A free function so the
+/// transcription thread can write without holding the recording.
+pub fn append_line(dir: &Path, seg: &Segment) -> std::io::Result<()> {
+    if !seg.is_final || seg.text.trim().is_empty() {
+        return Ok(());
+    }
+    let mut f = OpenOptions::new()
+        .append(true)
+        .open(dir.join(TRANSCRIPT_FILE))?;
+    writeln!(f, "{}", render_line(seg))?;
+    Ok(())
+}
+
+pub fn format_time(ms: u64) -> String {
+    let s = ms / 1000;
+    format!("{:02}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
+}
+
+fn render_line(seg: &Segment) -> String {
+    // One line per segment; newlines inside the text would break the format.
+    let text = seg.text.replace(['\n', '\r'], " ");
+    format!(
+        "**[{}] {}:** {}\n",
+        format_time(seg.start_ms),
+        seg.stream.label(),
+        text.trim()
+    )
+}
+
+fn render_header(front: &FrontMatter) -> String {
+    let yaml = serde_yaml::to_string(front).unwrap_or_default();
+    format!("---\n{yaml}---\n\n# {}\n\n## Transcript\n\n", front.title)
+}
+
+fn split_front_matter(text: &str) -> Option<(&str, &str)> {
+    let rest = text.strip_prefix("---\n")?;
+    let end = rest.find("\n---\n")?;
+    Some((&rest[..end + 1], &rest[end + 5..]))
+}
+
+fn set_front_matter(path: &Path, front: &FrontMatter) -> std::io::Result<()> {
+    let text = fs::read_to_string(path)?;
+    let body = split_front_matter(&text).map(|(_, b)| b).unwrap_or(&text);
+    let yaml = serde_yaml::to_string(front).map_err(std::io::Error::other)?;
+    let tmp = path.with_extension("md.tmp");
+    fs::write(&tmp, format!("---\n{yaml}---\n{body}"))?;
+    fs::rename(tmp, path)
+}
+
+fn read_summary(dir: &Path) -> Option<MeetingSummary> {
+    let text = fs::read_to_string(dir.join(TRANSCRIPT_FILE)).ok()?;
+    let (yaml, _) = split_front_matter(&text)?;
+    let front: FrontMatter = serde_yaml::from_str(yaml).ok()?;
+    Some(MeetingSummary {
+        id: dir.file_name()?.to_string_lossy().into_owned(),
+        title: front.title,
+        started: front.started,
+        duration_s: front.duration_s,
+        path: dir.to_path_buf(),
+    })
+}
+
+fn parse_lines(text: &str) -> Vec<TranscriptLine> {
+    let body = split_front_matter(text).map(|(_, b)| b).unwrap_or(text);
+    body.lines()
+        .filter_map(|l| {
+            let rest = l.strip_prefix("**[")?;
+            let (time, rest) = rest.split_once("] ")?;
+            let (speaker, text) = rest.split_once(":** ")?;
+            Some(TranscriptLine {
+                time: time.into(),
+                speaker: speaker.into(),
+                text: text.into(),
+            })
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn seg(stream: StreamKind, start_ms: u64, text: &str) -> Segment {
+        Segment {
+            id: 1,
+            stream,
+            start_ms,
+            end_ms: start_ms + 1000,
+            text: text.into(),
+            is_final: true,
+        }
+    }
+
+    #[test]
+    fn records_lists_and_reads_back() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = MeetingStore::new(tmp.path().join("Habibi"));
+        let started = Local::now();
+        let mut rec = store.create(started, "en", "parakeet").unwrap();
+        rec.write_audio(StreamKind::You, &[0.0, 0.5, -0.5]).unwrap();
+        rec.write_audio(StreamKind::Others, &[0.1; 1600]).unwrap();
+        rec.append_segment(&seg(StreamKind::You, 3_000, "Hello there."))
+            .unwrap();
+        rec.append_segment(&seg(StreamKind::Others, 65_500, "Hi!\nHow are you?"))
+            .unwrap();
+        // Interim lines are never saved.
+        let mut interim = seg(StreamKind::You, 1, "partial");
+        interim.is_final = false;
+        rec.append_segment(&interim).unwrap();
+        let dir = rec.finish(72).unwrap();
+
+        let md = fs::read_to_string(dir.join(TRANSCRIPT_FILE)).unwrap();
+        assert!(md.contains("**[00:00:03] You:** Hello there."));
+        assert!(md.contains("**[00:01:05] Others:** Hi! How are you?"));
+        assert!(!md.contains("partial"));
+        assert!(md.contains("duration_s: 72"));
+
+        let list = store.list();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].duration_s, Some(72));
+        let detail = store.read(&list[0].id).unwrap();
+        assert_eq!(detail.lines.len(), 2);
+        assert_eq!(detail.lines[1].speaker, "Others");
+
+        let r = hound::WavReader::open(dir.join("others.wav")).unwrap();
+        assert_eq!(r.spec().sample_rate, 16_000);
+        assert_eq!(r.len(), 1600);
+        assert!(store.read("../etc").is_none());
+    }
+
+    #[test]
+    fn two_meetings_in_the_same_minute_get_separate_folders() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = MeetingStore::new(tmp.path());
+        let t = Local::now();
+        let a = store.create(t, "en", "m").unwrap();
+        let b = store.create(t, "en", "m").unwrap();
+        assert_ne!(a.dir(), b.dir());
+    }
+
+    #[test]
+    fn formats_times() {
+        assert_eq!(format_time(3_723_000), "01:02:03");
+    }
+}

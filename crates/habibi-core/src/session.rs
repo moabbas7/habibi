@@ -1,0 +1,146 @@
+//! A recording session: audio in, WAV files and transcript out.
+//!
+//! Capture callbacks hand 16 kHz mono chunks to [`AudioSink::send`], which never
+//! blocks. One session thread writes the WAV files and runs voice activity
+//! detection; the speech worker writes final lines to transcript.md as they arrive.
+
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::mpsc::{Receiver, SyncSender, TrySendError, sync_channel};
+use std::thread::JoinHandle;
+use std::time::Instant;
+
+use crate::audio::StreamKind;
+use crate::engine::SpeechEngine;
+use crate::meeting::{MeetingStore, Recording, append_line};
+use crate::pipeline::{PipelineConfig, PipelineEvent, Transcriber};
+
+pub struct AudioChunk {
+    pub stream: StreamKind,
+    pub samples: Vec<f32>,
+}
+
+/// Cloneable, non-blocking handle the capture threads send audio to.
+#[derive(Clone)]
+pub struct AudioSink {
+    tx: SyncSender<AudioChunk>,
+    dropped: Arc<AtomicU64>,
+}
+
+impl AudioSink {
+    /// Never blocks an audio callback: if the session thread is behind, the chunk
+    /// is dropped and counted.
+    pub fn send(&self, stream: StreamKind, samples: Vec<f32>) {
+        match self.tx.try_send(AudioChunk { stream, samples }) {
+            Ok(()) | Err(TrySendError::Disconnected(_)) => {}
+            Err(TrySendError::Full(_)) => {
+                self.dropped.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+    }
+}
+
+pub struct Session {
+    sink: Option<AudioSink>,
+    thread: Option<JoinHandle<std::io::Result<PathBuf>>>,
+    started: Instant,
+    id: String,
+    dir: PathBuf,
+}
+
+impl Session {
+    /// Create the meeting folder and start transcribing.
+    pub fn start(
+        store: &MeetingStore,
+        engine: Arc<dyn SpeechEngine>,
+        vad_dir: &std::path::Path,
+        config: PipelineConfig,
+        on_event: impl Fn(PipelineEvent) + Send + Sync + 'static,
+    ) -> Result<Self, String> {
+        let recording = store
+            .create(chrono::Local::now(), "en", engine.model_id())
+            .map_err(|e| format!("Could not create the meeting folder: {e}"))?;
+        let dir = recording.dir().to_path_buf();
+        let id = recording.id();
+        let md_dir = dir.clone();
+        let on_event = Arc::new(on_event);
+        let forward = on_event.clone();
+        let transcriber = Transcriber::start(engine, vad_dir, config, move |ev| {
+            if let PipelineEvent::Segment(seg) = &ev
+                && let Err(e) = append_line(&md_dir, seg)
+            {
+                forward(PipelineEvent::Error {
+                    message: format!("Could not save the transcript: {e}"),
+                });
+            }
+            forward(ev);
+        })
+        .map_err(|e| e.to_string())?;
+
+        // About 20 s of audio at 100 ms chunks for both streams.
+        let (tx, rx) = sync_channel::<AudioChunk>(400);
+        let dropped = Arc::new(AtomicU64::new(0));
+        let thread = std::thread::Builder::new()
+            .name("habibi-session".into())
+            .spawn(move || session_loop(rx, recording, transcriber, on_event))
+            .map_err(|e| e.to_string())?;
+        Ok(Self {
+            sink: Some(AudioSink { tx, dropped }),
+            thread: Some(thread),
+            started: Instant::now(),
+            id,
+            dir,
+        })
+    }
+
+    pub fn sink(&self) -> AudioSink {
+        self.sink.clone().expect("session running")
+    }
+
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    pub fn dir(&self) -> &std::path::Path {
+        &self.dir
+    }
+
+    pub fn elapsed_s(&self) -> u64 {
+        self.started.elapsed().as_secs()
+    }
+
+    /// Stop: the capture side must have dropped its sinks first (or be about to).
+    /// Waits for the last speech to be transcribed and saved.
+    pub fn stop(mut self) -> std::io::Result<PathBuf> {
+        self.sink = None;
+        let thread = self.thread.take().expect("running");
+        thread
+            .join()
+            .map_err(|_| std::io::Error::other("session thread panicked"))?
+    }
+}
+
+fn session_loop(
+    rx: Receiver<AudioChunk>,
+    mut recording: Recording,
+    mut transcriber: Transcriber,
+    on_event: Arc<impl Fn(PipelineEvent) + Send + Sync + 'static>,
+) -> std::io::Result<PathBuf> {
+    let started = Instant::now();
+    let mut write_failed = false;
+    // Ends when every sink (the session's and the capture threads') is dropped.
+    while let Ok(chunk) = rx.recv() {
+        if let Err(e) = recording.write_audio(chunk.stream, &chunk.samples)
+            && !write_failed
+        {
+            write_failed = true;
+            on_event(PipelineEvent::Error {
+                message: format!("Could not save the audio: {e}"),
+            });
+        }
+        transcriber.push(chunk.stream, &chunk.samples);
+    }
+    transcriber.finish();
+    recording.finish(started.elapsed().as_secs())
+}

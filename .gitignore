@@ -24,3 +24,11 @@ __pycache__/
 research/.heavy.lock
 research/itf-env/
 research/itf-onnx-env/
+
+# App build output and dependencies
+target/
+node_modules/
+app/dist/
+app/src-tauri/gen/
+# The two short LibriSpeech test clips are the only audio committed (CC BY 4.0, see their README)
+!crates/habibi-core/tests/fixtures/*.wav

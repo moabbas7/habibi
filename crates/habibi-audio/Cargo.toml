@@ -1,0 +1,18 @@
+[package]
+name = "habibi-audio"
+description = "Habibi audio capture: microphone and system audio as separate streams"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+habibi-core.workspace = true
+thiserror.workspace = true
+log.workspace = true
+serde.workspace = true
+cpal = "0.18"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+cidre = { version = "0.30", default-features = false, features = ["core_audio", "blocks", "macos_14_2"] }
+libc = "0.2"

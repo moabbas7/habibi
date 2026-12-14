@@ -1,0 +1,134 @@
+/* Tokens from DESIGN.md. Logical properties only: the layout mirrors in RTL. */
+:root {
+  --canvas: #f7f3ec;
+  --surface: #fffdf9;
+  --hairline: #e6dfd3;
+  --ink: #1e2623;
+  --ink-muted: #5e6a65;
+  --brand: #1f4e46;
+  --on-brand: #ffffff;
+  --accent: #b86a1f;
+  --record: #c2412d;
+  --warn-bg: #fbf0dc;
+  --warn-ink: #6b4310;
+  --error-bg: #fbe4e0;
+  --error-ink: #7a2215;
+  --info-bg: #e5efec;
+  --info-ink: #1f4e46;
+
+  --font: "Noto Sans Variable", "Noto Sans Arabic Variable", "Noto Sans Devanagari Variable",
+    "Noto Sans Bengali Variable", "Noto Sans Gurmukhi Variable", "Noto Sans Gujarati Variable",
+    "Noto Sans Oriya Variable", "Noto Sans Tamil Variable", "Noto Sans Telugu Variable",
+    "Noto Sans Kannada Variable", "Noto Sans Malayalam Variable", "Noto Sans Ol Chiki Variable",
+    "Noto Sans Meetei Mayek Variable", system-ui, sans-serif;
+  --radius: 10px;
+  --sidebar: 280px;
+
+  color-scheme: light dark;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #14201d;
+    --surface: #1b2a26;
+    --hairline: #2c3d38;
+    --ink: #ece7de;
+    --ink-muted: #a3afa9;
+    --brand: #7fb8ac;
+    --on-brand: #0e1916;
+    --accent: #e0a25e;
+    --record: #f07a64;
+    --warn-bg: #3a2c14;
+    --warn-ink: #f3d7a6;
+    --error-bg: #3b1d18;
+    --error-ink: #f5b8ac;
+    --info-bg: #1e332e;
+    --info-ink: #bfdcd5;
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --sidebar: 220px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  block-size: 100%;
+}
+
+body {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  block-size: 36px;
+  padding-inline: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+
+.btn.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--brand);
+  padding-inline: 8px;
+}
+
+.meta {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
