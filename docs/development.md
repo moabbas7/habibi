@@ -161,7 +161,7 @@ The web view has a strict CSP and makes no network requests.
 | Detection (optional) | Whisper base q5_1 (whisper.cpp) | 60 MB | small | MIT; MIT (whisper.cpp) |
 | Every pack | Silero VAD | 0.6 MB | small | MIT |
 | Meeting notes (default) | Qwen3.5-2B Q4_K_M (llama.cpp) | 1.28 GB | 1.72 GB peak | Apache-2.0; Apache-2.0 (Unsloth) |
-| Meeting notes ("better notes", optional) | Qwen3.5-4B Q4_K_M (llama.cpp) | 2.74 GB | 3.11 GB peak | Apache-2.0; Apache-2.0 (Unsloth) |
+| Meeting notes ("better notes", optional) | Qwen3.5-4B Q4_K_M (llama.cpp) | 2.74 GB | 3.11 GB peak; needs about 3.3 GB free | Apache-2.0; Apache-2.0 (Unsloth) |
 
 - **Pinning.** Every file is pinned to a repository commit and checked by SHA-256 (`catalogue.rs`).
 - **Community conversions.** The IndicConformer and Arabic-dialect files are the exact ones `docs/research.md` measured: the research downloaded each repo's `main` on 13 December 2026, and `main` has not moved since September 2026 (`9721eb71` and `da87605d`).
