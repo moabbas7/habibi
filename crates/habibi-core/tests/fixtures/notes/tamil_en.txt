@@ -1,0 +1,14 @@
+[பேச்சாளர் 1 - கார்த்திக்]: Good morning everyone. இன்னைக்கு மூணு விஷயம் பேசணும்: client delivery, server cost, அப்புறம் team outing.
+[பேச்சாளர் 2 - மீனா]: First client delivery பத்தி சொல்றேன். Chennai client-க்கு dashboard deliver பண்ண deadline இந்த மாசம் 30th. ஆனா reports module இன்னும் 60 percent தான் முடிஞ்சிருக்கு.
+[பேச்சாளர் 1 - கார்த்திக்]: 30th-க்குள்ள முடிக்க முடியுமா?
+[பேச்சாளர் 2 - மீனா]: Reports module-ஐ phase two-க்கு தள்ளிட்டா, மீதி எல்லாம் 30th-க்குள்ள கொடுத்துடலாம்.
+[பேச்சாளர் 3 - அருண்]: Client அதுக்கு ஒத்துக்குவாங்களா? அவங்களுக்கு reports தான் முக்கியம்னு சொன்னாங்க.
+[பேச்சாளர் 1 - கார்த்திக்]: நான் client கிட்ட நாளைக்கு பேசறேன். சரி, decision இது: dashboard 30th-க்கு, reports module phase two-ல, December 15-க்குள்ள.
+[பேச்சாளர் 2 - மீனா]: Okay. நான் updated project plan Wednesday-க்குள்ள share பண்றேன்.
+[பேச்சாளர் 1 - கார்த்திக்]: அடுத்து server cost. அருண், AWS bill பத்தி சொல்லு.
+[பேச்சாளர் 3 - அருண்]: Last month bill 2.4 lakh வந்துச்சு, usual-ஆ 1.5 lakh தான். Test environment-ஐ யாரோ off பண்ணாம விட்டுட்டாங்க, அதான் காரணம்.
+[பேச்சாளர் 4 - ப்ரியா]: அதுக்கு ஒரு auto shutdown script போடலாம், night பத்து மணிக்கு எல்லா test servers-உம் off ஆகிடும்.
+[பேச்சாளர் 1 - கார்த்திக்]: Good idea. அதையே பண்ணலாம். ப்ரியா, script-ஐ Friday-க்குள்ள ready பண்ணிடு. அருண், AWS-ல budget alert ஒண்ணு set பண்ணு, 1.8 lakh தாண்டுனா alert வரணும், இன்னைக்கே.
+[பேச்சாளர் 3 - அருண்]: சரி, இன்னைக்கே பண்ணிடறேன்.
+[பேச்சாளர் 4 - ப்ரியா]: Team outing பத்தி? Pondicherry போலாம்னு பேசிட்டிருந்தோம்.
+[பேச்சாளர் 1 - கார்த்திக்]: Delivery முடிஞ்சதும் பார்க்கலாம். அதை December first week-க்கு tentative-ஆ வச்சுக்கலாம், final decision அடுத்த meeting-ல. Thanks all.

@@ -1,7 +1,8 @@
 //! Habibi's Tauri layer: commands and events over `habibi-core` and `habibi-audio`.
 //!
-//! Nothing here talks to the network except the model download, which goes
-//! through `ModelManager` and its fixed list of hosts.
+//! Network use: the model download, through `ModelManager` and its fixed
+//! list of hosts; and cloud notes, only when the user has set up their own
+//! key and approved exactly what is sent (checked in `habibi_core::notes::cloud`).
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -14,9 +15,14 @@ use habibi_core::languages::{self, Language};
 use habibi_core::meeting::{MeetingDetail, MeetingStore, MeetingSummary};
 use habibi_core::memory;
 use habibi_core::models::{CancelFlag, Conversion, DiskSpace, ModelManager, catalogue};
+use habibi_core::notes::NotesLanguage;
+use habibi_core::notes::backend::{LocalWorker, NotesBackend, worker_path};
+use habibi_core::notes::cloud::{self, CloudBackend, CloudConfig, Consent, Preview};
+use habibi_core::notes::runner::{self, NotesJob, NotesTask, RunError, Stage};
 use habibi_core::pipeline::{PipelineConfig, PipelineEvent, Resolver, Routing};
+use habibi_core::secrets::{self, Keychain, SecretStore};
 use habibi_core::session::Session;
-use habibi_core::settings::Settings;
+use habibi_core::settings::{NotesSettings, Settings};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use tauri_plugin_opener::OpenerExt;
@@ -44,6 +50,17 @@ struct AppState {
     generation: AtomicU64,
     /// True while a recording is starting (the model may be loading).
     starting: AtomicBool,
+    /// The notes being written, if any.
+    notes: Mutex<Option<NotesRun>>,
+    notes_generation: AtomicU64,
+    /// Where the cloud-notes key is kept: the macOS Keychain.
+    secrets: Arc<dyn SecretStore>,
+}
+
+struct NotesRun {
+    id: u64,
+    meeting_id: String,
+    task: NotesTask,
 }
 
 /// Clears `starting` however start_recording returns.
@@ -130,6 +147,13 @@ fn app_info(state: State<'_, AppState>) -> AppInfo {
             conversion: m.conversion,
         });
     }
+    credits.push(Credit {
+        name: "llama.cpp".into(),
+        licence: "MIT".into(),
+        credit: "llama.cpp by Georgi Gerganov and the ggml authors, MIT licence. Runs the notes models on this Mac.".into(),
+        source_url: "https://github.com/ggml-org/llama.cpp".into(),
+        conversion: None,
+    });
     AppInfo {
         version: env!("CARGO_PKG_VERSION"),
         meetings_dir: state.meetings.root().to_path_buf(),
@@ -226,7 +250,16 @@ async fn download(
     state: State<'_, AppState>,
     model_ids: Vec<String>,
 ) -> Result<(), String> {
-    let mut specs = vec![catalogue::silero_vad()];
+    let notes_only = !model_ids.is_empty()
+        && model_ids
+            .iter()
+            .all(|id| catalogue::notes_models().iter().any(|m| &m.id == id));
+    // Voice activity detection is for transcription, not needed for notes alone.
+    let mut specs = if notes_only {
+        vec![]
+    } else {
+        vec![catalogue::silero_vad()]
+    };
     for id in &model_ids {
         specs.push(catalogue::get(id).ok_or_else(|| format!("Unknown model {id}."))?);
     }
@@ -264,6 +297,9 @@ fn remove_model(state: State<'_, AppState>, model_id: String) -> Result<(), Stri
     }
     if state.download.lock().unwrap().is_some() {
         return Err("Wait for the download to finish before removing a model.".into());
+    }
+    if state.notes.lock().unwrap().is_some() {
+        return Err("Wait for the notes to finish before removing a model.".into());
     }
     let spec = catalogue::get(&model_id).ok_or("Unknown model.")?;
     if model_id == catalogue::SILERO_VAD_ID {
@@ -445,6 +481,21 @@ async fn start_recording(
     state.generation.fetch_add(1, Ordering::SeqCst);
     let mut notices = vec![];
 
+    // Notes still being written: stop them, and wait until their model is
+    // gone, before the speech model loads.
+    let running_notes = state.notes.lock().unwrap().take();
+    if let Some(run) = running_notes {
+        // Its thread reports the cancellation (`notes-done`) as it ends.
+        tauri::async_runtime::spawn_blocking(move || run.task.cancel_and_wait())
+            .await
+            .map_err(|e| e.to_string())?;
+        notices.push(Notice {
+            level: "info",
+            message: "Notes for the last meeting were stopped so this recording could start. You can write them again from that meeting.".into(),
+            settings_url: None,
+        });
+    }
+
     // Ask for the microphone first, so the prompt appears before anything else.
     let mic = tauri::async_runtime::spawn_blocking(habibi_audio::request_mic_permission)
         .await
@@ -602,9 +653,366 @@ async fn stop_recording(app: AppHandle, state: State<'_, AppState>) -> Result<St
     })
     .await
     .map_err(|e| e.to_string())?;
-    schedule_unload(&app);
-    result.map_err(|e| format!("The meeting could not be saved completely: {e}"))?;
+    result.map_err(|e| {
+        schedule_unload(&app);
+        format!("The meeting could not be saved completely: {e}")
+    })?;
+    // Notes on this Mac, if chosen: the speech model is freed right away for
+    // them (one model at a time). Cloud notes are never automatic: each send
+    // is approved first.
+    let settings = state.settings.lock().unwrap().notes.clone();
+    let has_lines = state
+        .meetings
+        .read(&id)
+        .is_some_and(|m| !m.lines.is_empty());
+    if settings.auto_after_recording && has_lines && installed(&state, &settings.local_model) {
+        if let Err(e) = start_notes(
+            &app,
+            &id,
+            Engine::Local(settings.local_model),
+            settings.language,
+        ) {
+            notify(&app, "warning", e, None);
+            schedule_unload(&app);
+        }
+    } else {
+        schedule_unload(&app);
+    }
     Ok(id)
+}
+
+// ---------------------------------------------------------------------------
+// Meeting notes
+
+#[derive(Serialize)]
+struct NotesModelView {
+    id: String,
+    name: String,
+    installed: bool,
+}
+
+#[derive(Serialize)]
+struct NotesSettingsView {
+    settings: NotesSettings,
+    /// Whether a key is saved for the configured cloud service. The key itself never leaves the Keychain.
+    has_key: bool,
+    models: Vec<NotesModelView>,
+    anthropic_default: CloudConfig,
+    openai_default_base: &'static str,
+    /// The notes being written now, if any.
+    running: Option<String>,
+}
+
+fn notes_view(state: &AppState) -> NotesSettingsView {
+    let settings = state.settings.lock().unwrap().notes.clone();
+    NotesSettingsView {
+        has_key: settings
+            .cloud
+            .as_ref()
+            .is_some_and(|c| secrets::has_cloud_key(state.secrets.as_ref(), c)),
+        models: catalogue::notes_models()
+            .into_iter()
+            .map(|m| NotesModelView {
+                installed: state.models.is_installed(&m),
+                id: m.id,
+                name: m.family,
+            })
+            .collect(),
+        anthropic_default: CloudConfig::anthropic(),
+        openai_default_base: cloud::OPENAI_BASE,
+        running: state
+            .notes
+            .lock()
+            .unwrap()
+            .as_ref()
+            .map(|r| r.meeting_id.clone()),
+        settings,
+    }
+}
+
+#[tauri::command]
+fn notes_settings(state: State<'_, AppState>) -> NotesSettingsView {
+    notes_view(&state)
+}
+
+#[tauri::command]
+fn set_notes_settings(
+    state: State<'_, AppState>,
+    settings: NotesSettings,
+) -> Result<NotesSettingsView, String> {
+    if catalogue::notes_models()
+        .iter()
+        .all(|m| m.id != settings.local_model)
+    {
+        return Err("Unknown notes model.".into());
+    }
+    if let Some(c) = &settings.cloud {
+        c.validate()?;
+    }
+    {
+        let mut s = state.settings.lock().unwrap();
+        s.notes = settings;
+        s.save(&state.settings_path).map_err(|e| e.to_string())?;
+    }
+    Ok(notes_view(&state))
+}
+
+/// Save the API key for the configured cloud service, in the Keychain.
+#[tauri::command]
+fn set_cloud_key(state: State<'_, AppState>, key: String) -> Result<NotesSettingsView, String> {
+    let cloud = state
+        .settings
+        .lock()
+        .unwrap()
+        .notes
+        .cloud
+        .clone()
+        .ok_or("Choose a cloud service first.")?;
+    secrets::save_cloud_key(state.secrets.as_ref(), &cloud, &key)?;
+    Ok(notes_view(&state))
+}
+
+#[tauri::command]
+fn remove_cloud_key(state: State<'_, AppState>) -> Result<NotesSettingsView, String> {
+    let cloud = state.settings.lock().unwrap().notes.cloud.clone();
+    if let Some(c) = cloud {
+        state.secrets.delete(&c.service_id())?;
+    }
+    Ok(notes_view(&state))
+}
+
+fn notes_job(
+    state: &AppState,
+    meeting_id: &str,
+    language: NotesLanguage,
+) -> Result<NotesJob, String> {
+    let m = state
+        .meetings
+        .read(meeting_id)
+        .ok_or("That meeting could not be found.")?;
+    if m.lines.is_empty() {
+        return Err(
+            "This meeting has no transcript, so there is nothing to write notes from.".into(),
+        );
+    }
+    Ok(NotesJob {
+        lines: m.lines,
+        meeting_language: m.summary.language,
+        language,
+    })
+}
+
+/// Exactly what cloud notes would send, and where, for the user to approve.
+#[tauri::command]
+fn notes_preview(
+    state: State<'_, AppState>,
+    meeting_id: String,
+    language: NotesLanguage,
+) -> Result<Preview, String> {
+    let cloud =
+        state.settings.lock().unwrap().notes.cloud.clone().ok_or(
+            "Cloud notes aren't set up. Add a service and key in Settings → Meeting notes.",
+        )?;
+    cloud.validate()?;
+    if !secrets::has_cloud_key(state.secrets.as_ref(), &cloud) {
+        return Err(
+            "No API key is saved for this service. Add one in Settings → Meeting notes.".into(),
+        );
+    }
+    let job = notes_job(&state, &meeting_id, language)?;
+    Ok(cloud::preview(&cloud, &job.cloud_request()))
+}
+
+enum Engine {
+    Local(String),
+    Cloud(Consent),
+}
+
+#[derive(Clone, Serialize)]
+struct NotesProgress {
+    meeting_id: String,
+    #[serde(flatten)]
+    stage: Stage,
+}
+
+#[derive(Clone, Serialize)]
+struct NotesDone {
+    meeting_id: String,
+    error: Option<String>,
+    cancelled: bool,
+}
+
+/// Start writing notes for a meeting on a background thread. Progress and
+/// the result arrive as `notes-progress` and `notes-done` events.
+fn start_notes(
+    app: &AppHandle,
+    meeting_id: &str,
+    engine: Engine,
+    language: NotesLanguage,
+) -> Result<(), String> {
+    let state = app.state::<AppState>();
+    if state.recording.lock().unwrap().is_some() || state.starting.load(Ordering::SeqCst) {
+        return Err("Notes are written after a recording stops.".into());
+    }
+    let mut current = state.notes.lock().unwrap();
+    if current.is_some() {
+        return Err("Notes are already being written.".into());
+    }
+    let job = notes_job(&state, meeting_id, language)?;
+    let cloud_config = state.settings.lock().unwrap().notes.cloud.clone();
+    if let Engine::Local(model_id) = &engine
+        && !installed(&state, model_id)
+    {
+        return Err("The notes model isn't downloaded yet. Download it in Settings → Language packs → Meeting notes.".into());
+    }
+    let id = state.notes_generation.fetch_add(1, Ordering::SeqCst) + 1;
+    let (app2, mid) = (app.clone(), meeting_id.to_string());
+    let task = NotesTask::spawn(move |control| {
+        let st = app2.state::<AppState>();
+        let progress = |stage: Stage| {
+            let _ = app2.emit(
+                "notes-progress",
+                NotesProgress {
+                    meeting_id: mid.clone(),
+                    stage,
+                },
+            );
+        };
+        let models = st.models.clone();
+        let result = match engine {
+            Engine::Local(model_id) => {
+                let spec = catalogue::get(&model_id).expect("checked above");
+                let smaller = (model_id == catalogue::QWEN_4B_ID
+                    && installed(&st, catalogue::QWEN_2B_ID))
+                .then_some("Qwen3.5-2B");
+                runner::run(
+                    &job,
+                    &st.slot,
+                    || {
+                        memory::notes_check(&memory::current(), &model_id, smaller)
+                            .map(|w| w.into_iter().collect())
+                    },
+                    || {
+                        let gguf = models.model_dir(&spec).join(&spec.files[0].name);
+                        let w = LocalWorker::start(&worker_path(), &gguf, &spec.family)?;
+                        Ok(Box::new(w) as Box<dyn NotesBackend>)
+                    },
+                    &control,
+                    &progress,
+                )
+            }
+            Engine::Cloud(consent) => runner::run(
+                &job,
+                &st.slot,
+                || Ok(vec![]),
+                || {
+                    let c = cloud_config.ok_or("Cloud notes aren't set up.")?;
+                    let key = st.secrets.get(&c.service_id())?.unwrap_or_default();
+                    Ok(Box::new(CloudBackend::new(c, key, consent)?) as Box<dyn NotesBackend>)
+                },
+                &control,
+                &progress,
+            ),
+        };
+        let done = match result {
+            Ok((notes, warnings)) => {
+                for w in warnings {
+                    notify(&app2, "warning", w, None);
+                }
+                match st.meetings.save_notes(&mid, &notes) {
+                    Ok(()) => NotesDone {
+                        meeting_id: mid.clone(),
+                        error: None,
+                        cancelled: false,
+                    },
+                    Err(e) => NotesDone {
+                        meeting_id: mid.clone(),
+                        error: Some(format!("The notes could not be saved: {e}")),
+                        cancelled: false,
+                    },
+                }
+            }
+            Err(RunError::Cancelled) => NotesDone {
+                meeting_id: mid.clone(),
+                error: None,
+                cancelled: true,
+            },
+            Err(RunError::Failed(m)) => NotesDone {
+                meeting_id: mid.clone(),
+                error: Some(m),
+                cancelled: false,
+            },
+        };
+        {
+            let mut cur = st.notes.lock().unwrap();
+            if cur.as_ref().is_some_and(|r| r.id == id) {
+                *cur = None;
+            }
+        }
+        let _ = app2.emit("notes-done", done);
+    });
+    *current = Some(NotesRun {
+        id,
+        meeting_id: meeting_id.to_string(),
+        task,
+    });
+    Ok(())
+}
+
+/// Write (or rewrite) a meeting's notes. `engine` is "local" or "cloud". For
+/// the cloud, `consent_token` is the token of the preview the user approved;
+/// `dont_ask_again` trusts this service from now on.
+#[tauri::command]
+fn generate_notes(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    meeting_id: String,
+    engine: String,
+    language: NotesLanguage,
+    consent_token: Option<String>,
+    dont_ask_again: bool,
+) -> Result<(), String> {
+    let engine = match engine.as_str() {
+        "local" => Engine::Local(state.settings.lock().unwrap().notes.local_model.clone()),
+        "cloud" => {
+            let mut s = state.settings.lock().unwrap();
+            let cloud = s.notes.cloud.clone().ok_or(
+                "Cloud notes aren't set up. Add a service and key in Settings → Meeting notes.",
+            )?;
+            if dont_ask_again {
+                // Only from an approved preview of this exact request.
+                let job = notes_job(&state, &meeting_id, language)?;
+                let expected = cloud::preview(&cloud, &job.cloud_request()).token;
+                if consent_token.as_deref() != Some(expected.as_str()) {
+                    return Err(
+                        "Review what will be sent before choosing not to be asked again.".into(),
+                    );
+                }
+                if !s.notes.cloud_trusted.contains(&cloud.service_id()) {
+                    s.notes.cloud_trusted.push(cloud.service_id());
+                    s.save(&state.settings_path).map_err(|e| e.to_string())?;
+                }
+            }
+            Engine::Cloud(Consent::for_service(
+                &cloud,
+                &s.notes.cloud_trusted,
+                consent_token,
+            ))
+        }
+        _ => return Err("Unknown notes engine.".into()),
+    };
+    start_notes(&app, &meeting_id, engine, language)
+}
+
+#[tauri::command]
+async fn cancel_notes(state: State<'_, AppState>) -> Result<(), String> {
+    let run = state.notes.lock().unwrap().take();
+    if let Some(run) = run {
+        tauri::async_runtime::spawn_blocking(move || run.task.cancel_and_wait())
+            .await
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 /// Free the speech model a while after recording, unless a new recording starts.
@@ -713,6 +1121,9 @@ pub fn run() {
                 download: Mutex::new(None),
                 generation: AtomicU64::new(0),
                 starting: AtomicBool::new(false),
+                notes: Mutex::new(None),
+                notes_generation: AtomicU64::new(0),
+                secrets: Arc::new(Keychain::app()),
             });
             Ok(())
         })
@@ -748,6 +1159,13 @@ pub fn run() {
             get_meeting,
             open_folder,
             open_settings,
+            notes_settings,
+            set_notes_settings,
+            set_cloud_key,
+            remove_cloud_key,
+            notes_preview,
+            generate_notes,
+            cancel_notes,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Habibi");

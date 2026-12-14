@@ -16,6 +16,15 @@ pub const SILERO_VAD_ID: &str = "silero-vad";
 pub const WHISPER_TURBO_ID: &str = "whisper-large-v3-turbo-q5_0";
 pub const WHISPER_AR_DIALECTAL_ID: &str = "whisper-large-v3-turbo-ar-dialectal-v2-q5_0";
 pub const WHISPER_BASE_ID: &str = "whisper-base-q5_1";
+pub const QWEN_2B_ID: &str = "qwen3.5-2b-q4_k_m";
+pub const QWEN_4B_ID: &str = "qwen3.5-4b-q4_k_m";
+
+/// The notes models' GGUF conversions, the same repositories and commits
+/// research measured (docs/research.md §7).
+const QWEN_2B_REPO: &str = "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF";
+const QWEN_2B_COMMIT: &str = "f6d5376be1edb4d416d56da11e5397a961aca8ae";
+const QWEN_4B_REPO: &str = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF";
+const QWEN_4B_COMMIT: &str = "e87f176479d0855a907a41277aca2f8ee7a09523";
 
 /// Hugging Face mirror of the sherpa-onnx Parakeet export, pinned to a commit.
 const PARAKEET_BASE: &str = "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/resolve/84b478d541cdbf0c296a7ab5f1e20a6f8f998114";
@@ -312,6 +321,67 @@ pub fn whisper_base_lid() -> ModelSpec {
     }
 }
 
+/// A Qwen3.5 notes model: (id, size label, repo, commit, file, bytes, SHA-256).
+fn qwen(
+    id: &str,
+    size: &str,
+    repo: &str,
+    commit: &str,
+    name: &str,
+    bytes: u64,
+    sha: &str,
+) -> ModelSpec {
+    let base = format!("{repo}/resolve/{commit}");
+    ModelSpec {
+        id: id.into(),
+        display_name: format!("Meeting notes (Qwen3.5-{size})"),
+        family: format!("Qwen3.5-{size}"),
+        licence: "Apache-2.0".into(),
+        credit: format!(
+            "Qwen3.5-{size} by the Qwen team, Alibaba Cloud, Apache-2.0. Quantised to GGUF (Q4_K_M) by Unsloth, published under Apache-2.0. Run with llama.cpp (MIT)."
+        ),
+        source_url: format!("https://huggingface.co/Qwen/Qwen3.5-{size}"),
+        conversion: Some(Conversion {
+            by: "Unsloth".into(),
+            licence: "Apache-2.0".into(),
+            url: repo.into(),
+            commit: commit.into(),
+        }),
+        files: vec![file(&base, name, bytes, sha)],
+    }
+}
+
+/// Qwen3.5-2B, Q4_K_M, 1.28 GB: the default notes model.
+pub fn qwen_2b() -> ModelSpec {
+    qwen(
+        QWEN_2B_ID,
+        "2B",
+        QWEN_2B_REPO,
+        QWEN_2B_COMMIT,
+        "Qwen3.5-2B-Q4_K_M.gguf",
+        1_280_835_840,
+        "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+    )
+}
+
+/// Qwen3.5-4B, Q4_K_M, 2.74 GB: the optional "better notes" model.
+pub fn qwen_4b() -> ModelSpec {
+    qwen(
+        QWEN_4B_ID,
+        "4B",
+        QWEN_4B_REPO,
+        QWEN_4B_COMMIT,
+        "Qwen3.5-4B-Q4_K_M.gguf",
+        2_740_937_888,
+        "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    )
+}
+
+/// The notes models, default first.
+pub fn notes_models() -> Vec<ModelSpec> {
+    vec![qwen_2b(), qwen_4b()]
+}
+
 /// Every model the app may download.
 pub fn all() -> Vec<ModelSpec> {
     let mut v = vec![
@@ -320,6 +390,8 @@ pub fn all() -> Vec<ModelSpec> {
         whisper_turbo(),
         whisper_turbo_ar_dialectal(),
         whisper_base_lid(),
+        qwen_2b(),
+        qwen_4b(),
     ];
     v.extend(
         INDIC_MODELS

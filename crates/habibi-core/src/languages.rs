@@ -401,6 +401,16 @@ pub fn packs() -> Vec<Pack> {
             pick_components: false,
             components: vec![c(WHISPER_BASE_ID, "English, Arabic or Hindi")],
         },
+        Pack {
+            id: "notes".into(),
+            name: "Meeting notes".into(),
+            description: "Writes a summary, decisions and action items on this Mac after a recording stops. Optional.".into(),
+            pick_components: true,
+            components: vec![
+                c(catalogue::QWEN_2B_ID, "Notes (recommended): needs about 1.9 GB of free memory"),
+                c(catalogue::QWEN_4B_ID, "Better notes: slower, needs about 3.3 GB of free memory"),
+            ],
+        },
     ]
 }
 

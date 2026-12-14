@@ -27,6 +27,8 @@ research/itf-onnx-env/
 
 # App build output and dependencies
 target/
+# The notes worker, built for the bundle by app/scripts/build-notes-worker.sh
+app/src-tauri/binaries/
 node_modules/
 app/dist/
 app/src-tauri/gen/

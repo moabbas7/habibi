@@ -59,6 +59,8 @@ pub struct TranscriptLine {
 pub struct MeetingDetail {
     pub summary: MeetingSummary,
     pub lines: Vec<TranscriptLine>,
+    /// The saved notes, if any have been written.
+    pub notes: Option<crate::notes::Notes>,
 }
 
 pub struct MeetingStore {
@@ -88,18 +90,38 @@ impl MeetingStore {
         out
     }
 
-    pub fn read(&self, id: &str) -> Option<MeetingDetail> {
-        // Only plain folder names inside the store.
-        if id.contains('/') || id.contains('\\') || id.starts_with('.') {
+    /// A meeting folder by id: only plain folder names inside the store.
+    fn dir(&self, id: &str) -> Option<PathBuf> {
+        if id.is_empty() || id.contains('/') || id.contains('\\') || id.starts_with('.') {
             return None;
         }
-        let dir = self.root.join(id);
+        Some(self.root.join(id))
+    }
+
+    pub fn read(&self, id: &str) -> Option<MeetingDetail> {
+        let dir = self.dir(id)?;
         let summary = read_summary(&dir)?;
         let text = fs::read_to_string(dir.join(TRANSCRIPT_FILE)).ok()?;
         Some(MeetingDetail {
             summary,
             lines: parse_lines(&text),
+            notes: crate::notes::read_section(&text),
         })
+    }
+
+    /// Put `notes` in the meeting's file, above the transcript, replacing any
+    /// earlier notes. Written to a temporary file and renamed, so a crash
+    /// never leaves half a file.
+    pub fn save_notes(&self, id: &str, notes: &crate::notes::Notes) -> std::io::Result<()> {
+        let dir = self
+            .dir(id)
+            .ok_or_else(|| std::io::Error::other("unknown meeting"))?;
+        let path = dir.join(TRANSCRIPT_FILE);
+        let text = fs::read_to_string(&path)?;
+        let updated = crate::notes::with_section(&text, &crate::notes::render_section(notes));
+        let tmp = path.with_extension("md.tmp");
+        fs::write(&tmp, updated)?;
+        fs::rename(tmp, path)
     }
 
     /// Create the folder and files for a new recording.
@@ -341,6 +363,38 @@ mod tests {
         assert_eq!(r.spec().sample_rate, 16_000);
         assert_eq!(r.len(), 1600);
         assert!(store.read("../etc").is_none());
+        assert!(detail.notes.is_none());
+
+        // Notes go above the transcript; the transcript reads back unchanged.
+        let notes = crate::notes::Notes {
+            summary: "They said hello.".into(),
+            summary_flags: vec![],
+            decisions: vec![],
+            action_items: vec![crate::notes::Item {
+                text: "Reply".into(),
+                lines: vec![1],
+                times: vec!["00:01:05".into()],
+                ..Default::default()
+            }],
+            meta: crate::notes::NotesMeta {
+                engine: "Fake".into(),
+                on_device: true,
+                language: crate::notes::NotesLanguage::English,
+                text_lang: "en".into(),
+                generated: Local::now(),
+            },
+        };
+        store.save_notes(&list[0].id, &notes).unwrap();
+        store.save_notes(&list[0].id, &notes).unwrap();
+        let md = fs::read_to_string(dir.join(TRANSCRIPT_FILE)).unwrap();
+        assert_eq!(md.matches("## Notes").count(), 1);
+        assert!(md.find("## Notes").unwrap() < md.find("## Transcript").unwrap());
+        assert!(md.contains("- Reply [00:01:05]"));
+        let again = store.read(&list[0].id).unwrap();
+        assert_eq!(again.lines, detail.lines);
+        assert_eq!(again.notes.unwrap(), notes);
+        assert_eq!(store.list()[0].duration_s, Some(72));
+        assert!(store.save_notes("../x", &notes).is_err());
     }
 
     #[test]

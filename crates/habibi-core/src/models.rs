@@ -536,7 +536,7 @@ mod tests {
     #[test]
     fn catalogue_is_well_formed() {
         let all = catalogue::all();
-        assert_eq!(all.len(), 5 + 22);
+        assert_eq!(all.len(), 5 + 22 + 2);
         let mut ids: Vec<&str> = all.iter().map(|s| s.id.as_str()).collect();
         ids.sort();
         ids.dedup();

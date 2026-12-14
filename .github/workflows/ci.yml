@@ -4,11 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Started by hand: also runs the heavy Whisper turbo tests (Arabic, Hinglish).
+  # Started by hand: also runs the heavy model tests (Whisper turbo for Arabic and
+  # Hinglish; the Qwen3.5 notes models).
   workflow_dispatch:
     inputs:
       heavy:
-        description: Run the heavy Whisper turbo model tests (2 × 574 MB downloads)
+        description: Run the heavy model tests (Whisper turbo 2 × 574 MB, Qwen3.5 notes models 1.3 + 2.7 GB)
         type: boolean
         default: false
 
@@ -23,15 +24,18 @@ jobs:
   build-test:
     name: build and test (macOS)
     runs-on: macos-latest
-    timeout-minutes: 60
+    # The heavy run writes notes with the Qwen models on the CPU.
+    timeout-minutes: ${{ inputs.heavy && 150 || 60 }}
     env:
       CARGO_TERM_COLOR: always
       # Run the light model tests (Parakeet, IndicConformer Hindi, Whisper base); they
       # download the models through the model manager.
       HABIBI_RUN_MODEL_TESTS: "1"
       HABIBI_TEST_MODELS: ${{ github.workspace }}/.test-models
-      # Hosted macOS runners have no usable GPU for whisper.cpp's Metal backend.
+      # Hosted macOS runners have no usable GPU for the Metal backends of
+      # whisper.cpp and llama.cpp.
       HABIBI_WHISPER_CPU: "1"
+      HABIBI_LLAMA_CPU: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,7 +54,7 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      # The models (~920 MB light, plus ~1.15 GB heavy) change only when the catalogue does.
+      # The models (~920 MB light, plus ~5.2 GB heavy) change only when the catalogue does.
       - name: Cache speech models
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -96,6 +100,12 @@ jobs:
         env:
           HABIBI_RUN_HEAVY_MODEL_TESTS: "1"
         run: cargo test -p habibi-core --test arabic -- --test-threads=1
+
+      - name: Heavy model tests (notes, Qwen3.5 2B and 4B)
+        if: ${{ inputs.heavy }}
+        env:
+          HABIBI_RUN_HEAVY_MODEL_TESTS: "1"
+        run: cargo test -p habibi-notes --test notes_model -- --test-threads=1 --nocapture
 
       - name: Build the app
         working-directory: app

@@ -132,9 +132,83 @@ export interface TranscriptLine {
   text: string;
 }
 
+export type NotesLanguage = "english" | "meeting";
+
+export interface NoteItem {
+  text: string;
+  owner?: string | null;
+  due?: string | null;
+  /** Indexes of the cited transcript lines (0-based). */
+  lines: number[];
+  /** The cited lines' timestamps. */
+  times: string[];
+  /** What the fact check removed or could not verify. */
+  flags: string[];
+}
+
+export interface Notes {
+  summary: string;
+  summary_flags: string[];
+  decisions: NoteItem[];
+  action_items: NoteItem[];
+  meta: { engine: string; on_device: boolean; language: NotesLanguage; text_lang: string; generated: string };
+}
+
 export interface MeetingDetail {
   summary: MeetingSummary;
   lines: TranscriptLine[];
+  notes: Notes | null;
+}
+
+export type Provider = "anthropic" | "openai";
+
+export interface CloudConfig {
+  provider: Provider;
+  base_url: string;
+  model: string;
+}
+
+export interface NotesSettings {
+  language: NotesLanguage;
+  local_model: string;
+  auto_after_recording: boolean;
+  cloud: CloudConfig | null;
+  cloud_trusted: string[];
+}
+
+export interface NotesSettingsView {
+  settings: NotesSettings;
+  has_key: boolean;
+  models: { id: string; name: string; installed: boolean }[];
+  anthropic_default: CloudConfig;
+  openai_default_base: string;
+  running: string | null;
+}
+
+export interface Preview {
+  service_id: string;
+  service_name: string;
+  url: string;
+  model: string;
+  /** The request body exactly as it will be sent. */
+  body: string;
+  bytes: number;
+  token: string;
+}
+
+export type NotesStage =
+  | { stage: "unloading" }
+  | { stage: "loading" }
+  | { stage: "writing"; part: number; parts: number; tokens: number }
+  | { stage: "combining" }
+  | { stage: "checking" };
+
+export type NotesProgress = NotesStage & { meeting_id: string };
+
+export interface NotesDone {
+  meeting_id: string;
+  error: string | null;
+  cancelled: boolean;
 }
 
 export const api = {
@@ -154,6 +228,20 @@ export const api = {
   getMeeting: (id: string) => invoke<MeetingDetail>("get_meeting", { id }),
   openFolder: (id?: string) => invoke<void>("open_folder", { id: id ?? null }),
   openSettings: (url: string) => invoke<void>("open_settings", { url }),
+  notesSettings: () => invoke<NotesSettingsView>("notes_settings"),
+  setNotesSettings: (settings: NotesSettings) => invoke<NotesSettingsView>("set_notes_settings", { settings }),
+  setCloudKey: (key: string) => invoke<NotesSettingsView>("set_cloud_key", { key }),
+  removeCloudKey: () => invoke<NotesSettingsView>("remove_cloud_key"),
+  notesPreview: (meetingId: string, language: NotesLanguage) =>
+    invoke<Preview>("notes_preview", { meetingId, language }),
+  generateNotes: (
+    meetingId: string,
+    engine: "local" | "cloud",
+    language: NotesLanguage,
+    consentToken: string | null = null,
+    dontAskAgain = false,
+  ) => invoke<void>("generate_notes", { meetingId, engine, language, consentToken, dontAskAgain }),
+  cancelNotes: () => invoke<void>("cancel_notes"),
 };
 
 export const events = {
@@ -165,6 +253,10 @@ export const events = {
     listen<Progress>("model-progress", (e) => f(e.payload)),
   language: (f: (l: LanguageChanged) => void): Promise<UnlistenFn> =>
     listen<LanguageChanged>("language", (e) => f(e.payload)),
+  notesProgress: (f: (p: NotesProgress) => void): Promise<UnlistenFn> =>
+    listen<NotesProgress>("notes-progress", (e) => f(e.payload)),
+  notesDone: (f: (d: NotesDone) => void): Promise<UnlistenFn> =>
+    listen<NotesDone>("notes-done", (e) => f(e.payload)),
 };
 
 /** The short note shown when a language is selected whose accuracy is weak or unknown. */

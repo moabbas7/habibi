@@ -1,0 +1,26 @@
+[package]
+name = "habibi-notes"
+description = "Habibi's notes worker: runs the local notes model (llama.cpp) in its own process"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# A separate process, so llama.cpp's copy of ggml never shares a binary with
+# whisper.cpp's (both link it statically), and so the model's memory is
+# returned to macOS the moment the worker exits.
+[[bin]]
+name = "habibi-notes"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+# Metal on macOS. No OpenMP (it would need libomp at run time) and no "common"
+# (chat templates are built by habibi-core; the grammar sampler is in core llama.cpp).
+llama-cpp-2 = { version = "0.1.161", default-features = false, features = ["metal"] }
+
+[dev-dependencies]
+habibi-core.workspace = true
+libc = "0.2"
+tokio = { version = "1", features = ["rt", "macros"] }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import type { Line } from "./api";
 
   let {
@@ -7,7 +7,21 @@
     empty,
     lang = "",
     rtl = false,
-  }: { lines: Line[]; empty: string; lang?: string; rtl?: boolean } = $props();
+    live = false,
+    highlight = [],
+    before,
+  }: {
+    lines: Line[];
+    empty: string;
+    lang?: string;
+    rtl?: boolean;
+    /** A recording in progress: keep the newest line in view. */
+    live?: boolean;
+    /** Saved line indexes to highlight (a citation was clicked). */
+    highlight?: number[];
+    /** Shown above the lines, scrolling with them (the meeting's notes). */
+    before?: Snippet;
+  } = $props();
 
   // Arabic-script and Hebrew letters (incl. presentation forms).
   const RTL_CHAR = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
@@ -28,20 +42,27 @@
     follow = sheet.scrollHeight - sheet.scrollTop - sheet.clientHeight < 48;
   }
 
-  // Keep the newest line in view unless the user has scrolled up to read.
+  // While recording, keep the newest line in view unless the user has
+  // scrolled up to read. A saved meeting opens at the top, with its notes.
   $effect(() => {
     void lines.length;
     void lines.at(-1)?.text;
-    if (follow) tick().then(() => sheet?.scrollTo({ top: sheet.scrollHeight }));
+    if (live && follow) tick().then(() => sheet?.scrollTo({ top: sheet.scrollHeight }));
   });
 </script>
 
 <section class="sheet" bind:this={sheet} onscroll={onScroll} aria-label="Transcript">
+  {@render before?.()}
   {#if lines.length === 0}
     <p class="empty">{empty}</p>
   {:else}
     {#each lines as l (l.key)}
-      <div class="line" class:interim={l.interim}>
+      <div
+        class="line"
+        class:interim={l.interim}
+        class:hit={!live && highlight.includes(Number(l.key))}
+        id={live ? undefined : `line-${l.key}`}
+      >
         <div class="who">
           <span class="speaker {l.speaker.toLowerCase()}">{l.speaker}</span>
           <span class="meta">{l.time}</span>
@@ -97,6 +118,13 @@
     line-height: 1.7;
     max-inline-size: 72ch;
     unicode-bidi: isolate;
+  }
+  .line.hit {
+    background: var(--warn-bg);
+    border-radius: 10px;
+    margin-inline: -8px;
+    padding-inline: 8px;
+    transition: background-color 0.3s;
   }
   .interim p {
     color: var(--ink-muted);

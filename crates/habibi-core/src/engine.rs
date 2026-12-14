@@ -9,7 +9,8 @@
 //! one is ever resident.
 
 use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
+use std::time::{Duration, Instant};
 
 use crate::audio::SAMPLE_RATE;
 
@@ -365,6 +366,8 @@ pub fn load_detector(
 #[derive(Default)]
 pub struct ModelSlot {
     inner: Mutex<Option<Arc<dyn SpeechEngine>>>,
+    /// Every engine this slot loaded, to tell when their memory is really freed.
+    loaded_before: Mutex<Vec<Weak<dyn SpeechEngine>>>,
 }
 
 impl ModelSlot {
@@ -389,6 +392,9 @@ impl ModelSlot {
         *slot = None;
         let engine = load()?;
         *slot = Some(engine.clone());
+        let mut before = self.loaded_before.lock().unwrap();
+        before.retain(|w| w.strong_count() > 0);
+        before.push(Arc::downgrade(&engine));
         Ok(engine)
     }
 
@@ -404,6 +410,33 @@ impl ModelSlot {
     /// Drop the slot's reference. Memory is freed once running sessions finish with it.
     pub fn unload(&self) {
         *self.inner.lock().unwrap() = None;
+    }
+
+    /// Whether no engine this slot loaded is still in memory (a recording
+    /// that ended a moment ago may still hold one).
+    pub fn all_freed(&self) -> bool {
+        self.loaded_before
+            .lock()
+            .unwrap()
+            .iter()
+            .all(|w| w.strong_count() == 0)
+    }
+
+    /// Unload, then wait up to `wait` until every engine is really freed.
+    /// Returns false if one is still held (by a running session). Used before
+    /// the notes model loads, so two models are never resident together.
+    pub fn unload_confirmed(&self, wait: Duration) -> bool {
+        self.unload();
+        let until = Instant::now() + wait;
+        loop {
+            if self.all_freed() {
+                return true;
+            }
+            if Instant::now() >= until {
+                return false;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
     }
 }
 

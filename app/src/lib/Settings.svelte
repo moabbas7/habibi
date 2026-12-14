@@ -1,5 +1,14 @@
 <script lang="ts">
-  import { api, type AppInfo, type Packs as PacksData, type Progress } from "./api";
+  import {
+    api,
+    errorText,
+    type AppInfo,
+    type NotesSettings,
+    type NotesSettingsView,
+    type Packs as PacksData,
+    type Progress,
+    type Provider,
+  } from "./api";
   import Packs from "./Packs.svelte";
   import apache from "../licences/Apache-2.0.txt?raw";
   import mit from "../licences/MIT.txt?raw";
@@ -10,6 +19,8 @@
     packs,
     progress,
     outputScript,
+    notes,
+    setNotes,
     download,
     cancel,
     remove,
@@ -19,11 +30,90 @@
     packs: PacksData | null;
     progress: Progress | null;
     outputScript: string;
+    notes: NotesSettingsView | null;
+    setNotes: (v: NotesSettingsView) => void;
     download: (ids: string[]) => void;
     cancel: () => void;
     remove: (id: string) => void;
     close: () => void;
   } = $props();
+
+  let notesError = $state<string | null>(null);
+  let key = $state("");
+  // Editable cloud fields, saved with "Save service".
+  let provider = $state<Provider>("anthropic");
+  let baseUrl = $state("");
+  let model = $state("");
+  $effect(() => {
+    const c = notes?.settings.cloud;
+    if (c) {
+      provider = c.provider;
+      baseUrl = c.base_url;
+      model = c.model;
+    }
+  });
+
+  async function save(change: Partial<NotesSettings>) {
+    if (!notes) return;
+    notesError = null;
+    try {
+      setNotes(await api.setNotesSettings({ ...notes.settings, ...change }));
+    } catch (e) {
+      notesError = errorText(e);
+    }
+  }
+
+  function pickProvider(p: Provider) {
+    provider = p;
+    baseUrl = p === "anthropic" ? notes!.anthropic_default.base_url : notes!.openai_default_base;
+    model = p === "anthropic" ? notes!.anthropic_default.model : "";
+  }
+
+  async function setCloud(on: boolean) {
+    if (!notes) return;
+    notesError = null;
+    try {
+      if (on) {
+        setNotes(await api.setNotesSettings({ ...notes.settings, cloud: notes.anthropic_default }));
+      } else {
+        // The key is removed with the service, so nothing is left behind.
+        await api.removeCloudKey();
+        setNotes(await api.setNotesSettings({ ...notes.settings, cloud: null }));
+      }
+    } catch (e) {
+      notesError = errorText(e);
+    }
+  }
+
+  async function saveService() {
+    await save({ cloud: { provider, base_url: baseUrl.trim(), model: model.trim() } });
+  }
+
+  async function saveKey() {
+    notesError = null;
+    try {
+      setNotes(await api.setCloudKey(key));
+      key = "";
+    } catch (e) {
+      notesError = errorText(e);
+    }
+  }
+
+  async function removeKey() {
+    notesError = null;
+    try {
+      setNotes(await api.removeCloudKey());
+    } catch (e) {
+      notesError = errorText(e);
+    }
+  }
+
+  const serviceChanged = $derived(
+    !!notes?.settings.cloud &&
+      (notes.settings.cloud.provider !== provider ||
+        notes.settings.cloud.base_url !== baseUrl.trim() ||
+        notes.settings.cloud.model !== model.trim()),
+  );
 
   // Copyright lines for the MIT-licensed models and libraries.
   const mitHolders = [
@@ -32,6 +122,7 @@
     "Silero VAD: Copyright (c) 2020-present Silero Team",
     "IndicConformer: AI4Bharat (MIT, as stated on its model card)",
     "ONNX Runtime: Copyright (c) Microsoft Corporation",
+    "llama.cpp: Copyright (c) 2023-2024 The ggml authors",
   ];
 </script>
 
@@ -52,6 +143,112 @@
     {/if}
   </section>
 
+  {#if notes}
+    <section>
+      <h2>Meeting notes</h2>
+      <p class="muted">
+        A summary, decisions and action items, written after a recording stops. Every item cites the transcript lines it
+        comes from, and names, dates, numbers and amounts not found in those lines are removed or marked ⚠.
+      </p>
+      <fieldset>
+        <legend>Notes language</legend>
+        <label>
+          <input type="radio" name="notes-lang" checked={notes.settings.language === "english"} onchange={() => save({ language: "english" })} />
+          English
+        </label>
+        <label>
+          <input type="radio" name="notes-lang" checked={notes.settings.language === "meeting"} onchange={() => save({ language: "meeting" })} />
+          The meeting's own language
+        </label>
+      </fieldset>
+      {#if notes.models.some((m) => m.installed)}
+        <label class="field">
+          Notes model on this Mac
+          <select value={notes.settings.local_model} onchange={(e) => save({ local_model: e.currentTarget.value })}>
+            {#each notes.models.filter((m) => m.installed) as m (m.id)}
+              <option value={m.id}>{m.name}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={notes.settings.auto_after_recording}
+            onchange={(e) => save({ auto_after_recording: e.currentTarget.checked })}
+          />
+          Write notes on this Mac when a recording stops
+        </label>
+      {:else}
+        <p class="meta">No notes model is downloaded yet: choose one under Language packs → Meeting notes.</p>
+      {/if}
+
+      <h3>Cloud notes (off by default)</h3>
+      <p class="muted">
+        Optional: write notes with a service you have your own API key for. Nothing is sent until you have seen exactly
+        what will be sent, and where, and said yes. Without a key everything stays on this Mac.
+      </p>
+      <label class="check">
+        <input type="checkbox" checked={!!notes.settings.cloud} onchange={(e) => setCloud(e.currentTarget.checked)} />
+        Use a cloud service with my own key
+      </label>
+      {#if notes.settings.cloud}
+        <p class="meta">Cloud notes use your own account with the service and may cost money.</p>
+        <label class="field">
+          Service
+          <select value={provider} onchange={(e) => pickProvider(e.currentTarget.value as Provider)}>
+            <option value="anthropic">Anthropic</option>
+            <option value="openai">OpenAI-compatible</option>
+          </select>
+        </label>
+        <label class="field">
+          Address
+          <input dir="ltr" type="url" bind:value={baseUrl} spellcheck="false" autocomplete="off" />
+        </label>
+        <label class="field">
+          Model
+          <input dir="ltr" bind:value={model} spellcheck="false" autocomplete="off" placeholder="Model name" />
+        </label>
+        {#if serviceChanged}
+          <div><button class="btn" onclick={saveService}>Save service</button></div>
+        {/if}
+        {#if notes.has_key}
+          <p>
+            A key is saved in your macOS Keychain.
+            <button class="btn quiet" onclick={removeKey}>Remove key</button>
+          </p>
+        {:else}
+          <form class="row" onsubmit={(e) => { e.preventDefault(); saveKey(); }}>
+            <label class="field grow">
+              API key
+              <input type="password" dir="ltr" bind:value={key} autocomplete="off" spellcheck="false" />
+            </label>
+            <button class="btn primary" type="submit" disabled={!key.trim() || serviceChanged}>Save key</button>
+          </form>
+          <p class="meta">Kept in your macOS Keychain, never in a file.</p>
+        {/if}
+        {#if notes.settings.cloud_trusted.length > 0}
+          <p class="meta">Sent without asking each time:</p>
+          <ul class="trusted">
+            {#each notes.settings.cloud_trusted as t (t)}
+              <li>
+                <span dir="ltr">{t}</span>
+                <button
+                  class="btn quiet"
+                  onclick={() => save({ cloud_trusted: notes!.settings.cloud_trusted.filter((x) => x !== t) })}
+                >
+                  Ask again
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      {/if}
+      {#if notesError}
+        <p class="error" role="alert">{notesError}</p>
+      {/if}
+    </section>
+  {/if}
+
   <section>
     <h2>Transcript script</h2>
     <fieldset>
@@ -69,12 +266,17 @@
   {#if info}
     <section>
       <h2>Where your data is</h2>
-      <p>Everything stays on this Mac. Nothing is uploaded.</p>
+      <p>
+        Everything stays on this Mac. Nothing is uploaded, except meetings you choose to send for cloud notes, after you
+        have approved what is sent.
+      </p>
       <dl>
         <dt>Meetings</dt>
         <dd dir="ltr">{info.meetings_dir} <button class="btn quiet" onclick={() => api.openFolder()}>Open</button></dd>
-        <dt>Speech models</dt>
+        <dt>Models</dt>
         <dd dir="ltr">{info.models_dir}</dd>
+        <dt>Cloud key</dt>
+        <dd>macOS Keychain (Keychain Access), as “io.github.moabbas7.habibi.cloud-notes”</dd>
       </dl>
     </section>
 
@@ -90,7 +292,7 @@
             </span>
           </li>
         {/each}
-        <li><strong>Speech runtimes.</strong> sherpa-onnx (Apache-2.0), ONNX Runtime (MIT), whisper.cpp and ggml (MIT).</li>
+        <li><strong>Runtimes.</strong> sherpa-onnx (Apache-2.0), ONNX Runtime (MIT), whisper.cpp, llama.cpp and ggml (MIT).</li>
         <li><strong>Fonts.</strong> Noto Sans families, SIL Open Font License 1.1.</li>
       </ul>
       <details>
@@ -101,7 +303,7 @@
         </ul>
         <pre>{mit}</pre>
         <h3>Apache License 2.0</h3>
-        <p class="meta">sherpa-onnx; the IndicConformer conversion (Parismita Global Solutions); the Arabic-dialect Whisper and its conversion (oddadmix, JoaoZaokk).</p>
+        <p class="meta">sherpa-onnx; the IndicConformer conversion (Parismita Global Solutions); the Arabic-dialect Whisper and its conversion (oddadmix, JoaoZaokk); Qwen3.5 (Qwen team, Alibaba Cloud) and its GGUF conversion (Unsloth).</p>
         <pre>{apache}</pre>
         <h3>CC BY 4.0</h3>
         <p class="meta">NVIDIA Parakeet TDT 0.6B v2.</p>
@@ -162,6 +364,39 @@
   }
   .off {
     color: var(--ink-muted);
+  }
+  legend {
+    font-weight: 500;
+    margin-block-end: 4px;
+  }
+  .field {
+    display: grid;
+    gap: 4px;
+    max-inline-size: 48ch;
+  }
+  .field.grow {
+    flex: 1;
+  }
+  .check {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: end;
+    max-inline-size: 60ch;
+  }
+  .trusted {
+    list-style: none;
+    padding: 0;
+  }
+  .error {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--error-bg);
+    color: var(--error-ink);
   }
   .visually-hidden {
     position: absolute;

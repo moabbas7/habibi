@@ -33,11 +33,12 @@
 
   // Bytes still to fetch for a choice, counting a shared file once and the
   // voice-activity model if it is missing.
-  function needed(cs: Component[]): number {
+  function needed(p: Pack, cs: Component[]): number {
     const seen = new Map<string, number>();
     for (const c of cs) seen.set(c.model_id, c.remaining_bytes);
     let total = [...seen.values()].reduce((a, b) => a + b, 0);
-    if (!packs.vad_installed && total > 0) total += packs.vad_bytes;
+    // Notes models don't need the voice-activity model.
+    if (!packs.vad_installed && total > 0 && p.id !== "notes") total += packs.vad_bytes;
     return total;
   }
 
@@ -65,7 +66,7 @@
 <div class="packs">
   {#each packs.packs as p (p.id)}
     {@const sel = chosen(p)}
-    {@const bytes = needed(sel)}
+    {@const bytes = needed(p, sel)}
     <section class="pack">
       <header>
         <h3>{p.name}</h3>
@@ -116,7 +117,7 @@
               Not enough free disk space: this needs {formatBytes(bytes)} plus {formatBytes(packs.disk_margin_bytes)} to spare, and
               {formatBytes(packs.free_bytes ?? 0)} is free.
             </span>
-          {:else if bytes > 0 && !packs.vad_installed}
+          {:else if bytes > 0 && !packs.vad_installed && p.id !== "notes"}
             <span class="meta">Includes voice activity detection ({formatBytes(packs.vad_bytes)}), needed once for every language.</span>
           {/if}
         </div>

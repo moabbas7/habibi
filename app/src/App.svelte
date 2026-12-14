@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import {
     api,
     events,
@@ -13,6 +13,8 @@
     type MeetingDetail,
     type MeetingSummary,
     type Notice,
+    type NotesSettingsView,
+    type NotesStage,
     type Packs as PacksData,
     type Progress,
     type Segment,
@@ -20,6 +22,7 @@
   import Banners from "./lib/Banners.svelte";
   import Packs from "./lib/Packs.svelte";
   import MeetingList from "./lib/MeetingList.svelte";
+  import Notes from "./lib/Notes.svelte";
   import Settings from "./lib/Settings.svelte";
   import Transcript from "./lib/Transcript.svelte";
 
@@ -44,6 +47,15 @@
   let live = $state<Segment[]>([]);
   let startedAt = $state(0);
   let now = $state(Date.now());
+  let notesView = $state<NotesSettingsView | null>(null);
+  /** The meeting whose notes are being written, and how far along. */
+  let notesRunning = $state<string | null>(null);
+  let notesStage = $state<NotesStage | null>(null);
+  /** The last notes failure per meeting. */
+  let notesErrors = $state<Record<string, string>>({});
+  /** Transcript lines to highlight after a citation is clicked. */
+  let highlight = $state<number[]>([]);
+  let highlightTimer: ReturnType<typeof setTimeout> | undefined;
 
   const recordingNow = $derived(phase === "recording" || phase === "stopping");
   const live_or_starting = $derived(recordingNow || phase === "starting");
@@ -120,7 +132,7 @@
   }
 
   async function refreshModels() {
-    [packs, langs] = await Promise.all([api.packs(), api.languages()]);
+    [packs, langs, notesView] = await Promise.all([api.packs(), api.languages(), api.notesSettings()]);
     // Keep the picked language usable: fall back to an installed one.
     const usable = (id: string) =>
       id === "auto" ? langs!.detect_available : langs!.languages.some((l) => l.id === id && l.installed);
@@ -206,8 +218,39 @@
     }
   }
 
+  /** Scroll to a cited line and highlight it for a moment. */
+  async function jump(idx: number[]) {
+    highlight = idx;
+    await tick();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById(`line-${idx[0]}`)
+      ?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    clearTimeout(highlightTimer);
+    highlightTimer = setTimeout(() => (highlight = []), 2500);
+  }
+
+  async function onNotesDone(id: string, error: string | null, cancelled: boolean) {
+    notesRunning = null;
+    notesStage = null;
+    const { [id]: _, ...rest } = notesErrors;
+    notesErrors = error ? { ...rest, [id]: error } : rest;
+    if (!error && !cancelled && selected === id && !recordingNow) {
+      try {
+        detail = await api.getMeeting(id);
+      } catch (e) {
+        fail(e);
+      }
+    }
+  }
+
   onMount(() => {
     const unlisten = [
+      events.notesProgress((p) => {
+        notesRunning = p.meeting_id;
+        notesStage = p;
+      }),
+      events.notesDone((d) => onNotesDone(d.meeting_id, d.error, d.cancelled)),
       events.transcript(onSegment),
       events.notice(notify),
       events.modelProgress((p) => (progress = p)),
@@ -223,6 +266,7 @@
         info = await api.appInfo();
         language = (await api.languages()).selected;
         await refreshModels();
+        notesRunning = notesView?.running ?? null;
         await refreshMeetings();
         const mem = await api.memoryCheck();
         if (mem.warning) notify({ level: "warning", message: mem.warning, settings_url: null });
@@ -237,6 +281,24 @@
   });
 </script>
 
+{#snippet notesBlock()}
+  {#if detail}
+    <Notes
+      meetingId={detail.summary.id}
+      meetingLanguage={detail.summary.language}
+      meetingLanguageName={nameOf(detail.summary.language) || "the meeting's language"}
+      notes={detail.notes}
+      view={notesView}
+      running={notesRunning}
+      stage={notesStage}
+      error={notesErrors[detail.summary.id] ?? null}
+      recording={live_or_starting}
+      {jump}
+      openSettings={() => (showSettings = true)}
+    />
+  {/if}
+{/snippet}
+
 <div class="shell">
   <MeetingList {meetings} {selected} select={(id) => select(id)} />
 
@@ -247,6 +309,8 @@
         {packs}
         {progress}
         outputScript={langs?.output_script ?? "native"}
+        notes={notesView}
+        setNotes={(v) => (notesView = v)}
         {download}
         cancel={() => api.cancelDownload()}
         {remove}
@@ -268,6 +332,9 @@
           {:else if detail}
             <h1 dir="auto">{detail.summary.title}</h1>
             <button class="btn quiet" onclick={() => api.openFolder(detail!.summary.id)}>Show in Finder</button>
+          {:else if notesRunning}
+            <h1>Habibi</h1>
+            <p class="meta" role="status">Writing notes for the last meeting…</p>
           {:else}
             <h1>Habibi</h1>
             <p class="meta">Offline meeting transcription. Nothing leaves this Mac.</p>
@@ -357,16 +424,21 @@
           <Packs {packs} {progress} {download} cancel={() => api.cancelDownload()} {remove} />
         </section>
       {:else}
+        {#key detail?.summary.id}
         <Transcript
           {lines}
           lang={text.lang}
           rtl={text.rtl}
+          live={live_or_starting}
+          {highlight}
+          before={detail && !live_or_starting ? notesBlock : undefined}
           empty={live_or_starting
             ? current && langs?.languages.find((l) => l.id === current)?.model_id.startsWith("whisper")
               ? "Listening… With this language, text appears after each pause."
               : "Listening… Text appears here as people speak."
             : "Choose the meeting language, then press Record. Your microphone is labelled “You” and your Mac's sound (the other people in the call) “Others”."}
         />
+        {/key}
       {/if}
     {/if}
   </main>

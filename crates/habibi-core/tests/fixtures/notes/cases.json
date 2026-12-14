@@ -1,0 +1,641 @@
+{
+ "about": "Notes written by the models research measured (research/results/notes), restated as the JSON Habibi asks for, with the transcript lines a careful reader would cite. Line numbers are 1-based, as the model sees them.",
+ "cases": [
+  {
+   "name": "qwen3.5-2b arabic, notes in Arabic",
+   "source": "research/results/notes/qwen3.5-2b-q4__arabic_egy_en__native.md",
+   "transcript": "arabic_egy_en",
+   "answer": {
+    "summary": "بدأت الجلسة بتعريفات حول إطلاق التطبيق الجديد، حيث تم إنهاء التطوير والتحقق من الأخطاء على أجهزة أندرويد. تم تحديد تأجيل إطلاق التطبيق من خمسة نوفمبر إلى نهاية نوفمبر لضمان معالجة مشكلة في نظام الدفع. تم الموافقة على تأجيل الإعلان عن الحملة التسويقية إلى الخميس. تم الاتفاق على تعيين موظفين إضافيين في الفريق التقني. تم تقديم عروض عمل لمرشحين مقبولين في مجال البرمجة والتطوير.",
+    "decisions": [
+     {
+      "text": "تأجيل إطلاق التطبيق من خمسة نوفمبر إلى نهاية نوفمبر.",
+      "lines": [
+       4,
+       6
+      ]
+     },
+     {
+      "text": "تأجيل حملة التسويق والإعلانات إلى الخميس.",
+      "lines": [
+       6
+      ]
+     },
+     {
+      "text": "تعيين موظفين إضافيين في الفريق التقني.",
+      "lines": [
+       9,
+       13
+      ]
+     },
+     {
+      "text": "تقديم عروض عمل لمرشحين مقبولين في مجال البرمجة والتطوير.",
+      "lines": [
+       13
+      ]
+     }
+    ],
+    "action_items": [
+     {
+      "task": "مراجعة موعد إطلاق التطبيق مع الفريق التقني.",
+      "owner": "عبدالله",
+      "due": "",
+      "lines": [
+       16
+      ]
+     },
+     {
+      "task": "مراجعة مواعيد الإعلان مع فريق التسويق.",
+      "owner": "عبدالله",
+      "due": "",
+      "lines": [
+       6
+      ]
+     },
+     {
+      "task": "متابعة تقدم التطوير والتحقق من الأخطاء على أجهزة أندرويد.",
+      "owner": "عبدالله",
+      "due": "",
+      "lines": [
+       2,
+       8
+      ]
+     },
+     {
+      "task": "إرسال عروض عمل لمرشحين مقبولين في مجال البرمجة والتطوير.",
+      "owner": "عبدالله",
+      "due": "",
+      "lines": [
+       13
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "qwen3.5-2b arabic, notes in English",
+   "source": "research/results/notes/qwen3.5-2b-q4__arabic_egy_en__en.md",
+   "transcript": "arabic_egy_en",
+   "answer": {
+    "summary": "The meeting addressed the launch of the new app, including the Android testing phase and a critical payment page bug. The team agreed to delay the launch until November 15th to ensure stability. Additionally, the meeting discussed hiring two additional developers and confirmed the budget for the new office space.",
+    "decisions": [
+     {
+      "text": "Launch of the new app will be delayed until November 15th.",
+      "lines": [
+       4,
+       6
+      ]
+     },
+     {
+      "text": "The payment page bug will be managed by the QA team with daily updates on Slack.",
+      "lines": [
+       8
+      ]
+     },
+     {
+      "text": "Two new developers will be hired before the end of the current year.",
+      "lines": [
+       9,
+       13
+      ]
+     },
+     {
+      "text": "The office space in the Tameer area will be postponed to the next meeting.",
+      "lines": [
+       15,
+       16
+      ]
+     }
+    ],
+    "action_items": [
+     {
+      "task": "Send updated launch timeline to the team",
+      "owner": "منى",
+      "due": "Friday morning",
+      "lines": [
+       16
+      ]
+     },
+     {
+      "task": "Contact the agency to reschedule the marketing campaign for Thursday.",
+      "owner": "يوسف",
+      "due": "",
+      "lines": [
+       6,
+       7
+      ]
+     },
+     {
+      "task": "Ensure سلمى keeps the payment bug under control and provides daily updates on Slack.",
+      "owner": "كريم",
+      "due": "",
+      "lines": [
+       8
+      ]
+     },
+     {
+      "task": "Send offers for the two new developers",
+      "owner": "سلمى",
+      "due": "before Sunday",
+      "lines": [
+       13
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "qwen3.5-4b arabic, notes in English",
+   "source": "research/results/notes/qwen3.5-4b-q4__arabic_egy_en__en.md",
+   "transcript": "arabic_egy_en",
+   "answer": {
+    "summary": "The team discussed the launch of the new app, which is currently delayed due to a critical payment bug causing crashes on older Android devices. After evaluating the timeline, the group decided to postpone the launch to November 15th to ensure stability, despite the marketing campaign already being scheduled for November 5th. Additionally, the team addressed the hiring of two new developers, confirming that the budget allows for their recruitment provided their salaries do not exceed 25,000 EGP per month.",
+    "decisions": [
+     {
+      "text": "The app launch will be delayed from November 5th to November 15th to resolve the payment bug.",
+      "lines": [
+       4,
+       6
+      ]
+     },
+     {
+      "text": "Two new developers will be hired, subject to a maximum salary cap of 25,000 EGP per month.",
+      "lines": [
+       12,
+       13
+      ]
+     }
+    ],
+    "action_items": [
+     {
+      "task": "Send the updated launch timeline to the team",
+      "owner": "Manal",
+      "due": "Tomorrow morning",
+      "lines": [
+       16
+      ]
+     },
+     {
+      "task": "Contact the marketing agency to discuss rescheduling the ad campaign",
+      "owner": "Manal",
+      "due": "Thursday",
+      "lines": [
+       6
+      ]
+     },
+     {
+      "task": "Assign a QA team member to track the payment bug and provide daily updates on Slack",
+      "owner": "Karim",
+      "due": "Immediate",
+      "lines": [
+       8
+      ]
+     },
+     {
+      "task": "Send job offers to the selected candidates",
+      "owner": "Salma",
+      "due": "Before Sunday",
+      "lines": [
+       13
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "qwen3.5-4b arabic, notes in Arabic",
+   "source": "research/results/notes/qwen3.5-4b-q4__arabic_egy_en__native.md",
+   "transcript": "arabic_egy_en",
+   "answer": {
+    "summary": "ناقش الفريق تأجيل إطلاق التطبيق الجديد (Launch) إلى نوفمبر بسبب وجود Bug في صفحة الدفع يسبب اختراق الموبايلات القديمة، مما أثر على خطة التسويق الحالية. تم الاتفاق على تعيين موظفين جديدين (Backend و Mobile) ضمن ميزانية محددة، مع بدء مفاوضات الرواتب قبل يوم الأحد. كما تم تحديد موعد اجتماع لاحق لمناقشة تفاصيل المكتب الجديد في التجمع.",
+    "decisions": [
+     {
+      "text": "تأجيل إطلاق التطبيق (Launch) من 5 نوفمبر إلى 20 نوفمبر لضمان إصلاح مشكلة الدفع.",
+      "lines": [
+       4,
+       6
+      ]
+     },
+     {
+      "text": "الموافقة على تعيين موظفين جديدين (Backend و Mobile) بشرط ألا يتجاوز راتبهم 25,000 جنيه شهرياً.",
+      "lines": [
+       10,
+       12,
+       13
+      ]
+     },
+     {
+      "text": "تأجيل مناقشة تفاصيل المكتب الجديد في التجمع إلى الاجتماع القادم.",
+      "lines": [
+       15,
+       16
+      ]
+     }
+    ],
+    "action_items": [
+     {
+      "task": "إرسال الـ Timeline الجديد للإطلاق",
+      "owner": "كريم",
+      "due": "يوم الخميس",
+      "lines": [
+       16
+      ]
+     },
+     {
+      "task": "التواصل مع الـ Agency لتغيير مواعيد الإعلانات",
+      "owner": "يوسف",
+      "due": "يوم الخميس",
+      "lines": [
+       6,
+       7
+      ]
+     },
+     {
+      "task": "إرسال الـ Offers للموظفين الجدد",
+      "owner": "سلمى",
+      "due": "يوم الأحد",
+      "lines": [
+       13
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "qwen3-1.7b arabic, notes in English",
+   "source": "research/results/notes/qwen3-1.7b-q4__arabic_egy_en__en.md",
+   "transcript": "arabic_egy_en",
+   "answer": {
+    "summary": "The meeting discussed the launch of a new app, the postponement of the app launch, the hiring of two developers, and the renovation of the office. The team agreed to delay the app launch to November 15, address a bug in the payment page, and hire two developers within the budget. The office renovation was postponed to a later meeting.",
+    "decisions": [
+     {
+      "text": "Agree to delay the app launch to November 15.",
+      "lines": [
+       4,
+       6
+      ]
+     },
+     {
+      "text": "Address the bug in the payment page.",
+      "lines": [
+       2
+      ]
+     },
+     {
+      "text": "Hire two developers within the budget.",
+      "lines": [
+       12,
+       13
+      ]
+     },
+     {
+      "text": "Postpone the office renovation to a later meeting.",
+      "lines": [
+       15,
+       16
+      ]
+     },
+     {
+      "text": "Schedule a new timeline for the app launch for the morning.",
+      "lines": [
+       16
+      ]
+     }
+    ],
+    "action_items": [
+     {
+      "task": "Address the bug in the payment page.",
+      "owner": "كريم",
+      "due": "November 10",
+      "lines": [
+       8
+      ]
+     },
+     {
+      "task": "Send the offers to the two selected candidates before Monday.",
+      "owner": "سلمى",
+      "due": "November 10",
+      "lines": [
+       13
+      ]
+     },
+     {
+      "task": "Send the new timeline for the app launch by morning.",
+      "owner": "كريم",
+      "due": "November 10",
+      "lines": [
+       16
+      ]
+     },
+     {
+      "task": "Coordinate with the agency to adjust the marketing campaign schedule.",
+      "owner": "يوسف",
+      "due": "November 10",
+      "lines": [
+       6,
+       7
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "qwen3-1.7b hinglish, notes in English",
+   "source": "research/results/notes/qwen3-1.7b-q4__hinglish__en.md",
+   "transcript": "hinglish",
+   "answer": {
+    "summary": "The meeting discussed the launch plan for the Diwali sale, payment issues with UPI payments, and the design of a sale banner for the app. Decisions were made to increase the timeout duration for the payment gateway, focus the Diwali sale on Instagram, and plan the banner design for October 15th. Action items were assigned to ensure timely execution of these decisions.",
+    "decisions": [
+     {
+      "text": "Increase the timeout duration for the payment gateway to 60 seconds starting today.",
+      "lines": [
+       4,
+       6
+      ]
+     },
+     {
+      "text": "Focus the Diwali sale on Instagram, with YouTube as a secondary channel.",
+      "lines": [
+       12
+      ]
+     },
+     {
+      "text": "Plan the sale banner design for October 15th, to be released on October 17th for testing.",
+      "lines": [
+       16,
+       17
+      ]
+     },
+     {
+      "text": "Assign the final creative draft to Vikram by Friday.",
+      "lines": [
+       12
+      ]
+     },
+     {
+      "text": "Assign the banner design task to Ananya, with a release date of October 17th.",
+      "lines": [
+       16,
+       17
+      ]
+     }
+    ],
+    "action_items": [
+     {
+      "task": "Deploy the timeout fix by 5 PM today.",
+      "owner": "Rohit",
+      "due": "",
+      "lines": [
+       6
+      ]
+     },
+     {
+      "task": "Create a short note for the support team to be sent by October 1st.",
+      "owner": "Ananya",
+      "due": "",
+      "lines": [
+       6
+      ]
+     },
+     {
+      "task": "Finalize the creative draft by Friday.",
+      "owner": "Vikram",
+      "due": "",
+      "lines": [
+       12,
+       13
+      ]
+     },
+     {
+      "task": "Design the sale banner by October 15th.",
+      "owner": "Ananya",
+      "due": "",
+      "lines": [
+       16
+      ]
+     },
+     {
+      "task": "Test the banner design by October 17th.",
+      "owner": "Rohit",
+      "due": "",
+      "lines": [
+       16,
+       17
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "qwen3.5-4b hinglish, notes in English",
+   "source": "research/results/notes/qwen3.5-4b-q4__hinglish__en.md",
+   "transcript": "hinglish",
+   "answer": {
+    "summary": "The meeting addressed two main topics: a critical payment bug affecting UPI transactions and the launch plan for the upcoming Diwali sale. The team confirmed that a gateway timeout issue requires an immediate fix to reduce failure rates, while marketing resources were reallocated to focus on Instagram over YouTube due to budget constraints. Final decisions were made on the technical patch, the marketing channel strategy, and the timeline for the sale launch.",
+    "decisions": [
+     {
+      "text": "Increase payment gateway timeout from 30 seconds to 60 seconds immediately to reduce failure rates.",
+      "lines": [
+       4,
+       6
+      ]
+     },
+     {
+      "text": "Focus all Diwali sale marketing budget on Instagram, skipping YouTube for this cycle.",
+      "lines": [
+       9,
+       12
+      ]
+     },
+     {
+      "text": "Proceed with the Diwali sale launch starting October 20th and ending October 27th.",
+      "lines": [
+       12
+      ]
+     },
+     {
+      "text": "Deploy the payment gateway patch by the end of the day.",
+      "lines": [
+       6
+      ]
+     }
+    ],
+    "action_items": [
+     {
+      "task": "Deploy payment gateway patch",
+      "owner": "Rohit",
+      "due": "Today, 6:00 PM",
+      "lines": [
+       6
+      ]
+     },
+     {
+      "task": "Draft customer support notification regarding payment issues",
+      "owner": "Ananya",
+      "due": "Tomorrow, 9:00 AM",
+      "lines": [
+       6,
+       7
+      ]
+     },
+     {
+      "task": "Share final creative draft for Diwali sale",
+      "owner": "Vikram",
+      "due": "Friday, 5:00 PM",
+      "lines": [
+       12,
+       13
+      ]
+     },
+     {
+      "task": "Prepare sale banner design",
+      "owner": "Ananya",
+      "due": "October 15th",
+      "lines": [
+       16
+      ]
+     },
+     {
+      "task": "Review and approve sale banner release",
+      "owner": "Rohit",
+      "due": "October 17th",
+      "lines": [
+       16,
+       17
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "gemma4-e2b arabic, notes in English (control)",
+   "source": "research/results/notes/gemma4-e2b-q4__arabic_egy_en__en.md",
+   "transcript": "arabic_egy_en",
+   "answer": {
+    "summary": "The meeting focused on two main topics: the launch of the new app and staffing needs. A critical bug was identified in the payment page functionality, leading to a decision to postpone the launch date to November 12th to ensure quality and protect the company's reputation. Additionally, the team approved the hiring of two new developers, provided their salaries remain within the specified budget limits. The discussion regarding the new office location was deferred until the next meeting.",
+    "decisions": [
+     {
+      "text": "The app launch date was postponed from November 5th to November 12th.",
+      "lines": [
+       4,
+       6
+      ]
+     },
+     {
+      "text": "The hiring of two additional developers was approved, provided their monthly salaries do not exceed twenty-five thousand Egyptian pounds.",
+      "lines": [
+       12,
+       13
+      ]
+     }
+    ],
+    "action_items": [
+     {
+      "task": "Send the new launch timeline",
+      "owner": "Karim",
+      "due": "tomorrow morning",
+      "lines": [
+       16
+      ]
+     },
+     {
+      "task": "Contact the agency to see if ad schedules can be changed and report back",
+      "owner": "Youssef",
+      "due": "Thursday",
+      "lines": [
+       6,
+       7
+      ]
+     },
+     {
+      "task": "Handle the payment bug with the QA team and provide daily updates",
+      "owner": "Salma",
+      "due": "",
+      "lines": [
+       8
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "qwen3.5-4b tamil, notes in English (control)",
+   "source": "research/results/notes/qwen3.5-4b-q4__tamil_en__en.md",
+   "transcript": "tamil_en",
+   "answer": {
+    "summary": "The team discussed three key topics: client delivery timelines, server cost management, and a planned team outing. Regarding the Chennai client project, the team agreed to move the reports module to phase two to meet the 30th deadline for the dashboard. Additionally, the team addressed an unexpected increase in AWS costs by implementing an auto-shutdown script for test environments and setting up budget alerts. Finally, the team outing to Pondicherry was tentatively scheduled for the first week of December pending further confirmation.",
+    "decisions": [
+     {
+      "text": "The dashboard for the Chennai client will be delivered by the 30th of this month.",
+      "lines": [
+       2,
+       6
+      ]
+     },
+     {
+      "text": "The reports module will be moved to phase two and completed by December 15th.",
+      "lines": [
+       4,
+       6
+      ]
+     },
+     {
+      "text": "An auto-shutdown script will be implemented to turn off all test servers at 10 PM nightly.",
+      "lines": [
+       10,
+       11
+      ]
+     },
+     {
+      "text": "A budget alert will be configured on AWS to trigger at 1.8 lakh.",
+      "lines": [
+       11
+      ]
+     },
+     {
+      "text": "The team outing to Pondicherry is tentatively scheduled for the first week of December.",
+      "lines": [
+       13,
+       14
+      ]
+     }
+    ],
+    "action_items": [
+     {
+      "task": "Discuss client requirements and confirm phase two timeline",
+      "owner": "Karthik",
+      "due": "Tomorrow",
+      "lines": [
+       6
+      ]
+     },
+     {
+      "task": "Update and share the project plan",
+      "owner": "Meena",
+      "due": "Wednesday",
+      "lines": [
+       7
+      ]
+     },
+     {
+      "task": "Create and deploy the auto-shutdown script",
+      "owner": "Priya",
+      "due": "Friday",
+      "lines": [
+       11
+      ]
+     },
+     {
+      "task": "Set up AWS budget alert at 1.8 lakh",
+      "owner": "Arun",
+      "due": "Today",
+      "lines": [
+       11,
+       12
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/habibi-core", "crates/habibi-audio", "app/src-tauri"]
+members = ["crates/habibi-core", "crates/habibi-audio", "crates/habibi-notes", "app/src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

@@ -143,6 +143,19 @@ select:disabled {
   opacity: 0.55;
 }
 
+input[type="url"],
+input[type="password"],
+input[type="text"],
+input:not([type]) {
+  font: inherit;
+  block-size: 36px;
+  padding-inline: 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+}
+
 input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--brand);

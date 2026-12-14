@@ -8,7 +8,8 @@ macOS first. Windows and Linux plug in behind the same interfaces later. The sta
 
 | Path | What it is |
 |---|---|
-| `crates/habibi-core` | Platform-independent core. It has no Tauri dependency, so it is quick to test.<br>- `catalogue.rs`: every downloadable model, pinned to a commit and a SHA-256<br>- `models.rs`: the downloader (checksum, resume, disk check, whole-pack downloads, removal)<br>- `languages.rs`: language packs, meeting languages, which model serves each, accuracy notes<br>- `engine.rs`: speech engines (Parakeet and IndicConformer on sherpa-onnx; Whisper and the language detector on whisper.cpp), plus `ModelSlot`, which holds at most one model<br>- `pipeline.rs`: VAD and live transcription, language detection and switching mid-meeting<br>- `session.rs`: one recording<br>- `meeting.rs`: Markdown and WAV files on disk<br>- `settings.rs`: the remembered meeting language (`settings.json`)<br>- `memory.rs`: free memory and macOS memory pressure<br>- `audio.rs`: stream labels and the resampler |
+| `crates/habibi-core` | Platform-independent core. It has no Tauri dependency, so it is quick to test.<br>- `catalogue.rs`: every downloadable model, pinned to a commit and a SHA-256<br>- `models.rs`: the downloader (checksum, resume, disk check, whole-pack downloads, removal)<br>- `languages.rs`: language packs, meeting languages, which model serves each, accuracy notes<br>- `engine.rs`: speech engines (Parakeet and IndicConformer on sherpa-onnx; Whisper and the language detector on whisper.cpp), plus `ModelSlot`, which holds at most one model<br>- `pipeline.rs`: VAD and live transcription, language detection and switching mid-meeting<br>- `session.rs`: one recording<br>- `meeting.rs`: Markdown and WAV files on disk<br>- `settings.rs`: the remembered meeting language and notes choices (`settings.json`)<br>- `memory.rs`: free memory and macOS memory pressure, and the check before a notes model loads<br>- `audio.rs`: stream labels and the resampler<br>- `notes/`: meeting notes. `mod.rs` holds the prompt, the JSON grammar, the checks for empty and cut-off answers, and the Notes section of `transcript.md`. `verify.rs` (with `lexicon.rs`) is the fact check. `backend.rs` starts the local worker. `cloud.rs` handles the optional cloud service and its consent tokens. `runner.rs` frees the speech model, checks memory, writes and checks.<br>- `secrets.rs`: the cloud key in the macOS Keychain |
+| `crates/habibi-notes` | The notes worker: a small binary that runs llama.cpp (`llama-cpp-2`, Metal) in its own process. It speaks JSON lines on stdin and stdout. whisper.cpp and llama.cpp each link their own copy of ggml statically, so the two never share a binary. The worker's memory is returned to macOS the moment it exits. |
 | `crates/habibi-audio` | Capture. On macOS: the microphone through `cpal` and system audio through a Core Audio process tap (`cidre`). Other platforms are stubbed in `other.rs`. |
 | `app/` | The Tauri app: the Svelte UI in `src/`, and the Rust commands, config and `Info.plist` in `src-tauri/`. |
 | `research/` | Phase 0 research harness (Python). It is not used by the app. |
@@ -32,7 +33,8 @@ npm run tauri build -- --debug      # builds target/debug/bundle/macos/Habibi.ap
 open ../target/debug/bundle/macos/Habibi.app
 ```
 
-- **Build times:** the first build takes about 6 minutes on the M1 test Mac, plus about a minute for whisper.cpp (built once by cmake, in Release, with Metal only and no other GPU backends); later builds take about 1–2 minutes.
+- **Build times:** the first build takes about 6 minutes on the M1 test Mac, plus about a minute for whisper.cpp and about 2 minutes for llama.cpp (each built once by cmake, with Metal only and no other GPU backends); later builds take about 1–2 minutes.
+- **The notes worker** is built by `app/scripts/build-notes-worker.sh`, which `npm run tauri build` runs before the app build (debug or release to match). It is copied to `app/src-tauri/binaries/` (gitignored) and from there into `Habibi.app/Contents/MacOS/habibi-notes` (`bundle.macOS.files`). The app finds it next to its own executable; `HABIBI_NOTES_WORKER` points elsewhere.
 - **Disk:** `target/` grows to about 4 GB.
 - **Debug info:** debug builds keep line tables only (root `Cargo.toml`). Linking full debug info runs an 8 GB Mac out of memory.
 
@@ -63,6 +65,7 @@ To check the layout in right-to-left, set `document.documentElement.dir = "rtl"`
 cargo test --workspace                              # unit + model-manager tests (no network)
 HABIBI_RUN_MODEL_TESTS=1 cargo test -p habibi-core  # + the light model tests
 HABIBI_RUN_HEAVY_MODEL_TESTS=1 cargo test -p habibi-core --test arabic   # the heavy ones
+HABIBI_RUN_HEAVY_MODEL_TESTS=1 cargo test -p habibi-notes --test notes_model -- --test-threads=1 --nocapture
 cd app && npm run check && npm run build            # UI type check and build
 cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 ```
@@ -79,8 +82,32 @@ binary, every test that loads a model takes the same lock.
 | `language_id.rs`: Whisper base tells English, Hindi and Arabic apart; English → Hindi → English switching; a meeting on "Detect automatically" handing off to IndicConformer | Whisper base (60 MB), plus the two above | same; CI | 1.2 GB |
 | `arabic.rs` (**heavy**): dialect and MSA Whisper turbo on an Arabic clip; Hinglish (turbo in Hindi, Devanagari out); English → MSA → Hinglish switching | both turbo files (2 × 574 MB) | only `HABIBI_RUN_HEAVY_MODEL_TESTS=1`; in CI only when the workflow is started by hand with **heavy** ticked | 1.15 GB |
 | `model_manager.rs`: downloads, including whole packs | none (local test server) | always | small |
+| `notes_fact_check.rs`: the fact check on notes the research's models wrote (see below) | none | always | small |
+| `cloud_consent.rs`: nothing is sent without a key or approval; the approved preview is byte for byte what is sent | none (local test server) | always | small |
+| `habibi-notes/tests/notes_model.rs` (**heavy**): the real worker writes notes for the Arabic, Hinglish and Tamil meetings, in English and in the meeting's language; checks the chat template, empty or cut-off answers, citations and the worker's peak memory | Qwen3.5-2B (1.28 GB), Qwen3.5-4B (2.74 GB) | only `HABIBI_RUN_HEAVY_MODEL_TESTS=1`; in CI only with **heavy** ticked (on the CPU, `HABIBI_LLAMA_CPU=1`) | 1.72 GB (2B), 3.11 GB (4B) |
 
-`HABIBI_WHISPER_CPU=1` keeps whisper.cpp off the GPU, for machines without Metal (CI sets it).
+`HABIBI_WHISPER_CPU=1` keeps whisper.cpp off the GPU, and `HABIBI_LLAMA_CPU=1` does the same for llama.cpp, for machines without Metal (CI sets both).
+
+- **Notes tests** (always run, no models):
+  - **Fact check.** `notes_fact_check.rs` uses the research's three meetings (`tests/fixtures/notes/*.txt`, copied from `research/notes_data`). `cases.json` holds the notes nine model runs wrote in `research/results/notes`, restated as Habibi's JSON with the lines a careful reader would cite. The test checks:
+    - every invented owner is removed: the 2B's made-up attendee "عبدالله" on all four Arabic action items, and "Manal"
+    - invented dates and times are flagged or removed: "November 15th", "20 نوفمبر", "November 10", "October 1st", "6:00 PM", "Monday", and Karim's "Thursday" (he was asked for tomorrow morning)
+    - invented places are flagged: "Tameer"
+    - correct facts written differently pass: "25,000 EGP" for "خمسة وعشرين ألف جنيه", "1.8 lakh", "December 15th" against "December 15-க்குள்ள"
+    - the two correct controls (Gemma's Arabic notes in English, the 4B's Tamil notes) get no flags at all
+    - `-- --nocapture` prints what the check did with each case.
+  - **Citations, empty and cut-off answers, Markdown.** Unit tests in `notes/mod.rs`:
+    - an answer stopped at the token limit is refused even when it parses
+    - empty and unreadable answers are refused, and nothing is saved
+    - the Notes section round-trips and replaces itself without touching the transcript
+  - **One model at a time.** `notes/runner.rs`, with fake engines and models:
+    - the speech model is freed and confirmed gone (a dead `Weak`, a live count of 0) before memory is checked and the notes model starts
+    - notes are refused while a recording still holds the speech model
+    - cancelling (Record pressed during notes) frees the notes model before returning
+  - **Keychain.** `secrets.rs`, on the real login Keychain under the test service `io.github.moabbas7.habibi.test`:
+    - a round trip of saving, reading and deleting a key
+    - saving a key through the settings flow leaves it in no file in the data folder
+    - `HABIBI_SKIP_KEYCHAIN_TESTS=1` skips these where no Keychain is available.
 
 - **`tests/model_manager.rs`** runs a small local HTTP server with switchable faults: a corrupted file, a dropped connection, a server that ignores `Range`, and a full disk. It checks:
   - checksum verification
@@ -100,19 +127,28 @@ binary, every test that loads a model takes the same lock.
 
 CI (`.github/workflows/ci.yml`) runs all of this except the heavy tests on `macos-latest`,
 caches the models, and builds the app. Start it by hand (Actions → CI → Run workflow) with
-**heavy** ticked to run the Whisper turbo tests too. It also runs the same no-AI-attribution check on commit messages as `.githooks/pre-push`.
+**heavy** ticked to run the Whisper turbo and notes-model tests too. It also runs the same no-AI-attribution check on commit messages as `.githooks/pre-push`.
 
 ## Where the app keeps data
 
 | What | Where |
 |---|---|
 | Speech models (downloaded from Settings → Language packs, never bundled) | `~/Library/Application Support/io.github.moabbas7.habibi/models/` |
-| Remembered meeting language | `~/Library/Application Support/io.github.moabbas7.habibi/settings.json` |
+| Remembered meeting language, and notes choices (`notes`: language, local model, automatic notes, the cloud service if set up, services trusted without asking) | `~/Library/Application Support/io.github.moabbas7.habibi/settings.json` |
+| Cloud-notes API key, if added | the login Keychain, service `io.github.moabbas7.habibi.cloud-notes`, account = the service (e.g. `anthropic:api.anthropic.com`); never in a file |
+| Meeting notes | in each meeting's `transcript.md`: a `## Notes` section above `## Transcript`, readable Markdown plus a hidden `<!-- habibi-notes … -->` copy the app reads back |
 | Meetings (`transcript.md`, `you.wav`, `others.wav` per meeting) | `~/Documents/Habibi/` |
 
-Nothing is sent anywhere. The only network code is the model downloader. It fetches pinned
-files from `huggingface.co` and `github.com` and verifies the SHA-256 of each one. The web view
-has a strict CSP and makes no network requests.
+Nothing is sent anywhere unless the user sets up cloud notes. There are two pieces of
+network code:
+
+- **The model downloader.** It fetches pinned files from `huggingface.co` and `github.com` and verifies the SHA-256 of each one.
+- **Cloud notes.** These are off by default. They send a meeting to the service the user set up, with the user's own key, and only after the user has seen the exact request body and the address and approved them, or earlier ticked "Don't ask again" for that same service.
+  - The backend enforces this, not just the UI: `generate_notes` sends only when the token matches the SHA-256 of service, address and body.
+  - A different address is a different service, so it asks again.
+  - The formats follow the official API docs, which are linked in `notes/cloud.rs`.
+
+The web view has a strict CSP and makes no network requests.
 
 ## Language packs and their models
 
@@ -124,6 +160,8 @@ has a strict CSP and makes no network requests.
 | Arabic (dialects) | Whisper large-v3-turbo Arabic-dialectal v2 q5_0 (whisper.cpp) | 574 MB | ~0.85 GB | Apache-2.0; Apache-2.0 (JoaoZaokk) |
 | Detection (optional) | Whisper base q5_1 (whisper.cpp) | 60 MB | small | MIT; MIT (whisper.cpp) |
 | Every pack | Silero VAD | 0.6 MB | small | MIT |
+| Meeting notes (default) | Qwen3.5-2B Q4_K_M (llama.cpp) | 1.28 GB | 1.72 GB peak | Apache-2.0; Apache-2.0 (Unsloth) |
+| Meeting notes ("better notes", optional) | Qwen3.5-4B Q4_K_M (llama.cpp) | 2.74 GB | 3.11 GB peak | Apache-2.0; Apache-2.0 (Unsloth) |
 
 - **Pinning.** Every file is pinned to a repository commit and checked by SHA-256 (`catalogue.rs`).
 - **Community conversions.** The IndicConformer and Arabic-dialect files are the exact ones `docs/research.md` measured: the research downloaded each repo's `main` on 13 December 2026, and `main` has not moved since September 2026 (`9721eb71` and `da87605d`).
@@ -131,6 +169,19 @@ has a strict CSP and makes no network requests.
 - **Accuracy notes.** Languages marked *improving* or *not measured* in `languages.rs` (from research §4 and §9) show a short note when selected.
 - **Automatic detection.** Whisper base listens to the first ~4 s of speech and picks English, Arabic or Hindi among the installed languages. The user can always choose the language instead, or change it mid-meeting.
 - **Whisper segments.** Whisper languages get no interim lines and segments of up to 25 s: research found Whisper too slow on short single utterances. Text appears after each pause.
+
+### Meeting notes
+
+The notes setup follows research §7 and §10. The notes models are the `unsloth/Qwen3.5-{2B,4B}-GGUF` files research measured: the 2B at the same commit; the 4B pinned on 14 Dec 2026.
+
+- **Thinking off.** Thinking is switched off as Qwen's template does with `enable_thinking=false`: the assistant turn opens with an empty `<think></think>` block. A llama.cpp grammar then forces the JSON answer, so no reasoning can use up the token limit.
+- **Start-up.** Each time the worker starts, llama.cpp compiles its Metal shaders, which takes about 13 s on the M1 test Mac. The notes show "Starting the notes model…" meanwhile.
+- **Limits.** Up to 2,048 new tokens, temperature 0.2, llama-server's default samplers. The context is sized to each request, up to 8,192 tokens. Longer meetings are written in parts, and their summaries are combined in one more short pass.
+- **Bad answers.** An answer that is empty, cut off at the limit, or unreadable is reported ("…so nothing was saved"), never saved. Earlier notes are kept.
+- **Citations.** The model cites line numbers (`L12`), which become the lines' timestamps. Clicking one scrolls the transcript to that line.
+- **Fact check.** Every name, date, number and amount in a decision or action item must appear in its cited lines. Names in the item text are checked against the whole transcript. The check works in Arabic, Hindi, Hinglish, Tamil and English, across scripts. An unsupported owner or due date is removed. Anything else is kept but marked ⚠. The summary is checked against the whole transcript. The limits are listed at the top of `notes/verify.rs`.
+- **Cloud.** The Anthropic model defaults to `claude-sonnet-5-5`, because the user pays. The field is editable.
+- **Arabic warning.** With only local notes, Arabic meetings show a note that local Arabic notes may be unreliable.
 
 ### If a community model repo disappears
 
@@ -151,6 +202,12 @@ and `JoaoZaokk/whisper-large-v3-turbo-arabic-dialectal-v2-ggml`. Either could be
   - Before loading the model, the app warns if less than 2 GB is available or macOS memory pressure is "warn" or worse.
   - While recording, it checks every 5 s and warns if pressure becomes critical.
 - **Audio never piles up in memory.** It flows through bounded queues and is streamed to the WAV files.
+- **Notes come after recording, one model at a time.**
+  - When a recording stops and notes will be written, the speech model is freed straight away instead of after 60 s. The runner confirms it is gone (a dead `Weak` to every engine the slot loaded) before anything else happens.
+  - Notes are refused if a recording still holds the speech model.
+  - Then free memory is checked. The 2B is refused below 1.0 GB available and warned about below 1.9 GB. The 4B is refused below 2.5 GB, with a suggestion of the 2B if it is installed, and warned about below 3.3 GB. These follow the worker's measured peaks (resident size, including the memory-mapped model file): 1.72 GB for the 2B and 3.11 GB for the 4B, above research's 1.48 and 2.2 GB. Critical pressure always refuses.
+  - Only then does the worker start and load the notes model.
+  - Pressing Record while notes are being written stops them, and waits for the worker to exit before the speech model loads.
 
 ## What was installed on this Mac for development, and how to remove it
 
@@ -179,8 +236,19 @@ Added in the language-packs phase:
 | Test copies of IndicConformer Hindi, Whisper base and, after a heavy run, both Whisper turbo files (about 1.4 GB) | target/test-models (gitignored) | `rm -rf target/test-models` |
 | Language packs downloaded by the app | ~/Library/Application Support/io.github.moabbas7.habibi/models | Remove them in Settings → Language packs, or delete the folder |
 
-Not installed: llama.cpp Rust bindings (notes phase). The Homebrew `whisper.cpp` and `llama.cpp`
-from the research are still installed and unused by the app, which builds its own whisper.cpp.
+The Homebrew `whisper.cpp` and `llama.cpp` from the research are still installed and unused by
+the app, which builds its own.
+
+Added in the notes phase:
+
+| What | Where | Remove with |
+|---|---|---|
+| llama.cpp sources and build, from the `llama-cpp-sys-2` 0.1.161 crate (plus `llama-cpp-2`, `security-framework` already present) | ~/.cargo/registry and target/ (gitignored) | `cargo clean` (build); the crate sources go with `rm -rf ~/.cargo` |
+| The notes worker copied for the bundle | app/src-tauri/binaries/ (gitignored) | `rm -rf app/src-tauri/binaries` |
+| Test copies of Qwen3.5-2B and, after a heavy run, Qwen3.5-4B (about 4 GB) | target/test-models (gitignored) | `rm -rf target/test-models/qwen3.5-*` |
+| Notes models downloaded by the app | ~/Library/Application Support/io.github.moabbas7.habibi/models | Remove them in Settings → Language packs → Meeting notes, or delete the folder |
+| The cloud-notes API key, if you saved one | login Keychain | Settings → Meeting notes → Remove key, or `security delete-generic-password -s io.github.moabbas7.habibi.cloud-notes -a <service>` (the account is shown in Keychain Access) |
+| A Keychain test item, only if a test run was interrupted | login Keychain | `security delete-generic-password -s io.github.moabbas7.habibi.test` |
 
 ## Manual checks still to do
 
@@ -234,15 +302,39 @@ Run them with the bundled app, opened from the Desktop alias or with
 14. **Memory while switching.** In Activity Monitor during step 13, `habibi` should never hold two models at once: about 0.7 GB with IndicConformer and up to ~1.5 GB with Parakeet, never their sum. With an Arabic model, about 0.9–1 GB.
 15. **Transcript script.** Settings → Transcript script should show "Native script" selected, with Mixed and Romanized greyed out and the "Not available yet" note.
 16. **Credits.** Settings → Credits should list Parakeet, Silero VAD, IndicConformer (MIT; conversion Apache-2.0), OpenAI Whisper (MIT; conversion MIT) and the Arabic-dialect Whisper (Apache-2.0; conversion Apache-2.0, with the training-data note). **Licence texts** should open the MIT, Apache-2.0 and CC BY 4.0 texts.
+17. **Notes model download.**
+    - Settings → Language packs → **Meeting notes** should list Qwen3.5-2B (1.3 GB) and Qwen3.5-4B (2.7 GB), each with its licence (Apache-2.0; conversion by Unsloth, Apache-2.0) and credit.
+    - Downloading only a notes model should not add voice activity detection to the total.
+    - Settings → Credits should now include Qwen3.5-2B, Qwen3.5-4B and llama.cpp (MIT).
+18. **Notes after Stop.** With the 2B downloaded, record a short English meeting with a clear decision and an action item ("Let's move the launch to Friday. Sara, send the plan tomorrow."), then click **Stop**.
+    - The meeting opens, with a **Notes** block above the transcript showing progress ("Freeing the speech model…", "Writing notes…", "Checking names, dates and numbers…"), then the summary, decisions and action items.
+    - In Activity Monitor, `habibi` should drop back (speech model freed) before `habibi-notes` appears. The two models should never be resident together, and `habibi-notes` should disappear when the notes are done.
+19. **Citations.** Click a timestamp next to a decision. The transcript should scroll to that line and highlight it briefly, also in an Arabic meeting (right-to-left).
+20. **Language of the notes.** For a Hindi, Tamil or Arabic meeting, choose "In the meeting's language", then **Write again**. The notes should be in that language and script, read correctly (`dir="auto"`, right to left for Arabic), and still show English timestamps and labels.
+21. **Regenerate.** **Write again** should replace the notes, in the app and in `transcript.md`: open it in Finder and check there is one `## Notes` section above `## Transcript`, with `[hh:mm:ss]` citations and `⚠` lines, and the transcript unchanged.
+22. **Unverified items.** In a meeting where the notes mark something ⚠ (an Arabic meeting with the 2B is likely to), the flag should show under the item in the warning colours, and the header should count the things to check. The same lines should be in the `.md` file.
+23. **Empty or cut-off notes.** If a model's answer is cut off (for example the 4B writing Tamil notes in Tamil), the notes block should say "The notes were cut off … so nothing was saved", and earlier notes should still be there.
+24. **Low memory.** With many apps open so that less than 1 GB is free (or 2.5 GB for the 4B), writing notes should refuse with a message saying how much is free and needed. With the 4B and the 2B both installed, the message should suggest the 2B.
+25. **Record during notes.** Press **Record** while notes are being written. Recording should start, an info banner should say the notes were stopped, and `habibi-notes` should be gone from Activity Monitor.
+26. **Arabic note.** Open an Arabic meeting with no cloud key: under the notes controls, a note should say local Arabic notes may be unreliable and suggest adding a cloud key.
+27. **Cloud key.** Settings → Meeting notes → tick **Use a cloud service with my own key**.
+    - It should show Anthropic, `https://api.anthropic.com` and `claude-sonnet-5-5`, with the line "Cloud notes use your own account with the service and may cost money".
+    - Save a key. Keychain Access should show `io.github.moabbas7.habibi.cloud-notes`, and `settings.json` should not contain the key.
+    - After a rebuild, macOS may ask whether Habibi may use the key in your keychain: the ad-hoc signature changes with every build. Choose **Always Allow**.
+    - Switching to OpenAI-compatible should fill `https://api.openai.com/v1` and an empty model field.
+28. **Consent.** In a meeting, choose **With Anthropic (your key)** and **Write notes**.
+    - An inline card should name the service and address, show the exact text in a scrollable box and its size, and offer **Send**, **Cancel** and "Don't ask again".
+    - **Cancel** should send nothing: no network activity, for example in Little Snitch or `nettop -p habibi`.
+    - **Send** should write the notes, marked "Written by Anthropic (claude-sonnet-5-5), a cloud service".
+    - With "Don't ask again" ticked, the next time should skip the card. The service should be listed under "Sent without asking each time", and **Ask again** should bring the card back.
+29. **Turning cloud off.** Untick **Use a cloud service**: the key should be removed from the Keychain, and the notes controls should offer only "On this Mac".
 
 ## Not in this phase
 
-- llama.cpp
 - Nemotron true streaming
 - mixed-script and romanized output (no measured model does it yet)
 - Arabic dialect identification (only the language is detected; the dialect is the user's choice)
-- diarization
-- meeting notes
+- diarization (notes see only "You" and "Others", so owners come from names said aloud)
 - Windows and Linux capture
 
 The `SpeechEngine` trait and the `habibi-audio` platform modules are where these plug in.

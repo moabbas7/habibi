@@ -98,6 +98,49 @@ pub fn recording_warning(status: &MemoryStatus) -> Option<String> {
     })
 }
 
+/// Free memory needed by a local notes model: (refuse below, warn below).
+/// Peaks: research §7 measured 1.48 GB resident for Qwen3.5-2B and 2.2 GB for
+/// the 4B; the worker's own test (`habibi-notes/tests/notes_model.rs`) peaked
+/// at 1.72 GB for the 2B and 3.11 GB for the 4B on the M1 test Mac (resident
+/// size, which counts the memory-mapped model file).
+pub fn notes_thresholds(model_id: &str) -> (u64, u64) {
+    if model_id.contains("4b") {
+        (2_500_000_000, 3_300_000_000)
+    } else {
+        (1_000_000_000, 1_900_000_000)
+    }
+}
+
+/// Check memory before loading a local notes model (after the speech model
+/// is freed). `Err` stops the job with the message; `Ok` carries a warning to
+/// show, if any. `smaller` names a smaller notes model that is installed.
+pub fn notes_check(
+    status: &MemoryStatus,
+    model_id: &str,
+    smaller: Option<&str>,
+) -> Result<Option<String>, String> {
+    let (refuse, warn) = notes_thresholds(model_id);
+    let free = status.available_bytes;
+    let known = free > 0;
+    let suggest = smaller
+        .map(|s| format!(" Or use {s}, which needs less."))
+        .unwrap_or_default();
+    if status.pressure == Pressure::Critical || (known && free < refuse) {
+        return Err(format!(
+            "Not enough free memory to write notes on this Mac: about {} free, and the notes model needs about {}. Close some apps (a web browser frees the most) and try again.{suggest}",
+            crate::models::gb(free),
+            crate::models::gb(warn),
+        ));
+    }
+    if (known && free < warn) || status.pressure == Pressure::Warn {
+        return Ok(Some(format!(
+            "Memory is tight (about {} free), so writing notes may be slow.",
+            crate::models::gb(free)
+        )));
+    }
+    Ok(None)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -121,6 +164,32 @@ mod tests {
         );
         assert!(recording_warning(&st(4_000_000_000, Pressure::Critical)).is_some());
         assert!(recording_warning(&st(1_000_000_000, Pressure::Warn)).is_none());
+    }
+
+    #[test]
+    fn notes_refuse_or_warn_by_model() {
+        let two = "qwen3.5-2b-q4_k_m";
+        let four = "qwen3.5-4b-q4_k_m";
+        assert_eq!(
+            notes_check(&st(4_000_000_000, Pressure::Normal), four, None),
+            Ok(None)
+        );
+        assert!(
+            notes_check(&st(1_800_000_000, Pressure::Normal), two, None)
+                .unwrap()
+                .is_some()
+        );
+        assert!(notes_check(&st(800_000_000, Pressure::Normal), two, None).is_err());
+        let e = notes_check(
+            &st(1_800_000_000, Pressure::Normal),
+            four,
+            Some("Qwen3.5-2B"),
+        )
+        .unwrap_err();
+        assert!(e.contains("Qwen3.5-2B"), "{e}");
+        assert!(notes_check(&st(8_000_000_000, Pressure::Critical), two, None).is_err());
+        // Unknown free memory: don't refuse on that alone.
+        assert_eq!(notes_check(&st(0, Pressure::Normal), two, None), Ok(None));
     }
 
     #[test]
