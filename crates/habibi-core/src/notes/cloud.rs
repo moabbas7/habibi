@@ -193,9 +193,21 @@ impl Consent {
     /// The consent that applies to `config`: the approved preview's token, and
     /// whether the user trusts this exact service (`trusted` is the settings list).
     pub fn for_service(config: &CloudConfig, trusted: &[String], token: Option<String>) -> Self {
+        Self::for_meeting(config, trusted, token, false)
+    }
+
+    /// As `for_service`, for one meeting. If the user told that meeting's
+    /// participants nothing would be uploaded (`told_no_upload`), "don't ask
+    /// again" does not apply: every send needs its own approval.
+    pub fn for_meeting(
+        config: &CloudConfig,
+        trusted: &[String],
+        token: Option<String>,
+        told_no_upload: bool,
+    ) -> Self {
         Self {
             token,
-            trusted: trusted.contains(&config.service_id()),
+            trusted: !told_no_upload && trusted.contains(&config.service_id()),
         }
     }
 }

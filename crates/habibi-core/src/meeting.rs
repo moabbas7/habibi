@@ -9,6 +9,10 @@
 //!     others.wav      system audio, 16 kHz mono
 //! ```
 //!
+//! After the meeting the WAVs may be compressed to `you.m4a` and `others.m4a`,
+//! or removed (see `storage`). An imported file becomes the same kind of folder,
+//! with one `audio.wav` (or `audio.m4a`) and lines labelled "Speaker".
+//!
 //! The folders are the only record: the list of past meetings is read back from them.
 
 use std::fs::{self, File, OpenOptions};
@@ -22,6 +26,10 @@ use crate::audio::{SAMPLE_RATE, StreamKind};
 use crate::pipeline::Segment;
 
 pub const TRANSCRIPT_FILE: &str = "transcript.md";
+/// The speaker label for imported audio: one stream, speakers unknown.
+pub const IMPORT_SPEAKER: &str = "Speaker";
+/// The audio file of an imported meeting, before compression.
+pub const IMPORT_AUDIO_FILE: &str = "audio.wav";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct FrontMatter {
@@ -32,6 +40,15 @@ pub struct FrontMatter {
     pub duration_s: Option<u64>,
     pub language: String,
     pub model: String,
+    /// "imported" for a meeting made from an audio file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+    /// The imported file's name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub original_file: Option<String>,
+    /// The user copied a "Let people know" message saying nothing is uploaded.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub told_no_upload: bool,
 }
 
 /// A meeting in the list.
@@ -45,6 +62,12 @@ pub struct MeetingSummary {
     /// The meeting language id ("en", "ar-eg", …), or "auto" if detection never finished.
     pub language: String,
     pub path: PathBuf,
+    /// The original file name, for an imported meeting.
+    pub imported_from: Option<String>,
+    /// Bytes the meeting's folder uses on disk.
+    pub disk_bytes: u64,
+    /// The user told participants nothing would be uploaded.
+    pub told_no_upload: bool,
 }
 
 /// One saved transcript line.
@@ -124,6 +147,66 @@ impl MeetingStore {
         fs::rename(tmp, path)
     }
 
+    /// Record that the user told this meeting's participants nothing would be uploaded.
+    pub fn mark_told_no_upload(&self, id: &str) -> std::io::Result<()> {
+        let dir = self
+            .dir(id)
+            .ok_or_else(|| std::io::Error::other("unknown meeting"))?;
+        let path = dir.join(TRANSCRIPT_FILE);
+        let text = fs::read_to_string(&path)?;
+        let (yaml, _) =
+            split_front_matter(&text).ok_or_else(|| std::io::Error::other("no front matter"))?;
+        let mut front: FrontMatter = serde_yaml::from_str(yaml).map_err(std::io::Error::other)?;
+        front.told_no_upload = true;
+        set_front_matter(&path, &front)
+    }
+
+    /// A new, empty folder named after `base`, numbered if it exists.
+    fn new_dir(&self, base: &str) -> std::io::Result<PathBuf> {
+        fs::create_dir_all(&self.root)?;
+        let mut dir = self.root.join(base);
+        let mut n = 2;
+        while dir.exists() {
+            dir = self.root.join(format!("{base} ({n})"));
+            n += 1;
+        }
+        fs::create_dir(&dir)?;
+        Ok(dir)
+    }
+
+    /// Create the folder and files for a meeting made from an audio file.
+    pub fn create_import(
+        &self,
+        started: DateTime<Local>,
+        language: &str,
+        model: &str,
+        original_file: &str,
+    ) -> std::io::Result<ImportedMeeting> {
+        let dir = self.new_dir(&format!("{} Import", started.format("%Y-%m-%d %H%M")))?;
+        let front = FrontMatter {
+            title: original_file.replace(['\n', '\r'], " "),
+            started,
+            duration_s: None,
+            language: language.into(),
+            model: model.into(),
+            source: Some("imported".into()),
+            original_file: Some(original_file.into()),
+            told_no_upload: false,
+        };
+        let setup = || -> std::io::Result<hound::WavWriter<BufWriter<File>>> {
+            fs::write(dir.join(TRANSCRIPT_FILE), render_header(&front))?;
+            hound::WavWriter::create(dir.join(IMPORT_AUDIO_FILE), wav_spec())
+                .map_err(std::io::Error::other)
+        };
+        match setup() {
+            Ok(audio) => Ok(ImportedMeeting { dir, front, audio }),
+            Err(e) => {
+                let _ = fs::remove_dir_all(&dir);
+                Err(e)
+            }
+        }
+    }
+
     /// Create the folder and files for a new recording.
     pub fn create(
         &self,
@@ -131,33 +214,22 @@ impl MeetingStore {
         language: &str,
         model: &str,
     ) -> std::io::Result<Recording> {
-        fs::create_dir_all(&self.root)?;
-        let base = format!("{} Meeting", started.format("%Y-%m-%d %H%M"));
-        let mut dir = self.root.join(&base);
-        let mut n = 2;
-        while dir.exists() {
-            dir = self.root.join(format!("{base} ({n})"));
-            n += 1;
-        }
-        fs::create_dir(&dir)?;
+        let dir = self.new_dir(&format!("{} Meeting", started.format("%Y-%m-%d %H%M")))?;
         let front = FrontMatter {
             title: format!("Meeting, {}", started.format("%-d %b %Y, %H:%M")),
             started,
             duration_s: None,
             language: language.into(),
             model: model.into(),
+            source: None,
+            original_file: None,
+            told_no_upload: false,
         };
         let mut md = File::create(dir.join(TRANSCRIPT_FILE))?;
         md.write_all(render_header(&front).as_bytes())?;
         md.flush()?;
-        let spec = hound::WavSpec {
-            channels: 1,
-            sample_rate: SAMPLE_RATE,
-            bits_per_sample: 16,
-            sample_format: hound::SampleFormat::Int,
-        };
         let wav = |kind: StreamKind| {
-            hound::WavWriter::create(dir.join(format!("{}.wav", kind.file_stem())), spec)
+            hound::WavWriter::create(dir.join(format!("{}.wav", kind.file_stem())), wav_spec())
                 .map_err(std::io::Error::other)
         };
         Ok(Recording {
@@ -167,6 +239,72 @@ impl MeetingStore {
             front,
             samples_since_flush: 0,
         })
+    }
+}
+
+fn wav_spec() -> hound::WavSpec {
+    hound::WavSpec {
+        channels: 1,
+        sample_rate: SAMPLE_RATE,
+        bits_per_sample: 16,
+        sample_format: hound::SampleFormat::Int,
+    }
+}
+
+fn write_samples(
+    w: &mut hound::WavWriter<BufWriter<File>>,
+    samples: &[f32],
+) -> std::io::Result<()> {
+    for &s in samples {
+        let v = (s.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
+        w.write_sample(v).map_err(std::io::Error::other)?;
+    }
+    Ok(())
+}
+
+/// A meeting being made from an imported audio file.
+pub struct ImportedMeeting {
+    dir: PathBuf,
+    front: FrontMatter,
+    audio: hound::WavWriter<BufWriter<File>>,
+}
+
+impl ImportedMeeting {
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
+    pub fn id(&self) -> String {
+        self.dir
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    }
+
+    /// Append 16 kHz mono audio to `audio.wav`.
+    pub fn write_audio(&mut self, samples: &[f32]) -> std::io::Result<()> {
+        write_samples(&mut self.audio, samples)
+    }
+
+    pub fn set_language(&mut self, language: &str, model: &str) {
+        self.front.language = language.into();
+        self.front.model = model.into();
+    }
+
+    /// Close the audio file and record the duration.
+    pub fn finish(self, duration_s: u64) -> std::io::Result<PathBuf> {
+        self.audio.finalize().map_err(std::io::Error::other)?;
+        let mut front = self.front;
+        front.duration_s = Some(duration_s);
+        set_front_matter(&self.dir.join(TRANSCRIPT_FILE), &front)?;
+        Ok(self.dir)
+    }
+
+    /// Remove everything this import wrote: its own folder, nothing else.
+    pub fn discard(self) {
+        let dir = self.dir.clone();
+        drop(self.audio);
+        let _ = fs::remove_dir_all(dir);
     }
 }
 
@@ -197,10 +335,7 @@ impl Recording {
             StreamKind::You => &mut self.you,
             StreamKind::Others => &mut self.others,
         };
-        for &s in samples {
-            let v = (s.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
-            w.write_sample(v).map_err(std::io::Error::other)?;
-        }
+        write_samples(w, samples)?;
         // Flushing also rewrites the WAV header, so the files stay playable after a crash.
         self.samples_since_flush += samples.len();
         if self.samples_since_flush > SAMPLE_RATE as usize * 10 {
@@ -236,13 +371,18 @@ impl Recording {
 /// Appends a final segment to a meeting's transcript. A free function so the
 /// transcription thread can write without holding the recording.
 pub fn append_line(dir: &Path, seg: &Segment) -> std::io::Result<()> {
+    append_line_as(dir, seg, seg.stream.label())
+}
+
+/// Like `append_line`, with another speaker label (imports use "Speaker").
+pub fn append_line_as(dir: &Path, seg: &Segment, label: &str) -> std::io::Result<()> {
     if !seg.is_final || seg.text.trim().is_empty() {
         return Ok(());
     }
     let mut f = OpenOptions::new()
         .append(true)
         .open(dir.join(TRANSCRIPT_FILE))?;
-    writeln!(f, "{}", render_line(seg))?;
+    writeln!(f, "{}", render_line(seg, label))?;
     Ok(())
 }
 
@@ -251,13 +391,13 @@ pub fn format_time(ms: u64) -> String {
     format!("{:02}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
 }
 
-fn render_line(seg: &Segment) -> String {
+fn render_line(seg: &Segment, label: &str) -> String {
     // One line per segment; newlines inside the text would break the format.
     let text = seg.text.replace(['\n', '\r'], " ");
     format!(
         "**[{}] {}:** {}\n",
         format_time(seg.start_ms),
-        seg.stream.label(),
+        label,
         text.trim()
     )
 }
@@ -282,10 +422,31 @@ fn set_front_matter(path: &Path, front: &FrontMatter) -> std::io::Result<()> {
     fs::rename(tmp, path)
 }
 
-fn read_summary(dir: &Path) -> Option<MeetingSummary> {
+fn read_front(dir: &Path) -> Option<FrontMatter> {
     let text = fs::read_to_string(dir.join(TRANSCRIPT_FILE)).ok()?;
     let (yaml, _) = split_front_matter(&text)?;
-    let front: FrontMatter = serde_yaml::from_str(yaml).ok()?;
+    serde_yaml::from_str(yaml).ok()
+}
+
+/// The meeting has ended and its transcript is complete.
+pub fn is_finished(dir: &Path) -> bool {
+    read_front(dir).is_some_and(|f| f.duration_s.is_some())
+}
+
+/// Bytes used by the files in a meeting folder.
+pub fn disk_bytes(dir: &Path) -> u64 {
+    fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| e.metadata().ok())
+        .filter(|m| m.is_file())
+        .map(|m| m.len())
+        .sum()
+}
+
+fn read_summary(dir: &Path) -> Option<MeetingSummary> {
+    let front = read_front(dir)?;
     Some(MeetingSummary {
         id: dir.file_name()?.to_string_lossy().into_owned(),
         title: front.title,
@@ -293,6 +454,11 @@ fn read_summary(dir: &Path) -> Option<MeetingSummary> {
         duration_s: front.duration_s,
         language: front.language,
         path: dir.to_path_buf(),
+        imported_from: front
+            .original_file
+            .filter(|_| front.source.as_deref() == Some("imported")),
+        disk_bytes: disk_bytes(dir),
+        told_no_upload: front.told_no_upload,
     })
 }
 
@@ -395,6 +561,56 @@ mod tests {
         assert_eq!(again.notes.unwrap(), notes);
         assert_eq!(store.list()[0].duration_s, Some(72));
         assert!(store.save_notes("../x", &notes).is_err());
+    }
+
+    #[test]
+    fn imported_meetings_and_the_no_upload_mark() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = MeetingStore::new(tmp.path());
+        let mut m = store
+            .create_import(Local::now(), "hi", "indic", "WhatsApp Ptt 2026-12-10.opus")
+            .unwrap();
+        m.write_audio(&[0.1; 16_000]).unwrap();
+        append_line_as(
+            m.dir(),
+            &seg(StreamKind::Others, 2_000, "नमस्ते"),
+            IMPORT_SPEAKER,
+        )
+        .unwrap();
+        m.set_language("hi", "indicconformer-hi");
+        let dir = m.finish(1).unwrap();
+        assert!(dir.join(IMPORT_AUDIO_FILE).exists());
+        let list = store.list();
+        assert_eq!(
+            list[0].imported_from.as_deref(),
+            Some("WhatsApp Ptt 2026-12-10.opus")
+        );
+        assert_eq!(list[0].title, "WhatsApp Ptt 2026-12-10.opus");
+        assert!(list[0].disk_bytes > 32_000, "{}", list[0].disk_bytes);
+        assert!(!list[0].told_no_upload);
+        let d = store.read(&list[0].id).unwrap();
+        assert_eq!(d.lines[0].speaker, "Speaker");
+        assert_eq!(d.lines[0].text, "नमस्ते");
+
+        // A recording is not imported; the mark round-trips and keeps the rest.
+        let rec = store.create(Local::now(), "en", "m").unwrap();
+        let id = rec.id();
+        rec.finish(5).unwrap();
+        store.mark_told_no_upload(&id).unwrap();
+        let s = store.list().into_iter().find(|s| s.id == id).unwrap();
+        assert!(s.told_no_upload);
+        assert!(s.imported_from.is_none());
+        assert_eq!(s.duration_s, Some(5));
+        assert!(store.mark_told_no_upload("../x").is_err());
+
+        // Discarding removes only the import's own folder.
+        let m = store
+            .create_import(Local::now(), "en", "m", "x.m4a")
+            .unwrap();
+        let gone = m.dir().to_path_buf();
+        m.discard();
+        assert!(!gone.exists());
+        assert_eq!(store.list().len(), 2);
     }
 
     #[test]

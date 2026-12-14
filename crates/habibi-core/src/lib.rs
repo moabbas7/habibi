@@ -9,7 +9,9 @@
 
 pub mod audio;
 pub mod catalogue;
+pub mod consent;
 pub mod engine;
+pub mod import;
 pub mod languages;
 pub mod meeting;
 pub mod memory;
@@ -19,3 +21,4 @@ pub mod pipeline;
 pub mod secrets;
 pub mod session;
 pub mod settings;
+pub mod storage;

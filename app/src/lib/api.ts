@@ -124,6 +124,10 @@ export interface MeetingSummary {
   duration_s: number | null;
   language: string;
   path: string;
+  /** The original file name, for an imported meeting. */
+  imported_from: string | null;
+  disk_bytes: number;
+  told_no_upload: boolean;
 }
 
 export interface TranscriptLine {
@@ -194,6 +198,47 @@ export interface Preview {
   body: string;
   bytes: number;
   token: string;
+  /** The user told this meeting's participants nothing would be uploaded. */
+  told_no_upload: boolean;
+}
+
+export interface FileInfo {
+  file_name: string;
+  duration_s: number | null;
+}
+
+export interface ImportProgress {
+  done_s: number;
+  total_s: number | null;
+}
+
+export interface ImportDone {
+  meeting_id: string | null;
+  error: string | null;
+  cancelled: boolean;
+}
+
+export type AudioStorage = "compressed" | "wav" | "delete";
+export type ConsentLanguage = "en" | "ar" | "hi";
+
+export interface ConsentSettings {
+  remind_on_start: boolean;
+  language: ConsentLanguage;
+  custom: Partial<Record<ConsentLanguage, string>>;
+}
+
+export interface GeneralSettings {
+  consent: ConsentSettings;
+  audio_storage: AudioStorage;
+  cloud_ready: boolean;
+  defaults: { language: ConsentLanguage; name: string; text: string }[];
+}
+
+export interface ConsentMessage {
+  language: ConsentLanguage;
+  text: string;
+  custom: boolean;
+  promises_no_upload: boolean;
 }
 
 export type NotesStage =
@@ -242,6 +287,15 @@ export const api = {
     dontAskAgain = false,
   ) => invoke<void>("generate_notes", { meetingId, engine, language, consentToken, dontAskAgain }),
   cancelNotes: () => invoke<void>("cancel_notes"),
+  chooseImportFile: () => invoke<string | null>("choose_import_file"),
+  inspectImport: (path: string) => invoke<FileInfo>("inspect_import", { path }),
+  startImport: (path: string, language: string) => invoke<void>("start_import", { path, language }),
+  cancelImport: () => invoke<void>("cancel_import"),
+  generalSettings: () => invoke<GeneralSettings>("general_settings"),
+  setGeneralSettings: (consent: ConsentSettings, audioStorage: AudioStorage) =>
+    invoke<GeneralSettings>("set_general_settings", { consent, audioStorage }),
+  consentMessage: (language: ConsentLanguage) => invoke<ConsentMessage>("consent_message", { language }),
+  copyConsent: (language: ConsentLanguage) => invoke<ConsentMessage>("copy_consent", { language }),
 };
 
 export const events = {
@@ -257,7 +311,28 @@ export const events = {
     listen<NotesProgress>("notes-progress", (e) => f(e.payload)),
   notesDone: (f: (d: NotesDone) => void): Promise<UnlistenFn> =>
     listen<NotesDone>("notes-done", (e) => f(e.payload)),
+  importProgress: (f: (p: ImportProgress) => void): Promise<UnlistenFn> =>
+    listen<ImportProgress>("import-progress", (e) => f(e.payload)),
+  importDone: (f: (d: ImportDone) => void): Promise<UnlistenFn> =>
+    listen<ImportDone>("import-done", (e) => f(e.payload)),
+  menuImport: (f: () => void): Promise<UnlistenFn> => listen("menu-import", () => f()),
+  meetingsChanged: (f: () => void): Promise<UnlistenFn> => listen("meetings-changed", () => f()),
 };
+
+/** "1:23" or "1:02:03". */
+export function formatSeconds(s: number): string {
+  const t = Math.floor(s);
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t / 60) % 60);
+  const ss = String(t % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
+/** Disk use, down to kilobytes for small meetings. */
+export function formatDisk(n: number): string {
+  if (n < 1_000_000) return `${Math.max(1, Math.round(n / 1000))} KB`;
+  return n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${(n / 1e6).toFixed(1)} MB`;
+}
 
 /** The short note shown when a language is selected whose accuracy is weak or unknown. */
 export function accuracyNote(a: Accuracy): string | null {

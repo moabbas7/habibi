@@ -5,8 +5,10 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+use crate::consent::ConsentSettings;
 use crate::notes::NotesLanguage;
 use crate::notes::cloud::CloudConfig;
+use crate::storage::AudioStorage;
 
 /// How transcripts are written. Only native script exists today: no measured
 /// model reliably writes romanized or mixed-script text (research §9).
@@ -22,6 +24,10 @@ pub struct Settings {
     /// Reserved for when a model can write other scripts. Always "native" for now.
     pub output_script: String,
     pub notes: NotesSettings,
+    /// The "Let people know" message.
+    pub consent: ConsentSettings,
+    /// What happens to a meeting's audio once it ends.
+    pub audio_storage: AudioStorage,
 }
 
 /// Meeting-notes choices. The cloud API key is never here: it is in the
@@ -61,6 +67,8 @@ impl Default for Settings {
             last_arabic: None,
             output_script: "native".into(),
             notes: NotesSettings::default(),
+            consent: ConsentSettings::default(),
+            audio_storage: AudioStorage::default(),
         }
     }
 }
@@ -98,6 +106,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn consent_wording_and_storage_round_trip() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("settings.json");
+        let mut s = Settings::default();
+        s.consent.set_custom("ar", "  رسالتي الخاصة  ");
+        s.consent.language = "ar".into();
+        s.audio_storage = AudioStorage::Delete;
+        s.save(&path).unwrap();
+        let back = Settings::load(&path);
+        assert_eq!(
+            back.consent.custom.get("ar").map(String::as_str),
+            Some("رسالتي الخاصة")
+        );
+        assert_eq!(back.consent.language, "ar");
+        assert_eq!(back.audio_storage, AudioStorage::Delete);
+        let mut back = back;
+        back.consent.set_custom("ar", "   ");
+        assert!(
+            back.consent.custom.is_empty(),
+            "empty wording means the default"
+        );
+    }
+
+    #[test]
     fn round_trips_and_defaults() {
         let tmp = tempfile::tempdir().unwrap();
         let path = tmp.path().join("settings.json");
@@ -118,7 +150,11 @@ mod tests {
             r#"{"language": "hi", "last_arabic": null, "output_script": "native"}"#,
         )
         .unwrap();
-        assert_eq!(Settings::load(&path).notes, NotesSettings::default());
+        let old = Settings::load(&path);
+        assert_eq!(old.notes, NotesSettings::default());
+        // A file from Phase 3 gets the reminder on and compressed audio.
+        assert!(old.consent.remind_on_start);
+        assert_eq!(old.audio_storage, AudioStorage::Compressed);
         std::fs::write(&path, "not json").unwrap();
         assert_eq!(Settings::load(&path), Settings::default());
     }

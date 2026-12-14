@@ -174,6 +174,8 @@ pub struct Transcriber {
     next_id: Arc<AtomicU64>,
     config: PipelineConfig,
     switch: LanguageSwitch,
+    /// Set by `cancel`: the worker skips whatever is still queued.
+    stop: Arc<AtomicBool>,
 }
 
 impl Transcriber {
@@ -241,8 +243,10 @@ impl Transcriber {
         let (tx, rx) = sync_channel::<Job>(8);
         let busy = Arc::new(AtomicBool::new(false));
         let switch = LanguageSwitch::default();
+        let stop = Arc::new(AtomicBool::new(false));
         let worker = {
             let worker = Worker {
+                stop: stop.clone(),
                 engine: Some(engine),
                 routing,
                 held: Vec::new(),
@@ -266,6 +270,7 @@ impl Transcriber {
             next_id,
             config,
             switch,
+            stop,
         })
     }
 
@@ -304,6 +309,16 @@ impl Transcriber {
     /// Flush the last speech, wait for every queued segment, stop the worker.
     pub fn finish(mut self) {
         self.shutdown();
+    }
+
+    /// Stop without transcribing what is still queued, and wait for the
+    /// worker to let go of its model.
+    pub fn cancel(mut self) {
+        self.stop.store(true, Ordering::SeqCst);
+        self.jobs = None;
+        if let Some(w) = self.worker.take() {
+            let _ = w.join();
+        }
     }
 
     fn shutdown(&mut self) {
@@ -406,6 +421,7 @@ struct Decode {
 }
 
 struct Worker<F: Fn(PipelineEvent)> {
+    stop: Arc<AtomicBool>,
     /// The loaded engine; the language detector while detecting; None after a
     /// failed load.
     engine: Option<Arc<dyn SpeechEngine>>,
@@ -551,6 +567,9 @@ impl<F: Fn(PipelineEvent)> Worker<F> {
     }
 
     fn decode(&mut self, job: Decode) {
+        if self.stop.load(Ordering::SeqCst) {
+            return;
+        }
         let Some(engine) = self.engine.clone() else {
             if job.is_final && !self.warned_no_engine {
                 self.warned_no_engine = true;
@@ -701,6 +720,7 @@ mod tests {
         let ev = events.clone();
         let switch = LanguageSwitch::default();
         let worker = Worker {
+            stop: Arc::new(AtomicBool::new(false)),
             engine: Some(detector),
             routing: Some(Routing {
                 resolver,
@@ -770,6 +790,7 @@ mod tests {
         let events: Arc<Mutex<Vec<String>>> = Arc::default();
         let ev = events.clone();
         let worker = Worker {
+            stop: Arc::new(AtomicBool::new(false)),
             engine: Some(detector),
             routing: Some(Routing {
                 resolver,
@@ -795,6 +816,37 @@ mod tests {
         drop(tx);
         t.join().unwrap();
         assert_eq!(*events.lock().unwrap(), ["en:4"]);
+    }
+
+    #[test]
+    fn a_cancelled_worker_skips_queued_jobs() {
+        let events: Arc<Mutex<Vec<String>>> = Arc::default();
+        let ev = events.clone();
+        let stop = Arc::new(AtomicBool::new(false));
+        let worker = Worker {
+            stop: stop.clone(),
+            engine: Some(Arc::new(Echo("en".into()))),
+            routing: None,
+            held: vec![],
+            held_samples: 0,
+            finished: Default::default(),
+            busy: Arc::new(AtomicBool::new(false)),
+            switch: LanguageSwitch::default(),
+            warned_no_engine: false,
+            on_event: move |e| {
+                if let PipelineEvent::Segment(s) = e {
+                    ev.lock().unwrap().push(s.text)
+                }
+            },
+        };
+        let (tx, rx) = sync_channel(8);
+        tx.send(job(1, 1, true)).unwrap();
+        stop.store(true, Ordering::SeqCst);
+        tx.send(job(2, 2, true)).unwrap();
+        drop(tx);
+        // The worker starts after the stop: nothing queued is transcribed.
+        std::thread::spawn(move || worker.run(rx)).join().unwrap();
+        assert!(events.lock().unwrap().is_empty());
     }
 
     #[test]

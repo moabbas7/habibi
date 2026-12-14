@@ -8,10 +8,10 @@ macOS first. Windows and Linux plug in behind the same interfaces later. The sta
 
 | Path | What it is |
 |---|---|
-| `crates/habibi-core` | Platform-independent core. It has no Tauri dependency, so it is quick to test.<br>- `catalogue.rs`: every downloadable model, pinned to a commit and a SHA-256<br>- `models.rs`: the downloader (checksum, resume, disk check, whole-pack downloads, removal)<br>- `languages.rs`: language packs, meeting languages, which model serves each, accuracy notes<br>- `engine.rs`: speech engines (Parakeet and IndicConformer on sherpa-onnx; Whisper and the language detector on whisper.cpp), plus `ModelSlot`, which holds at most one model<br>- `pipeline.rs`: VAD and live transcription, language detection and switching mid-meeting<br>- `session.rs`: one recording<br>- `meeting.rs`: Markdown and WAV files on disk<br>- `settings.rs`: the remembered meeting language and notes choices (`settings.json`)<br>- `memory.rs`: free memory and macOS memory pressure, and the check before a notes model loads<br>- `audio.rs`: stream labels and the resampler<br>- `notes/`: meeting notes. `mod.rs` holds the prompt, the JSON grammar, the checks for empty and cut-off answers, and the Notes section of `transcript.md`. `verify.rs` (with `lexicon.rs`) is the fact check. `backend.rs` starts the local worker. `cloud.rs` handles the optional cloud service and its consent tokens. `runner.rs` frees the speech model, checks memory, writes and checks.<br>- `secrets.rs`: the cloud key in the macOS Keychain |
+| `crates/habibi-core` | Platform-independent core. It has no Tauri dependency, so it is quick to test.<br>- `catalogue.rs`: every downloadable model, pinned to a commit and a SHA-256<br>- `models.rs`: the downloader (checksum, resume, disk check, whole-pack downloads, removal)<br>- `languages.rs`: language packs, meeting languages, which model serves each, accuracy notes<br>- `engine.rs`: speech engines (Parakeet and IndicConformer on sherpa-onnx; Whisper and the language detector on whisper.cpp), plus `ModelSlot`, which holds at most one model<br>- `pipeline.rs`: VAD and live transcription, language detection and switching mid-meeting<br>- `session.rs`: one recording<br>- `meeting.rs`: Markdown and WAV files on disk<br>- `settings.rs`: the remembered meeting language and notes choices (`settings.json`)<br>- `memory.rs`: free memory and macOS memory pressure, and the check before a notes model loads<br>- `audio.rs`: stream labels and the resampler<br>- `notes/`: meeting notes. `mod.rs` holds the prompt, the JSON grammar, the checks for empty and cut-off answers, and the Notes section of `transcript.md`. `verify.rs` (with `lexicon.rs`) is the fact check. `backend.rs` starts the local worker. `cloud.rs` handles the optional cloud service and its consent tokens. `runner.rs` frees the speech model, checks memory, writes and checks.<br>- `secrets.rs`: the cloud key in the macOS Keychain<br>- `import.rs`: importing an audio file as a meeting (the decoder and transcriber behind traits, progress, cancel, clear error messages)<br>- `storage.rs`: what happens to a meeting's audio after it ends (compress to AAC and verify before the WAVs go, keep the WAVs, or delete the audio)<br>- `consent.rs`: the "Let people know" messages in English, Arabic and Hindi, the user's own wording, and copying |
 | `crates/habibi-notes` | The notes worker: a small binary that runs llama.cpp (`llama-cpp-2`, Metal) in its own process. It speaks JSON lines on stdin and stdout. whisper.cpp and llama.cpp each link their own copy of ggml statically, so the two never share a binary. The worker's memory is returned to macOS the moment it exits. |
-| `crates/habibi-audio` | Capture. On macOS: the microphone through `cpal` and system audio through a Core Audio process tap (`cidre`). Other platforms are stubbed in `other.rs`. |
-| `app/` | The Tauri app: the Svelte UI in `src/`, and the Rust commands, config and `Info.plist` in `src-tauri/`. |
+| `crates/habibi-audio` | Capture. On macOS: the microphone through `cpal` and system audio through a Core Audio process tap (`cidre`). Other platforms are stubbed in `other.rs`.<br>- `file/`: reading files to import and compressing meeting audio. `ogg_opus.rs` decodes WhatsApp voice notes (Ogg Opus) with libopus, on every platform. `apple.rs` reads .m4a, .mp3, .wav, .mp4 and .mov with AVFoundation (`AVAssetReader`, 16 kHz mono), and writes AAC with AudioToolbox (`ExtAudioFile`, 32 kbps). The decoder is chosen by the file's content; its name only decides whether it is accepted. |
+| `app/` | The Tauri app: the Svelte UI in `src/`, and the Rust commands, config and `Info.plist` in `src-tauri/`. `src-tauri/src/clipboard.rs` puts the consent message on the macOS pasteboard. |
 | `research/` | Phase 0 research harness (Python). It is not used by the app. |
 
 ## Build and run
@@ -64,6 +64,7 @@ To check the layout in right-to-left, set `document.documentElement.dir = "rtl"`
 ```sh
 cargo test --workspace                              # unit + model-manager tests (no network)
 HABIBI_RUN_MODEL_TESTS=1 cargo test -p habibi-core  # + the light model tests
+HABIBI_RUN_MODEL_TESTS=1 cargo test -p habibi-audio --test import_model   # importing with Parakeet
 HABIBI_RUN_HEAVY_MODEL_TESTS=1 cargo test -p habibi-core --test arabic   # the heavy ones
 HABIBI_RUN_HEAVY_MODEL_TESTS=1 cargo test -p habibi-notes --test notes_model -- --test-threads=1 --nocapture
 cd app && npm run check && npm run build            # UI type check and build
@@ -83,7 +84,9 @@ binary, every test that loads a model takes the same lock.
 | `arabic.rs` (**heavy**): dialect and MSA Whisper turbo on an Arabic clip; Hinglish (turbo in Hindi, Devanagari out); English → MSA → Hinglish switching | both turbo files (2 × 574 MB) | only `HABIBI_RUN_HEAVY_MODEL_TESTS=1`; in CI only when the workflow is started by hand with **heavy** ticked | 1.15 GB |
 | `model_manager.rs`: downloads, including whole packs | none (local test server) | always | small |
 | `notes_fact_check.rs`: the fact check on notes the research's models wrote (see below) | none | always | small |
-| `cloud_consent.rs`: nothing is sent without a key or approval; the approved preview is byte for byte what is sent | none (local test server) | always | small |
+| `cloud_consent.rs`: nothing is sent without a key or approval; the approved preview is byte for byte what is sent; a meeting told "nothing is uploaded" always asks, even for a trusted service | none (local test server) | always | small |
+| `habibi-audio/tests/import_formats.rs` (macOS): every format decodes to 16 kHz mono with the right length and the same loudness envelope as the source; damaged, empty and unsupported files are refused with a clear message; real AAC compression is verified, and a file that can't be compressed keeps its WAV | none | always | small |
+| `habibi-audio/tests/import_model.rs`: a WhatsApp-style .opus and an .m4a imported with Parakeet (word error rate, "imported" in the front matter); cancelling halfway leaves no folder and only one model loaded | Parakeet, Silero (as `transcribe.rs`) | `HABIBI_RUN_MODEL_TESTS=1` or models present; CI | ~1.2 GB |
 | `habibi-notes/tests/notes_model.rs` (**heavy**): the real worker writes notes for the Arabic, Hinglish and Tamil meetings, in English and in the meeting's language; checks the chat template, empty or cut-off answers, citations and the worker's peak memory | Qwen3.5-2B (1.28 GB), Qwen3.5-4B (2.74 GB) | only `HABIBI_RUN_HEAVY_MODEL_TESTS=1`; in CI only with **heavy** ticked (on the CPU, `HABIBI_LLAMA_CPU=1`) | 1.72 GB (2B), 3.11 GB (4B) |
 
 `HABIBI_WHISPER_CPU=1` keeps whisper.cpp off the GPU, and `HABIBI_LLAMA_CPU=1` does the same for llama.cpp, for machines without Metal (CI sets both).
@@ -108,6 +111,13 @@ binary, every test that loads a model takes the same lock.
     - a round trip of saving, reading and deleting a key
     - saving a key through the settings flow leaves it in no file in the data folder
     - `HABIBI_SKIP_KEYCHAIN_TESTS=1` skips these where no Keychain is available.
+
+- **Import, consent and storage tests** (always run, no models):
+  - **Formats.** `import_formats.rs` makes its files from `en-libri_000.wav` at test time: a WAV copy, an .m4a and an audio-only .mp4 (with Habibi's own AAC encoder), a 16 kHz mono .opus like WhatsApp's and a 48 kHz stereo .OGG (libopus and an Ogg writer in `tests/common`). macOS can't write MP3, and writing video needs more code than a test should, so the .mp3, the .mov and .mp4 with a video track, and a video-only .mp4 are small committed files (14 KB at most), made with ffmpeg and credited in `crates/habibi-core/tests/fixtures/README.md`.
+  - **Damaged and unsupported files.** Random bytes named .m4a, .mp3 and .wav, a truncated .m4a, an .ogg with a flipped byte, an empty file, text named .wav, .txt/.flac/.webm, an Ogg Vorbis stream and a video with no sound. Each is refused with a message that says what Habibi can import, or that the file may be damaged.
+  - **Cancel.** `import.rs` (fake decoder): cancelling, a decode error partway and an empty file each remove the meeting folder and save nothing; `pipeline.rs`: a cancelled worker skips the speech it had queued.
+  - **Consent.** `consent.rs` (a fake clipboard): the defaults in all three languages; with cloud notes set up, no default promises that nothing is uploaded (checked for "upload", "يُرفع" and "अपलोड"); custom wording is copied exactly, trimmed, and removed when emptied. `clipboard.rs` in the app copies Arabic and Hindi to a private, uniquely named pasteboard, so the test never touches your clipboard.
+  - **Storage.** `storage.rs` (a fake codec): compressed replaces the WAVs, WAV keeps them, delete leaves only `transcript.md` and waits for the transcript to be finished; an encoder that fails, writes a short file or writes garbage never deletes a WAV and leaves no partial file behind.
 
 - **`tests/model_manager.rs`** runs a small local HTTP server with switchable faults: a corrupted file, a dropped connection, a server that ignores `Range`, and a full disk. It checks:
   - checksum verification
@@ -134,10 +144,10 @@ caches the models, and builds the app. Start it by hand (Actions → CI → Run 
 | What | Where |
 |---|---|
 | Speech models (downloaded from Settings → Language packs, never bundled) | `~/Library/Application Support/io.github.moabbas7.habibi/models/` |
-| Remembered meeting language, and notes choices (`notes`: language, local model, automatic notes, the cloud service if set up, services trusted without asking) | `~/Library/Application Support/io.github.moabbas7.habibi/settings.json` |
+| Remembered meeting language, notes choices (`notes`: language, local model, automatic notes, the cloud service if set up, services trusted without asking), the consent message (`consent`: reminder on or off, its first language, the user's own wording per language) and what to keep of meeting audio (`audio_storage`: `compressed`, `wav` or `delete`) | `~/Library/Application Support/io.github.moabbas7.habibi/settings.json` |
 | Cloud-notes API key, if added | the login Keychain, service `io.github.moabbas7.habibi.cloud-notes`, account = the service (e.g. `anthropic:api.anthropic.com`); never in a file |
 | Meeting notes | in each meeting's `transcript.md`: a `## Notes` section above `## Transcript`, readable Markdown plus a hidden `<!-- habibi-notes … -->` copy the app reads back |
-| Meetings (`transcript.md`, `you.wav`, `others.wav` per meeting) | `~/Documents/Habibi/` |
+| Meetings: `transcript.md`, plus the audio as chosen in Settings → Meeting audio: `you.m4a` and `others.m4a` (compressed, the default), `you.wav` and `others.wav`, or none. Imported meetings are in folders named "… Import", with `source: imported` and the original file name in the front matter, and their audio in `audio.m4a` or `audio.wav`. The file that was imported is never changed or copied. A meeting where the user copied a "nothing is uploaded" message has `told_no_upload: true`. | `~/Documents/Habibi/` |
 
 Nothing is sent anywhere unless the user sets up cloud notes. There are two pieces of
 network code:
@@ -147,6 +157,8 @@ network code:
   - The backend enforces this, not just the UI: `generate_notes` sends only when the token matches the SHA-256 of service, address and body.
   - A different address is a different service, so it asks again.
   - The formats follow the official API docs, which are linked in `notes/cloud.rs`.
+
+The consent message is never sent: it goes to the clipboard only when the user presses **Copy**.
 
 The web view has a strict CSP and makes no network requests.
 
@@ -250,6 +262,16 @@ Added in the notes phase:
 | The cloud-notes API key, if you saved one | login Keychain | Settings → Meeting notes → Remove key, or `security delete-generic-password -s io.github.moabbas7.habibi.cloud-notes -a <service>` (the account is shown in Keychain Access) |
 | A Keychain test item, only if a test run was interrupted | login Keychain | `security delete-generic-password -s io.github.moabbas7.habibi.test` |
 
+Added in the import phase:
+
+| What | Where | Remove with |
+|---|---|---|
+| `ogg` 0.9 (Ogg reader, BSD-3-Clause) and `opus` 0.4 with `opusic-sys` 0.7 (libopus 1.5, BSD-3-Clause, built from its bundled source by cmake, statically linked) | ~/.cargo/registry and target/ (gitignored) | `cargo clean` (build); the crate sources go with `rm -rf ~/.cargo` |
+| `tauri-plugin-dialog` 2 (the open panel, called from Rust only) and the `app` feature of `cidre` (the pasteboard) | ~/.cargo/registry and target/ | as above |
+| Meetings imported or compressed during testing | ~/Documents/Habibi | Delete them in Finder |
+
+No new Homebrew packages: ffmpeg (already installed) was used once to make the small committed test files.
+
 ## Manual checks still to do
 
 These need a person at the Mac: real permission prompts, a voice, and a look at the screen.
@@ -328,6 +350,22 @@ Run them with the bundled app, opened from the Desktop alias or with
     - **Send** should write the notes, marked "Written by Anthropic (claude-sonnet-5-5), a cloud service".
     - With "Don't ask again" ticked, the next time should skip the card. The service should be listed under "Sent without asking each time", and **Ask again** should bring the card back.
 29. **Turning cloud off.** Untick **Use a cloud service**: the key should be removed from the Keychain, and the notes controls should offer only "On this Mac".
+
+30. **Import from the menu.** File → **Import Audio File…** (⌘O), and the **Import audio…** button in the sidebar, should open a panel showing only .opus, .ogg, .m4a, .mp3, .wav, .mp4 and .mov files. Choose one: the file name and length should appear with the language picker and **Transcribe**.
+31. **Drag and drop.** Drag a file over the window: a "Drop to import" outline should appear and go when you drag away. Dropping two files should say "Drop one file at a time". Dropping a file while recording should be refused with "Stop the recording before importing a file".
+32. **A real WhatsApp voice note.** Export one from WhatsApp (Share → Save to Files, or from a chat export), import it in its language and check the transcript. The meeting should be listed as "Imported", with the original file name under its title, and lines labelled "Speaker" in grey.
+33. **A video from an iPhone.** Import a .mov recorded on an iPhone (and an .mp4 from a screen recording): only the sound should be transcribed.
+34. **Progress and Cancel.** Import a file of several minutes. The bar should move with "1:23 of 4:10 transcribed". **Cancel** should say "The import was cancelled. Nothing was saved", and no "… Import" folder should be left in ~/Documents/Habibi. In Activity Monitor, only one model should be loaded at any time.
+35. **A damaged or wrong file.** Rename a .txt to .m4a and import it, and import a .flac: each should show a clear message, and nothing should be saved.
+36. **Import, then notes.** After an import, notes should be written as for a recording (automatically, if that is on), and their citations should jump to "Speaker" lines.
+37. **Let people know.** While recording, **Let people know** should open the message with English · العربية · हिन्दी tabs. **Copy** should say "Copied"; paste it in Notes or a chat to check the text, and check Arabic reads right to left. Nothing should be sent anywhere (Little Snitch or `nettop -p habibi`).
+38. **The reminder.** Start a recording: a reminder should offer **Copy message**, **Other languages…** and **Dismiss**. Untick Settings → Let people know → "Remind me when a recording starts", and it should no longer appear.
+39. **Own wording.** In Settings → Let people know, edit the Arabic message and **Save**: the tab should say "(yours)", and copying in a meeting should give your text. **Reset to default** should bring back the built-in one.
+40. **Arabic and Hindi wording.** Ask a native speaker of each to read the built-in messages, with and without cloud notes set up, and say whether they are natural and polite.
+41. **Messages with cloud notes set up.** With a cloud key saved, the default messages should no longer say nothing is uploaded ("The transcription happens on my device"); Settings should explain why. Remove the key and the promise should come back.
+42. **The reminder on the consent card.** With no cloud key, record a meeting and copy the default message. Then save a cloud key, choose cloud notes for that meeting and **Write notes**: the card should remind you that you told people nothing would be uploaded, and it should appear even if "Don't ask again" was ticked for that service before.
+43. **Meeting audio: compressed.** With the default, record a minute and stop. After a few seconds the folder should hold `you.m4a` and `others.m4a` and no WAVs; both should play in QuickTime. The meeting list should show its size (about 0.5 MB a minute).
+44. **Meeting audio: WAV and delete.** Choose "Keep the original WAV files", record and check the WAVs stay. Choose "Delete the audio", record and check only `transcript.md` is left, and that notes can still be written.
 
 ## Not in this phase
 

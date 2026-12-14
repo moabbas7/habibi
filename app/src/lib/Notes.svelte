@@ -104,7 +104,8 @@
         await api.generateNotes(meetingId, "local", language);
       } else {
         const p = await api.notesPreview(meetingId, language);
-        if (view?.settings.cloud_trusted.includes(p.service_id)) {
+        // A meeting told "nothing is uploaded" always shows the card.
+        if (view?.settings.cloud_trusted.includes(p.service_id) && !p.told_no_upload) {
           await api.generateNotes(meetingId, "cloud", language);
         } else {
           dontAsk = false;
@@ -218,6 +219,12 @@
         {formatBytes(preview.bytes)}. This is exactly what will be sent (your API key goes with it, hidden). It uses your own
         account and may cost money.
       </p>
+      {#if preview.told_no_upload}
+        <p class="told" role="note">
+          During this meeting you copied a message telling people that nothing would be uploaded. Sending it to
+          {preview.service_name} uploads the transcript, so you may want to ask them first.
+        </p>
+      {/if}
       <pre dir="auto" aria-label="The text that will be sent">{preview.body}</pre>
       <label class="check">
         <input type="checkbox" bind:checked={dontAsk} />
@@ -366,6 +373,13 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+  }
+  .told {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+    font-size: 13.5px;
   }
   .consent {
     display: grid;

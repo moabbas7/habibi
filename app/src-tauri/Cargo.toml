@@ -25,3 +25,9 @@ serde_json.workspace = true
 log.workspace = true
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
+# The open panel for importing a file, called from Rust only.
+tauri-plugin-dialog = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# The "Let people know" message goes to the general pasteboard (AppKit).
+cidre = { version = "0.30", default-features = false, features = ["app"] }

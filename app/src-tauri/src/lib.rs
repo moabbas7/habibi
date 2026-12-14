@@ -4,27 +4,37 @@
 //! list of hosts; and cloud notes, only when the user has set up their own
 //! key and approved exactly what is sent (checked in `habibi_core::notes::cloud`).
 
+mod clipboard;
+
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use habibi_audio::file::{self as audio_file, FileInfo, RealCodec};
 use habibi_audio::{Capture, CaptureNotice, Permission, SYSTEM_AUDIO_SETTINGS_URL};
+use habibi_core::consent::{self, ConsentSettings};
 use habibi_core::engine::{ModelSlot, SpeechEngine, load_detector, load_language};
+use habibi_core::import::{self, Feed, ImportError, ImportProgress, ImportRequest};
 use habibi_core::languages::{self, Language};
-use habibi_core::meeting::{MeetingDetail, MeetingStore, MeetingSummary};
+use habibi_core::meeting::{
+    IMPORT_SPEAKER, MeetingDetail, MeetingStore, MeetingSummary, append_line_as,
+};
 use habibi_core::memory;
 use habibi_core::models::{CancelFlag, Conversion, DiskSpace, ModelManager, catalogue};
 use habibi_core::notes::NotesLanguage;
 use habibi_core::notes::backend::{LocalWorker, NotesBackend, worker_path};
 use habibi_core::notes::cloud::{self, CloudBackend, CloudConfig, Consent, Preview};
 use habibi_core::notes::runner::{self, NotesJob, NotesTask, RunError, Stage};
-use habibi_core::pipeline::{PipelineConfig, PipelineEvent, Resolver, Routing};
+use habibi_core::pipeline::{PipelineConfig, PipelineEvent, Resolver, Routing, Transcriber};
 use habibi_core::secrets::{self, Keychain, SecretStore};
 use habibi_core::session::Session;
 use habibi_core::settings::{NotesSettings, Settings};
+use habibi_core::storage::{self, AudioStorage};
 use serde::Serialize;
+use tauri::menu::{Menu, MenuItem, MenuItemKind};
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 /// Unload the speech model this long after a recording ends.
@@ -36,6 +46,13 @@ struct Active {
     session: Session,
     capture: Capture,
     monitor_stop: Arc<AtomicBool>,
+    /// The user copied a message saying nothing is uploaded during this meeting.
+    told_no_upload: bool,
+}
+
+/// A file being imported.
+struct ImportRun {
+    cancel: Arc<AtomicBool>,
 }
 
 struct AppState {
@@ -55,6 +72,21 @@ struct AppState {
     notes_generation: AtomicU64,
     /// Where the cloud-notes key is kept: the macOS Keychain.
     secrets: Arc<dyn SecretStore>,
+    /// The file being imported, if any.
+    import: Mutex<Option<ImportRun>>,
+}
+
+impl AppState {
+    fn importing(&self) -> bool {
+        self.import.lock().unwrap().is_some()
+    }
+
+    /// Cloud notes are set up: a service and its key. Then the default
+    /// "Let people know" message must not promise that nothing is uploaded.
+    fn cloud_ready(&self) -> bool {
+        let cloud = self.settings.lock().unwrap().notes.cloud.clone();
+        cloud.is_some_and(|c| secrets::has_cloud_key(self.secrets.as_ref(), &c))
+    }
 }
 
 struct NotesRun {
@@ -152,6 +184,20 @@ fn app_info(state: State<'_, AppState>) -> AppInfo {
         licence: "MIT".into(),
         credit: "llama.cpp by Georgi Gerganov and the ggml authors, MIT licence. Runs the notes models on this Mac.".into(),
         source_url: "https://github.com/ggml-org/llama.cpp".into(),
+        conversion: None,
+    });
+    credits.push(Credit {
+        name: "Opus (libopus)".into(),
+        licence: "BSD-3-Clause".into(),
+        credit: "Copyright 2001-2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon. BSD 3-clause licence. Decodes imported WhatsApp voice notes.".into(),
+        source_url: "https://opus-codec.org".into(),
+        conversion: None,
+    });
+    credits.push(Credit {
+        name: "ogg (Rust crate)".into(),
+        licence: "BSD-3-Clause".into(),
+        credit: "Copyright (c) 2016-2017 est31 and contributors; Copyright (c) 2002-2015 Xiph.org Foundation. BSD 3-clause licence. Reads the Ogg container of voice notes.".into(),
+        source_url: "https://github.com/RustAudio/ogg".into(),
         conversion: None,
     });
     AppInfo {
@@ -301,6 +347,9 @@ fn remove_model(state: State<'_, AppState>, model_id: String) -> Result<(), Stri
     if state.notes.lock().unwrap().is_some() {
         return Err("Wait for the notes to finish before removing a model.".into());
     }
+    if state.importing() {
+        return Err("Wait for the import to finish before removing a model.".into());
+    }
     let spec = catalogue::get(&model_id).ok_or("Unknown model.")?;
     if model_id == catalogue::SILERO_VAD_ID {
         return Err("Voice activity detection is needed by every language.".into());
@@ -446,6 +495,66 @@ fn resolver(app: &AppHandle) -> Resolver {
     })
 }
 
+/// The language picked for a recording or an import: None for "Detect
+/// automatically". Refused if its model isn't downloaded.
+fn chosen_language(state: &AppState, language: &str) -> Result<Option<Language>, String> {
+    if !installed(state, catalogue::SILERO_VAD_ID) {
+        return Err("Download a language pack first.".into());
+    }
+    if language == languages::AUTO {
+        if !languages_view(state).detect_available {
+            return Err("Automatic detection needs its 60 MB model and at least two of English, Arabic and Hindi. Download them in Settings → Language packs.".into());
+        }
+        return Ok(None);
+    }
+    let l = languages::get(language).ok_or_else(|| format!("Unknown language {language}."))?;
+    if !installed(state, &l.model_id) {
+        return Err(format!(
+            "{} isn't downloaded yet. Download it in Settings → Language packs.",
+            l.name
+        ));
+    }
+    Ok(Some(l))
+}
+
+/// Notes still being written: stop them and wait until their model is gone,
+/// before a speech model loads. Returns the notice to show.
+async fn stop_running_notes(state: &AppState, for_what: &str) -> Result<Option<Notice>, String> {
+    let running_notes = state.notes.lock().unwrap().take();
+    let Some(run) = running_notes else {
+        return Ok(None);
+    };
+    // Its thread reports the cancellation (`notes-done`) as it ends.
+    tauri::async_runtime::spawn_blocking(move || run.task.cancel_and_wait())
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(Some(Notice {
+        level: "info",
+        message: format!(
+            "Notes for the last meeting were stopped so {for_what} could start. You can write them again from that meeting."
+        ),
+        settings_url: None,
+    }))
+}
+
+/// Load the speech model for a language (or the detector) through the slot.
+async fn load_engine(
+    app: &AppHandle,
+    chosen: Option<Language>,
+) -> Result<Arc<dyn SpeechEngine>, String> {
+    let app2 = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let st = app2.state::<AppState>();
+        match &chosen {
+            Some(l) => load_language(&st.slot, &st.models, l, ASR_THREADS),
+            None => load_detector(&st.slot, &st.models, ASR_THREADS as usize),
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 async fn start_recording(
     app: AppHandle,
@@ -455,46 +564,22 @@ async fn start_recording(
     if state.recording.lock().unwrap().is_some() {
         return Err("Already recording.".into());
     }
-    if !installed(&state, catalogue::SILERO_VAD_ID) {
-        return Err("Download a language pack first.".into());
-    }
-    let auto = language == languages::AUTO;
-    let chosen = if auto {
-        if !languages_view(&state).detect_available {
-            return Err("Automatic detection needs its 60 MB model and at least two of English, Arabic and Hindi. Download them in Settings → Language packs.".into());
-        }
-        None
-    } else {
-        let l = languages::get(&language).ok_or_else(|| format!("Unknown language {language}."))?;
-        if !installed(&state, &l.model_id) {
-            return Err(format!(
-                "{} isn't downloaded yet. Download it in Settings → Language packs.",
-                l.name
-            ));
-        }
-        Some(l)
-    };
+    let chosen = chosen_language(&state, &language)?;
     if state.starting.swap(true, Ordering::SeqCst) {
         return Err("A recording is already starting.".into());
     }
     let _starting = StartingGuard(&state.starting);
+    // Checked after `starting` is set, so an import can't begin in between.
+    if state.importing() {
+        return Err(
+            "A file is being imported. Wait for it to finish, or cancel it, before recording."
+                .into(),
+        );
+    }
     state.generation.fetch_add(1, Ordering::SeqCst);
     let mut notices = vec![];
 
-    // Notes still being written: stop them, and wait until their model is
-    // gone, before the speech model loads.
-    let running_notes = state.notes.lock().unwrap().take();
-    if let Some(run) = running_notes {
-        // Its thread reports the cancellation (`notes-done`) as it ends.
-        tauri::async_runtime::spawn_blocking(move || run.task.cancel_and_wait())
-            .await
-            .map_err(|e| e.to_string())?;
-        notices.push(Notice {
-            level: "info",
-            message: "Notes for the last meeting were stopped so this recording could start. You can write them again from that meeting.".into(),
-            settings_url: None,
-        });
-    }
+    notices.extend(stop_running_notes(&state, "this recording").await?);
 
     // Ask for the microphone first, so the prompt appears before anything else.
     let mic = tauri::async_runtime::spawn_blocking(habibi_audio::request_mic_permission)
@@ -513,20 +598,7 @@ async fn start_recording(
         });
     }
     // Loads through the slot: whatever else was loaded is freed first.
-    let engine: Arc<dyn SpeechEngine> = {
-        let app2 = app.clone();
-        let chosen = chosen.clone();
-        tauri::async_runtime::spawn_blocking(move || {
-            let st = app2.state::<AppState>();
-            match &chosen {
-                Some(l) => load_language(&st.slot, &st.models, l, ASR_THREADS),
-                None => load_detector(&st.slot, &st.models, ASR_THREADS as usize),
-            }
-        })
-        .await
-        .map_err(|e| e.to_string())?
-        .map_err(|e| e.to_string())?
-    };
+    let engine = load_engine(&app, chosen.clone()).await?;
     let config = match &chosen {
         Some(l) => l.pipeline_config(),
         None => PipelineConfig::for_detection(),
@@ -589,6 +661,7 @@ async fn start_recording(
         session,
         capture,
         monitor_stop,
+        told_no_upload: false,
     });
     Ok(started)
 }
@@ -646,6 +719,7 @@ async fn stop_recording(app: AppHandle, state: State<'_, AppState>) -> Result<St
         .ok_or("Not recording.")?;
     active.monitor_stop.store(true, Ordering::SeqCst);
     let id = active.session.id().to_string();
+    let told_no_upload = active.told_no_upload;
     // Stop capture first (it holds audio senders), then wait for the last text.
     let result = tauri::async_runtime::spawn_blocking(move || {
         active.capture.stop();
@@ -657,28 +731,46 @@ async fn stop_recording(app: AppHandle, state: State<'_, AppState>) -> Result<St
         schedule_unload(&app);
         format!("The meeting could not be saved completely: {e}")
     })?;
+    if told_no_upload && let Err(e) = state.meetings.mark_told_no_upload(&id) {
+        log::warn!("could not record the consent message on {id}: {e}");
+    }
+    after_meeting(&app, &id);
+    Ok(id)
+}
+
+/// After a recording or an import: notes on this Mac if chosen, then the
+/// audio storage choice on a background thread.
+fn after_meeting(app: &AppHandle, id: &str) {
+    let state = app.state::<AppState>();
     // Notes on this Mac, if chosen: the speech model is freed right away for
     // them (one model at a time). Cloud notes are never automatic: each send
     // is approved first.
     let settings = state.settings.lock().unwrap().notes.clone();
-    let has_lines = state
-        .meetings
-        .read(&id)
-        .is_some_and(|m| !m.lines.is_empty());
+    let has_lines = state.meetings.read(id).is_some_and(|m| !m.lines.is_empty());
     if settings.auto_after_recording && has_lines && installed(&state, &settings.local_model) {
         if let Err(e) = start_notes(
-            &app,
-            &id,
+            app,
+            id,
             Engine::Local(settings.local_model),
             settings.language,
         ) {
-            notify(&app, "warning", e, None);
-            schedule_unload(&app);
+            notify(app, "warning", e, None);
+            schedule_unload(app);
         }
     } else {
-        schedule_unload(&app);
+        schedule_unload(app);
     }
-    Ok(id)
+    // Compress or delete the audio, as chosen in Settings.
+    let policy = state.settings.lock().unwrap().audio_storage;
+    let dir = state.meetings.root().join(id);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let outcome = storage::apply(&dir, policy, &RealCodec);
+        for w in outcome.warnings {
+            notify(&app, "warning", w, None);
+        }
+        let _ = app.emit("meetings-changed", ());
+    });
 }
 
 // ---------------------------------------------------------------------------
@@ -802,13 +894,21 @@ fn notes_job(
     })
 }
 
+/// A cloud preview, and whether the user told the meeting nothing would be uploaded.
+#[derive(Serialize)]
+struct PreviewView {
+    #[serde(flatten)]
+    preview: Preview,
+    told_no_upload: bool,
+}
+
 /// Exactly what cloud notes would send, and where, for the user to approve.
 #[tauri::command]
 fn notes_preview(
     state: State<'_, AppState>,
     meeting_id: String,
     language: NotesLanguage,
-) -> Result<Preview, String> {
+) -> Result<PreviewView, String> {
     let cloud =
         state.settings.lock().unwrap().notes.cloud.clone().ok_or(
             "Cloud notes aren't set up. Add a service and key in Settings → Meeting notes.",
@@ -820,7 +920,18 @@ fn notes_preview(
         );
     }
     let job = notes_job(&state, &meeting_id, language)?;
-    Ok(cloud::preview(&cloud, &job.cloud_request()))
+    Ok(PreviewView {
+        preview: cloud::preview(&cloud, &job.cloud_request()),
+        told_no_upload: told_no_upload(&state, &meeting_id),
+    })
+}
+
+fn told_no_upload(state: &AppState, meeting_id: &str) -> bool {
+    state
+        .meetings
+        .list()
+        .iter()
+        .any(|m| m.id == meeting_id && m.told_no_upload)
 }
 
 enum Engine {
@@ -993,10 +1104,12 @@ fn generate_notes(
                     s.save(&state.settings_path).map_err(|e| e.to_string())?;
                 }
             }
-            Engine::Cloud(Consent::for_service(
+            // A meeting told "nothing is uploaded" always needs its own approval.
+            Engine::Cloud(Consent::for_meeting(
                 &cloud,
                 &s.notes.cloud_trusted,
                 consent_token,
+                told_no_upload(&state, &meeting_id),
             ))
         }
         _ => return Err("Unknown notes engine.".into()),
@@ -1024,6 +1137,7 @@ fn schedule_unload(app: &AppHandle) {
         let st = app.state::<AppState>();
         if st.generation.load(Ordering::SeqCst) == generation
             && st.recording.lock().unwrap().is_none()
+            && !st.importing()
         {
             st.slot.unload();
             log::info!("speech model unloaded");
@@ -1100,10 +1214,341 @@ fn open_settings(app: AppHandle, url: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+// ---------------------------------------------------------------------------
+// Importing audio files
+
+/// The open panel, limited to the formats Habibi imports.
+#[tauri::command]
+async fn choose_import_file(app: AppHandle) -> Result<Option<String>, String> {
+    let picked = tauri::async_runtime::spawn_blocking(move || {
+        app.dialog()
+            .file()
+            .set_title("Import an audio file")
+            .add_filter("Audio and video", &import::EXTENSIONS)
+            .blocking_pick_file()
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    Ok(picked
+        .and_then(|p| p.into_path().ok())
+        .map(|p| p.to_string_lossy().into_owned()))
+}
+
+/// Check a file opens and has audio, before its language is chosen.
+#[tauri::command]
+async fn inspect_import(path: String) -> Result<FileInfo, String> {
+    // Off the main thread: AVFoundation loads tracks asynchronously.
+    tauri::async_runtime::spawn_blocking(move || {
+        audio_file::inspect(std::path::Path::new(&path)).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(Clone, Serialize)]
+struct ImportDone {
+    meeting_id: Option<String>,
+    error: Option<String>,
+    cancelled: bool,
+}
+
+/// Imported audio goes to one Transcriber; this remembers the language
+/// detection settled on, for the meeting's front matter.
+struct AppFeed {
+    transcriber: Transcriber,
+    used: Arc<Mutex<Option<(String, String)>>>,
+}
+
+impl Feed for AppFeed {
+    fn push(&mut self, samples: &[f32]) {
+        Feed::push(&mut self.transcriber, samples);
+    }
+    fn finish(self: Box<Self>) -> Option<(String, String)> {
+        self.transcriber.finish();
+        self.used.lock().unwrap().take()
+    }
+    fn cancel(self: Box<Self>) {
+        self.transcriber.cancel();
+    }
+}
+
+/// Transcribe an audio file as a new meeting. Progress and the result arrive
+/// as `import-progress` and `import-done` events.
+#[tauri::command]
+async fn start_import(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    path: String,
+    language: String,
+) -> Result<(), String> {
+    let chosen = chosen_language(&state, &language)?;
+    let cancel = Arc::new(AtomicBool::new(false));
+    {
+        let mut current = state.import.lock().unwrap();
+        if current.is_some() {
+            return Err("A file is already being imported.".into());
+        }
+        if state.recording.lock().unwrap().is_some() || state.starting.load(Ordering::SeqCst) {
+            return Err("Stop the recording before importing a file.".into());
+        }
+        *current = Some(ImportRun {
+            cancel: cancel.clone(),
+        });
+    }
+    let clear = |st: &AppState| *st.import.lock().unwrap() = None;
+    state.generation.fetch_add(1, Ordering::SeqCst);
+    if let Some(n) = stop_running_notes(&state, "this import")
+        .await
+        .inspect_err(|_| clear(&state))?
+    {
+        let _ = app.emit("notice", n);
+    }
+    if state.slot.loaded().is_none()
+        && let Some(w) = memory::low_memory_warning(&memory::current(), memory::LOW_MEMORY_BYTES)
+    {
+        notify(&app, "warning", w, None);
+    }
+    let engine = match load_engine(&app, chosen.clone()).await {
+        Ok(e) => e,
+        Err(e) => {
+            clear(&state);
+            schedule_unload(&app);
+            return Err(e);
+        }
+    };
+    let mut config = match &chosen {
+        Some(l) => l.pipeline_config(),
+        None => PipelineConfig::for_detection(),
+    };
+    // Nobody watches a file being imported line by line: no interim decodes.
+    config.interim_every_s = 0.0;
+    let routing = Routing {
+        resolver: resolver(&app),
+        detect_candidates: languages_view(&state)
+            .detectable
+            .iter()
+            .map(|s| s.to_string())
+            .collect(),
+        detect_after_s: languages::DETECT_AFTER_S,
+    };
+    let vad = state.models.model_dir(&catalogue::silero_vad());
+    let app2 = app.clone();
+    std::thread::Builder::new()
+        .name("habibi-import".into())
+        .spawn(move || {
+            let st = app2.state::<AppState>();
+            let path = std::path::PathBuf::from(&path);
+            let name = path
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            let model = engine.model_id().to_string();
+            let result = audio_file::open(&path)
+                .map_err(|e| ImportError::Failed(format!("{e} Nothing was saved.")))
+                .and_then(|mut source| {
+                    import::run(
+                        &st.meetings,
+                        source.as_mut(),
+                        ImportRequest {
+                            original_name: &name,
+                            language: &language,
+                            model: &model,
+                        },
+                        |dir| {
+                            let dir = dir.to_path_buf();
+                            let used: Arc<Mutex<Option<(String, String)>>> = Arc::default();
+                            let mut routing = routing;
+                            let inner = routing.resolver.clone();
+                            let used_r = used.clone();
+                            routing.resolver = Arc::new(move |target| {
+                                let (lang, engine) = inner(target)?;
+                                *used_r.lock().unwrap() =
+                                    Some((lang.clone(), engine.model_id().to_string()));
+                                Ok((lang, engine))
+                            });
+                            let events = app2.clone();
+                            let transcriber = Transcriber::start_with(
+                                engine,
+                                Some(routing),
+                                &vad,
+                                config,
+                                move |ev| match ev {
+                                    PipelineEvent::Segment(seg) => {
+                                        if let Err(e) = append_line_as(&dir, &seg, IMPORT_SPEAKER) {
+                                            notify(
+                                                &events,
+                                                "error",
+                                                format!("Could not save the transcript: {e}"),
+                                                None,
+                                            );
+                                        }
+                                    }
+                                    PipelineEvent::Error { message } => {
+                                        notify(&events, "error", message, None)
+                                    }
+                                    PipelineEvent::Language { id, detected } => {
+                                        let _ = events.emit(
+                                            "import-language",
+                                            LanguageChanged { id, detected },
+                                        );
+                                    }
+                                },
+                            )
+                            .map_err(|e| e.to_string())?;
+                            Ok(Box::new(AppFeed { transcriber, used }) as Box<dyn Feed>)
+                        },
+                        &cancel,
+                        &|p: ImportProgress| {
+                            let _ = app2.emit("import-progress", p);
+                        },
+                    )
+                });
+            *st.import.lock().unwrap() = None;
+            let done = match result {
+                Ok(id) => {
+                    let _ = app2.emit(
+                        "import-done",
+                        ImportDone {
+                            meeting_id: Some(id.clone()),
+                            error: None,
+                            cancelled: false,
+                        },
+                    );
+                    after_meeting(&app2, &id);
+                    return;
+                }
+                Err(ImportError::Cancelled) => ImportDone {
+                    meeting_id: None,
+                    error: None,
+                    cancelled: true,
+                },
+                Err(ImportError::Failed(m)) => ImportDone {
+                    meeting_id: None,
+                    error: Some(m),
+                    cancelled: false,
+                },
+            };
+            schedule_unload(&app2);
+            let _ = app2.emit("import-done", done);
+        })
+        .map_err(|e| {
+            clear(&state);
+            e.to_string()
+        })?;
+    Ok(())
+}
+
+/// Stop the import; `import-done` follows once its folder is removed.
+#[tauri::command]
+fn cancel_import(state: State<'_, AppState>) {
+    if let Some(run) = state.import.lock().unwrap().as_ref() {
+        run.cancel.store(true, Ordering::SeqCst);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The consent message and audio storage
+
+#[derive(Serialize)]
+struct ConsentDefault {
+    language: &'static str,
+    name: &'static str,
+    text: &'static str,
+}
+
+#[derive(Serialize)]
+struct GeneralView {
+    consent: ConsentSettings,
+    audio_storage: AudioStorage,
+    /// Cloud notes are set up, so the defaults don't promise that nothing is uploaded.
+    cloud_ready: bool,
+    defaults: Vec<ConsentDefault>,
+}
+
+fn general_view(state: &AppState) -> GeneralView {
+    let cloud_ready = state.cloud_ready();
+    let s = state.settings.lock().unwrap();
+    GeneralView {
+        consent: s.consent.clone(),
+        audio_storage: s.audio_storage,
+        cloud_ready,
+        defaults: consent::LANGUAGES
+            .iter()
+            .map(|(language, name)| ConsentDefault {
+                language,
+                name,
+                text: consent::default_message(language, cloud_ready),
+            })
+            .collect(),
+    }
+}
+
+#[tauri::command]
+fn general_settings(state: State<'_, AppState>) -> GeneralView {
+    general_view(&state)
+}
+
+#[tauri::command]
+fn set_general_settings(
+    state: State<'_, AppState>,
+    consent: ConsentSettings,
+    audio_storage: AudioStorage,
+) -> Result<GeneralView, String> {
+    if !consent::is_language(&consent.language)
+        || consent.custom.keys().any(|l| !consent::is_language(l))
+    {
+        return Err("Unknown language for the message.".into());
+    }
+    {
+        let mut s = state.settings.lock().unwrap();
+        let mut c = ConsentSettings {
+            custom: Default::default(),
+            ..consent.clone()
+        };
+        for (lang, text) in &consent.custom {
+            c.set_custom(lang, text);
+        }
+        s.consent = c;
+        s.audio_storage = audio_storage;
+        s.save(&state.settings_path).map_err(|e| e.to_string())?;
+    }
+    Ok(general_view(&state))
+}
+
+/// The message as it would be copied.
+#[tauri::command]
+fn consent_message(state: State<'_, AppState>, language: String) -> consent::Message {
+    let cloud_ready = state.cloud_ready();
+    let c = state.settings.lock().unwrap().consent.clone();
+    consent::message(&c, &language, cloud_ready)
+}
+
+/// Copy the message to the clipboard, only when the user presses Copy. It is
+/// never sent anywhere. If it says nothing is uploaded, the meeting being
+/// recorded remembers that, so a later cloud send reminds the user.
+#[tauri::command]
+fn copy_consent(state: State<'_, AppState>, language: String) -> Result<consent::Message, String> {
+    let cloud_ready = state.cloud_ready();
+    let c = state.settings.lock().unwrap().consent.clone();
+    let m = consent::copy(
+        &clipboard::Pasteboard::general(),
+        &c,
+        &language,
+        cloud_ready,
+    )?;
+    if m.promises_no_upload
+        && let Some(active) = state.recording.lock().unwrap().as_mut()
+    {
+        active.told_no_upload = true;
+    }
+    Ok(m)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let data = app.path().app_data_dir()?;
             let docs = app
@@ -1124,6 +1569,29 @@ pub fn run() {
                 notes: Mutex::new(None),
                 notes_generation: AtomicU64::new(0),
                 secrets: Arc::new(Keychain::app()),
+                import: Mutex::new(None),
+            });
+            // File → Import Audio File… (⌘O), added to the standard menus.
+            let menu = Menu::default(app.handle())?;
+            let item = MenuItem::with_id(
+                app,
+                "import-audio",
+                "Import Audio File…",
+                true,
+                Some("CmdOrCtrl+O"),
+            )?;
+            for entry in menu.items()? {
+                if let MenuItemKind::Submenu(sub) = entry
+                    && sub.text()? == "File"
+                {
+                    sub.prepend(&item)?;
+                }
+            }
+            app.set_menu(menu)?;
+            app.on_menu_event(|app, event| {
+                if event.id() == "import-audio" {
+                    let _ = app.emit("menu-import", ());
+                }
             });
             Ok(())
         })
@@ -1134,6 +1602,7 @@ pub fn run() {
                 // Never while a recording starts: the model may be loading under the slot's lock.
                 if !st.starting.load(Ordering::SeqCst)
                     && st.recording.lock().unwrap().is_none()
+                    && !st.importing()
                     && st.slot.loaded().is_some()
                 {
                     st.slot.unload();
@@ -1166,6 +1635,14 @@ pub fn run() {
             notes_preview,
             generate_notes,
             cancel_notes,
+            choose_import_file,
+            inspect_import,
+            start_import,
+            cancel_import,
+            general_settings,
+            set_general_settings,
+            consent_message,
+            copy_consent,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Habibi");

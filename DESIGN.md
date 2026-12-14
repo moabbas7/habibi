@@ -41,9 +41,9 @@ Every text and background pair is at least 4.5:1 contrast. Red is reserved for r
   - A pill, 44 px tall: a brand fill with a white dot and the label "Record".
   - While recording it becomes a `--record` fill with a square icon and "Stop", next to a tabular `mm:ss` timer.
   - It shows a spinner label ("Loading model…", "Saving…") while busy.
-- **Transcript line:** a speaker chip ("You" in brand, "Others" in accent, both 12.5/600), a `hh:mm:ss` timestamp in muted, and the text with `dir="auto"`. Interim lines use `--ink-muted` text in italics. Lines are separated by space, not borders.
+- **Transcript line:** a speaker chip ("You" in brand, "Others" in accent, "Speaker" in muted for imported audio, all 12.5/600), a `hh:mm:ss` timestamp in muted, and the text with `dir="auto"`. Interim lines use `--ink-muted` text in italics. Lines are separated by space, not borders.
 - **Meeting list item:**
-  - Two lines: the title (14/500) and the date with duration (12.5 muted).
+  - Two lines: the title (14/500) and "date · duration · size on disk" (12.5 muted). An imported meeting adds a brand-coloured "Imported" tag.
   - The selected item gets a `--canvas` background and a 3 px brand bar on the inline-start edge.
 - **Banner:**
   - A full-width tinted block with a 12 px radius, an icon-free message and an optional action button (for example "Open System Settings").
@@ -53,6 +53,10 @@ Every text and background pair is at least 4.5:1 contrast. Red is reserved for r
 - **Accuracy note:** an info-tinted block under the banners, one sentence, not dismissible; shown only for a language marked "improving" or "not measured".
 - **Pack card:** a surface card per language pack with a hairline border and a 14 px radius. Each model gets a row: its label, its size (or "Downloaded"), and a muted licence-and-credit line beneath. One primary Download button shows the total size; packs whose parts are picked one by one use checkboxes.
 - **Transcript text in a right-to-left meeting:** a line holding Arabic script is set `dir="rtl"`, even if it begins with a Latin word, and carries the meeting's `lang`; the speaker label and time stay in the interface direction.
+- **Import card:** a surface card in the main pane (hairline border, 14 px radius, up to 640 px wide): the file name (15/600), its length, the same grouped language picker, the accuracy note and a primary **Transcribe**. While importing it shows the progress bar with "1:23 of 4:10 transcribed" and a secondary **Cancel**.
+- **Drop overlay:** while a file is dragged over the window, a 2 px dashed brand outline inset 12 px with "Drop to import" in the centre over a lightly veiled canvas. Never shown while recording.
+- **Let people know:** a secondary button beside the timer while recording. It opens a surface panel under the banners with English · العربية · हिन्दी tabs (the chosen one outlined in brand), the message in a canvas block (`dir="auto"`, `lang` set) and a primary **Copy** that confirms with "Copied". When a recording starts, an info-tinted reminder offers **Copy message**, **Other languages…** and **Dismiss**. Nothing is ever copied without a press.
+- **Consent card reminder:** in the cloud consent card, a warning-tinted line when the user told the meeting nothing would be uploaded.
 - **Buttons:**
   - primary (brand fill)
   - secondary (surface fill with a hairline border)

@@ -3,6 +3,10 @@
     api,
     errorText,
     type AppInfo,
+    type AudioStorage,
+    type ConsentLanguage,
+    type ConsentSettings,
+    type GeneralSettings,
     type NotesSettings,
     type NotesSettingsView,
     type Packs as PacksData,
@@ -13,6 +17,7 @@
   import apache from "../licences/Apache-2.0.txt?raw";
   import mit from "../licences/MIT.txt?raw";
   import ccby from "../licences/CC-BY-4.0.txt?raw";
+  import bsd from "../licences/BSD-3-Clause.txt?raw";
 
   let {
     info,
@@ -21,6 +26,8 @@
     outputScript,
     notes,
     setNotes,
+    general,
+    setGeneral,
     download,
     cancel,
     remove,
@@ -32,6 +39,8 @@
     outputScript: string;
     notes: NotesSettingsView | null;
     setNotes: (v: NotesSettingsView) => void;
+    general: GeneralSettings | null;
+    setGeneral: (v: GeneralSettings) => void;
     download: (ids: string[]) => void;
     cancel: () => void;
     remove: (id: string) => void;
@@ -39,6 +48,44 @@
   } = $props();
 
   let notesError = $state<string | null>(null);
+  let generalError = $state<string | null>(null);
+  /** The consent message being edited, per language. */
+  let editLang = $state<ConsentLanguage>("en");
+  let draft = $state("");
+  let saved = $state(false);
+  const defaultText = $derived(general?.defaults.find((d) => d.language === editLang)?.text ?? "");
+  $effect(() => {
+    // Show the saved wording (or the default) when the language changes.
+    const g = general;
+    const l = editLang;
+    draft = g?.consent.custom[l] ?? g?.defaults.find((d) => d.language === l)?.text ?? "";
+  });
+
+  async function saveGeneral(consent: ConsentSettings, audioStorage: AudioStorage) {
+    generalError = null;
+    try {
+      setGeneral(await api.setGeneralSettings(consent, audioStorage));
+    } catch (e) {
+      generalError = errorText(e);
+    }
+  }
+
+  async function saveWording() {
+    if (!general) return;
+    const custom = { ...general.consent.custom };
+    if (draft.trim() === defaultText.trim()) delete custom[editLang];
+    else custom[editLang] = draft;
+    await saveGeneral({ ...general.consent, custom }, general.audio_storage);
+    saved = !generalError;
+  }
+
+  async function resetWording() {
+    if (!general) return;
+    const custom = { ...general.consent.custom };
+    delete custom[editLang];
+    await saveGeneral({ ...general.consent, custom }, general.audio_storage);
+    saved = false;
+  }
   let key = $state("");
   // Editable cloud fields, saved with "Save service".
   let provider = $state<Provider>("anthropic");
@@ -249,6 +296,90 @@
     </section>
   {/if}
 
+  {#if general}
+    <section>
+      <h2>Let people know</h2>
+      <p class="muted">
+        A short message you can paste in the meeting chat to say you are transcribing. It is copied only when you press
+        Copy, and Habibi never sends it anywhere.
+      </p>
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={general.consent.remind_on_start}
+          onchange={(e) =>
+            saveGeneral({ ...general!.consent, remind_on_start: e.currentTarget.checked }, general!.audio_storage)}
+        />
+        Remind me when a recording starts
+      </label>
+      <label class="field">
+        Offer it first in
+        <select
+          value={general.consent.language}
+          onchange={(e) =>
+            saveGeneral(
+              { ...general!.consent, language: e.currentTarget.value as ConsentLanguage },
+              general!.audio_storage,
+            )}
+        >
+          {#each general.defaults as d (d.language)}
+            <option value={d.language}>{d.name}</option>
+          {/each}
+        </select>
+      </label>
+      <fieldset>
+        <legend>Your own wording</legend>
+        <div class="row">
+          {#each general.defaults as d (d.language)}
+            <label class="tab">
+              <input type="radio" name="consent-edit" checked={editLang === d.language} onchange={() => { editLang = d.language; saved = false; }} />
+              {d.name}{general.consent.custom[d.language] ? " (yours)" : ""}
+            </label>
+          {/each}
+        </div>
+        <textarea dir="auto" lang={editLang} rows="3" bind:value={draft} oninput={() => (saved = false)}></textarea>
+        <div class="row">
+          <button class="btn" onclick={saveWording} disabled={!draft.trim()}>Save</button>
+          <button class="btn quiet" onclick={resetWording} disabled={!general.consent.custom[editLang]}>Reset to default</button>
+          {#if saved}<span class="meta" role="status">Saved</span>{/if}
+        </div>
+      </fieldset>
+      {#if general.cloud_ready}
+        <p class="meta">
+          Cloud notes are set up, so the default messages don't say that nothing is uploaded: a meeting you send for cloud
+          notes leaves this Mac.
+        </p>
+      {/if}
+    </section>
+
+    <section>
+      <h2>Meeting audio</h2>
+      <p class="muted">What to keep after a meeting ends. This applies to meetings that end from now on.</p>
+      <fieldset>
+        <legend class="visually-hidden">Meeting audio</legend>
+        <label>
+          <input type="radio" name="storage" checked={general.audio_storage === "compressed"} onchange={() => saveGeneral(general!.consent, "compressed")} />
+          Keep compressed audio (about 30 MB for an hour of recording)
+        </label>
+        <label>
+          <input type="radio" name="storage" checked={general.audio_storage === "wav"} onchange={() => saveGeneral(general!.consent, "wav")} />
+          Keep the original WAV files (about 230 MB for an hour)
+        </label>
+        <label>
+          <input type="radio" name="storage" checked={general.audio_storage === "delete"} onchange={() => saveGeneral(general!.consent, "delete")} />
+          Delete the audio, keep only the transcript and notes
+        </label>
+      </fieldset>
+      <p class="meta">
+        Compressed audio is checked against the original before the WAV files are removed. If anything goes wrong, the
+        WAV files are kept.
+      </p>
+      {#if generalError}
+        <p class="error" role="alert">{generalError}</p>
+      {/if}
+    </section>
+  {/if}
+
   <section>
     <h2>Transcript script</h2>
     <fieldset>
@@ -268,7 +399,7 @@
       <h2>Where your data is</h2>
       <p>
         Everything stays on this Mac. Nothing is uploaded, except meetings you choose to send for cloud notes, after you
-        have approved what is sent.
+        have approved what is sent. Imported files are read where they are and never changed.
       </p>
       <dl>
         <dt>Meetings</dt>
@@ -292,7 +423,7 @@
             </span>
           </li>
         {/each}
-        <li><strong>Runtimes.</strong> sherpa-onnx (Apache-2.0), ONNX Runtime (MIT), whisper.cpp, llama.cpp and ggml (MIT).</li>
+        <li><strong>Runtimes.</strong> sherpa-onnx (Apache-2.0), ONNX Runtime (MIT), whisper.cpp, llama.cpp and ggml (MIT). Audio files are read and compressed with macOS's own AVFoundation and AudioToolbox.</li>
         <li><strong>Fonts.</strong> Noto Sans families, SIL Open Font License 1.1.</li>
       </ul>
       <details>
@@ -308,6 +439,9 @@
         <h3>CC BY 4.0</h3>
         <p class="meta">NVIDIA Parakeet TDT 0.6B v2.</p>
         <pre>{ccby}</pre>
+        <h3>BSD 3-Clause License</h3>
+        <p class="meta">Opus (libopus), which decodes WhatsApp voice notes, and the ogg crate, which reads their container.</p>
+        <pre>{bsd}</pre>
       </details>
       <p class="meta">Habibi {info.version} · MIT licence</p>
     </section>
@@ -387,6 +521,21 @@
     gap: 8px;
     align-items: end;
     max-inline-size: 60ch;
+  }
+  textarea {
+    font: inherit;
+    line-height: 1.6;
+    padding: 8px 10px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    max-inline-size: 60ch;
+  }
+  .tab {
+    display: flex;
+    gap: 6px;
+    align-items: center;
   }
   .trusted {
     list-style: none;

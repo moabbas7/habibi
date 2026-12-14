@@ -1,11 +1,17 @@
 <script lang="ts">
-  import { api, formatDuration, type MeetingSummary } from "./api";
+  import { api, formatDisk, formatDuration, type MeetingSummary } from "./api";
 
   let {
     meetings,
     selected,
     select,
-  }: { meetings: MeetingSummary[]; selected: string | null; select: (id: string) => void } = $props();
+    importFile,
+  }: {
+    meetings: MeetingSummary[];
+    selected: string | null;
+    select: (id: string) => void;
+    importFile: () => void;
+  } = $props();
 
   const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 </script>
@@ -17,15 +23,21 @@
       Open folder
     </button>
   </div>
+  <div class="import">
+    <button class="btn" onclick={importFile} title="Or drop a file on the window (⌘O)">Import audio…</button>
+  </div>
   {#if meetings.length === 0}
-    <p class="empty">Recorded meetings appear here. They are saved on this Mac only.</p>
+    <p class="empty">Recorded and imported meetings appear here. They are saved on this Mac only.</p>
   {:else}
     <ul>
       {#each meetings as m (m.id)}
         <li>
           <button class:selected={m.id === selected} onclick={() => select(m.id)}>
             <span class="title" dir="auto">{m.title}</span>
-            <span class="meta">{date.format(new Date(m.started))} · {formatDuration(m.duration_s)}</span>
+            <span class="meta">
+              {date.format(new Date(m.started))} · {formatDuration(m.duration_s)} · {formatDisk(m.disk_bytes)}
+            </span>
+            {#if m.imported_from}<span class="meta tag">Imported</span>{/if}
           </button>
         </li>
       {/each}
@@ -82,6 +94,15 @@
   li button.selected {
     background: var(--canvas);
     border-inline-start-color: var(--brand);
+  }
+  .import {
+    padding: 0 16px 8px;
+  }
+  .import .btn {
+    inline-size: 100%;
+  }
+  .tag {
+    color: var(--brand);
   }
   .title {
     font-size: 14px;

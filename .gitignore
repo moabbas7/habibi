@@ -38,3 +38,4 @@ app/src-tauri/gen/
 !crates/habibi-core/tests/fixtures/en-libri_002.wav
 !crates/habibi-core/tests/fixtures/hi-fleurs_019.wav
 !crates/habibi-core/tests/fixtures/ar-fleurs_019.wav
+!crates/habibi-core/tests/fixtures/en-libri_000.mp3

@@ -11,6 +11,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use habibi_core::audio::{Resampler, SAMPLE_RATE, StreamKind, downmix};
 use serde::Serialize;
 
+pub mod file;
+
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]

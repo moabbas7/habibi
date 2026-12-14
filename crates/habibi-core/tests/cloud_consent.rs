@@ -296,3 +296,26 @@ fn a_cut_off_answer_is_reported_not_saved() {
         "{r:?}"
     );
 }
+
+#[test]
+fn a_meeting_told_nothing_is_uploaded_always_asks() {
+    let s = server(OPENAI_REPLY);
+    let c = config(&s, Provider::Openai);
+    let trusted = vec![c.service_id()];
+    // "Don't ask again" was ticked, but the user told this meeting's
+    // participants that nothing would be uploaded: without an approved
+    // preview, nothing is sent.
+    let consent = Consent::for_meeting(&c, &trusted, None, true);
+    assert!(!consent.trusted);
+    assert!(run(&c, Some("sk-test"), consent).is_err());
+    assert!(s.got.lock().unwrap().is_empty(), "nothing was sent");
+    // With the preview approved for this send, it goes.
+    let token = cloud::preview(&c, &job().cloud_request()).token;
+    run(
+        &c,
+        Some("sk-test"),
+        Consent::for_meeting(&c, &trusted, Some(token), true),
+    )
+    .unwrap();
+    assert_eq!(s.got.lock().unwrap().len(), 1);
+}

@@ -113,6 +113,10 @@
   .speaker.others {
     color: var(--accent);
   }
+  /* Imported audio: one stream, so no You/Others colour. */
+  .speaker.speaker {
+    color: var(--ink-muted);
+  }
   p {
     font-size: 16px;
     line-height: 1.7;

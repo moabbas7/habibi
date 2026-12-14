@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
+  import { getCurrentWebview } from "@tauri-apps/api/webview";
   import {
     api,
     events,
@@ -8,6 +9,9 @@
     accuracyNote,
     textLang,
     type AppInfo,
+    type FileInfo,
+    type GeneralSettings,
+    type ImportProgress,
     type Languages,
     type Line,
     type MeetingDetail,
@@ -20,6 +24,8 @@
     type Segment,
   } from "./lib/api";
   import Banners from "./lib/Banners.svelte";
+  import Consent from "./lib/Consent.svelte";
+  import Import from "./lib/Import.svelte";
   import Packs from "./lib/Packs.svelte";
   import MeetingList from "./lib/MeetingList.svelte";
   import Notes from "./lib/Notes.svelte";
@@ -56,6 +62,18 @@
   /** Transcript lines to highlight after a citation is clicked. */
   let highlight = $state<number[]>([]);
   let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Consent message and audio storage settings. */
+  let general = $state<GeneralSettings | null>(null);
+  /** A file chosen or dropped for import, and the import's progress. */
+  let importFile = $state<{ path: string; info: FileInfo } | null>(null);
+  let importing = $state(false);
+  let importProgress = $state<ImportProgress | null>(null);
+  /** A file is being dragged over the window. */
+  let dragging = $state(false);
+  /** The "Let people know" panel, and the reminder shown when recording starts. */
+  let showConsent = $state(false);
+  let reminder = $state(false);
+  let reminderCopied = $state(false);
 
   const recordingNow = $derived(phase === "recording" || phase === "stopping");
   const live_or_starting = $derived(recordingNow || phase === "starting");
@@ -121,7 +139,8 @@
   }
 
   async function select(id: string) {
-    if (recordingNow) return;
+    if (recordingNow || importing) return;
+    importFile = null;
     showSettings = false;
     selected = id;
     try {
@@ -183,6 +202,8 @@
   }
 
   async function record() {
+    if (importing) return;
+    importFile = null;
     phase = "starting";
     notices = notices.filter((n) => n.level === "error");
     live = [];
@@ -197,6 +218,8 @@
       started.notices.forEach(notify);
       startedAt = Date.now();
       phase = "recording";
+      reminderCopied = false;
+      reminder = !!general?.consent.remind_on_start;
       await refreshMeetings();
       selected = started.meeting_id;
     } catch (e) {
@@ -207,6 +230,8 @@
 
   async function stop() {
     phase = "stopping";
+    reminder = false;
+    showConsent = false;
     try {
       const id = await api.stopRecording();
       await refreshMeetings();
@@ -214,6 +239,69 @@
       await select(id);
     } catch (e) {
       phase = "idle";
+      fail(e);
+    }
+  }
+
+  /** Check a chosen or dropped file, then ask for its language. */
+  async function openImport(path: string) {
+    if (live_or_starting) {
+      fail("Stop the recording before importing a file.");
+      return;
+    }
+    if (importing) {
+      fail("A file is already being imported. Wait for it to finish, or cancel it.");
+      return;
+    }
+    try {
+      const info = await api.inspectImport(path);
+      showSettings = false;
+      selected = null;
+      detail = null;
+      importProgress = null;
+      importFile = { path, info };
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  async function chooseImport() {
+    if (live_or_starting || importing) return;
+    try {
+      const path = await api.chooseImportFile();
+      if (path) await openImport(path);
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  async function startImport() {
+    if (!importFile) return;
+    importing = true;
+    importProgress = null;
+    try {
+      await api.startImport(importFile.path, language);
+    } catch (e) {
+      importing = false;
+      fail(e);
+    }
+  }
+
+  async function onImportDone(id: string | null, error: string | null, cancelled: boolean) {
+    importing = false;
+    importProgress = null;
+    importFile = null;
+    if (cancelled) notify({ level: "info", message: "The import was cancelled. Nothing was saved.", settings_url: null });
+    if (error) fail(error);
+    await refreshMeetings();
+    if (id) await select(id);
+  }
+
+  async function copyReminder() {
+    try {
+      await api.copyConsent(general?.consent.language ?? "en");
+      reminderCopied = true;
+    } catch (e) {
       fail(e);
     }
   }
@@ -254,6 +342,26 @@
       events.transcript(onSegment),
       events.notice(notify),
       events.modelProgress((p) => (progress = p)),
+      events.importProgress((p) => (importProgress = p)),
+      events.importDone((d) => onImportDone(d.meeting_id, d.error, d.cancelled)),
+      events.menuImport(chooseImport),
+      events.meetingsChanged(async () => {
+        await refreshMeetings();
+        if (selected && !recordingNow) detail = await api.getMeeting(selected).catch(() => detail);
+      }),
+      getCurrentWebview().onDragDropEvent((e) => {
+        const p = e.payload;
+        if (p.type === "enter" || p.type === "over") dragging = true;
+        else if (p.type === "leave") dragging = false;
+        else if (p.type === "drop") {
+          dragging = false;
+          if (p.paths.length !== 1) {
+            fail("Drop one file at a time.");
+          } else {
+            openImport(p.paths[0]);
+          }
+        }
+      }),
       events.language((l) => {
         current = l.id;
         detected = l.detected;
@@ -266,6 +374,7 @@
         info = await api.appInfo();
         language = (await api.languages()).selected;
         await refreshModels();
+        general = await api.generalSettings();
         notesRunning = notesView?.running ?? null;
         await refreshMeetings();
         const mem = await api.memoryCheck();
@@ -300,7 +409,11 @@
 {/snippet}
 
 <div class="shell">
-  <MeetingList {meetings} {selected} select={(id) => select(id)} />
+  <MeetingList {meetings} {selected} select={(id) => select(id)} importFile={chooseImport} />
+
+  {#if dragging && !live_or_starting && !importing}
+    <div class="drop" aria-hidden="true"><p>Drop to import</p></div>
+  {/if}
 
   <main>
     {#if showSettings}
@@ -310,7 +423,13 @@
         {progress}
         outputScript={langs?.output_script ?? "native"}
         notes={notesView}
-        setNotes={(v) => (notesView = v)}
+        setNotes={(v) => {
+          notesView = v;
+          // The consent defaults depend on whether cloud notes are set up.
+          api.generalSettings().then((g) => (general = g));
+        }}
+        {general}
+        setGeneral={(v) => (general = v)}
         {download}
         cancel={() => api.cancelDownload()}
         {remove}
@@ -329,8 +448,14 @@
               {/if}
               · saved to your Documents folder as you go
             </p>
+          {:else if importFile}
+            <h1>Import an audio file</h1>
+            <p class="meta">Transcribed on this Mac. Drop another file, or choose one with ⌘O.</p>
           {:else if detail}
             <h1 dir="auto">{detail.summary.title}</h1>
+            {#if detail.summary.imported_from}
+              <p class="meta" dir="auto">Imported from {detail.summary.imported_from}</p>
+            {/if}
             <button class="btn quiet" onclick={() => api.openFolder(detail!.summary.id)}>Show in Finder</button>
           {:else if notesRunning}
             <h1>Habibi</h1>
@@ -365,6 +490,9 @@
                 {/each}
               </select>
             </label>
+            <button class="btn" onclick={() => (showConsent = !showConsent)} aria-expanded={showConsent}>
+              Let people know
+            </button>
             <span class="timer meta" aria-live="off">{elapsed}</span>
             <button class="btn rec stop" onclick={stop} disabled={phase === "stopping"}>
               <span class="square" aria-hidden="true"></span>
@@ -398,7 +526,7 @@
             <button
               class="btn primary rec"
               onclick={record}
-              disabled={phase === "starting" || !ready || progress !== null}
+              disabled={phase === "starting" || !ready || progress !== null || importing}
             >
               <span class="dot" aria-hidden="true"></span>
               {phase === "starting" ? "Loading model…" : "Record"}
@@ -409,6 +537,24 @@
       </header>
 
       <Banners {notices} dismiss={(i) => (notices = notices.filter((_, j) => j !== i))} />
+
+      {#if reminder && recordingNow && !showConsent}
+        <div class="reminder" role="note">
+          <p>Let people know Habibi is transcribing this meeting.</p>
+          <div class="actions">
+            {#if reminderCopied}
+              <span class="meta" role="status">Copied. Paste it in the chat.</span>
+            {:else}
+              <button class="btn" onclick={copyReminder}>Copy message</button>
+            {/if}
+            <button class="btn quiet" onclick={() => (showConsent = true)}>Other languages…</button>
+            <button class="btn quiet" onclick={() => (reminder = false)}>Dismiss</button>
+          </div>
+        </div>
+      {/if}
+      {#if showConsent && recordingNow}
+        <Consent initial={general?.consent.language ?? "en"} close={() => (showConsent = false)} />
+      {/if}
 
       {#if note && (live_or_starting || (!detail && ready))}
         <div class="note" role="note"><p>{note}</p></div>
@@ -423,6 +569,19 @@
           </p>
           <Packs {packs} {progress} {download} cancel={() => api.cancelDownload()} {remove} />
         </section>
+      {:else if importFile}
+        <Import
+          file={importFile.info}
+          {langs}
+          {groups}
+          {language}
+          {pick}
+          running={importing}
+          progress={importProgress}
+          start={startImport}
+          cancel={() => api.cancelImport().catch(fail)}
+          close={() => (importFile = null)}
+        />
       {:else}
         {#key detail?.summary.id}
         <Transcript
@@ -436,7 +595,7 @@
             ? current && langs?.languages.find((l) => l.id === current)?.model_id.startsWith("whisper")
               ? "Listening… With this language, text appears after each pause."
               : "Listening… Text appears here as people speak."
-            : "Choose the meeting language, then press Record. Your microphone is labelled “You” and your Mac's sound (the other people in the call) “Others”."}
+            : "Choose the meeting language, then press Record. Your microphone is labelled “You” and your Mac's sound (the other people in the call) “Others”. To transcribe a voice note or another recording, drop it here or choose Import audio."}
         />
         {/key}
       {/if}
@@ -511,6 +670,40 @@
     font-size: 15px;
     min-inline-size: 3.5em;
     text-align: end;
+  }
+  .drop {
+    position: fixed;
+    inset: 12px;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--brand);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--canvas) 85%, transparent);
+    pointer-events: none;
+  }
+  .drop p {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .reminder {
+    margin-inline: 24px;
+    margin-block-end: 12px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--info-bg);
+    color: var(--info-ink);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .reminder .actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
   }
   .setup {
     margin: 0 24px 24px;
