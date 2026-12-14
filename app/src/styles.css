@@ -89,6 +89,8 @@ button {
 }
 
 button:focus-visible,
+select:focus-visible,
+input:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
@@ -124,6 +126,26 @@ a:focus-visible {
   background: transparent;
   color: var(--brand);
   padding-inline: 8px;
+}
+
+select {
+  font: inherit;
+  block-size: 36px;
+  padding-inline: 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+  max-inline-size: 260px;
+}
+
+select:disabled {
+  opacity: 0.55;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--brand);
 }
 
 .meta {

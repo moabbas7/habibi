@@ -116,6 +116,7 @@ fn live_pipeline_streams_segments_per_speaker() {
         move |e| match e {
             PipelineEvent::Segment(s) => ev.lock().unwrap().push(s),
             PipelineEvent::Error { message } => er.lock().unwrap().push(message),
+            PipelineEvent::Language { .. } => {}
         },
     )
     .unwrap();

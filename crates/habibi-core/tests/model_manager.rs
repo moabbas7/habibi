@@ -149,13 +149,20 @@ fn test_body() -> Vec<u8> {
 }
 
 fn spec_for(server: &Server, body: &[u8]) -> ModelSpec {
+    spec_with_id(server, body, "test-model")
+}
+
+fn spec_with_id(server: &Server, body: &[u8], id: &str) -> ModelSpec {
     let tmp = tempfile::NamedTempFile::new().unwrap();
     std::fs::write(tmp.path(), body).unwrap();
     ModelSpec {
-        id: "test-model".into(),
-        display_name: "Test model".into(),
+        id: id.into(),
+        display_name: format!("Test model {id}"),
+        family: "Test".into(),
         licence: "none".into(),
         credit: String::new(),
+        source_url: String::new(),
+        conversion: None,
         files: vec![ModelFile {
             name: "model.bin".into(),
             url: server.url.clone(),
@@ -400,4 +407,125 @@ async fn cancelling_keeps_the_partial_file() {
     let err = mm.ensure(&spec, &cancel, |_| {}).await.unwrap_err();
     assert!(matches!(err, ModelError::Cancelled), "{err:?}");
     assert!(!mm.is_installed(&spec));
+}
+
+/// A language pack is several models downloaded as one job.
+#[tokio::test]
+async fn pack_download_fetches_each_model_once_and_reports_one_total() {
+    let body = test_body();
+    let server = start_server(body.clone());
+    let (vad, hi, ta) = (
+        spec_with_id(&server, &body, "vad"),
+        spec_with_id(&server, &body, "indic-hi"),
+        spec_with_id(&server, &body, "indic-ta"),
+    );
+    let tmp = tempfile::tempdir().unwrap();
+    let mm = manager(tmp.path(), PLENTY);
+    // The shared VAD listed twice, as when two packs both need it.
+    let pack = [vad.clone(), hi.clone(), ta.clone(), vad.clone()];
+    let mut last = None;
+    mm.ensure_all(&pack, &CancelFlag::default(), |p| last = Some(p))
+        .await
+        .unwrap();
+    assert!(mm.is_installed(&vad) && mm.is_installed(&hi) && mm.is_installed(&ta));
+    assert_eq!(server.requests.load(Ordering::SeqCst), 3);
+    let total = 3 * body.len() as u64;
+    assert_eq!(
+        last,
+        Some(Progress {
+            bytes_done: total,
+            bytes_total: total
+        })
+    );
+}
+
+#[tokio::test]
+async fn partly_installed_pack_downloads_only_what_is_missing() {
+    let body = test_body();
+    let server = start_server(body.clone());
+    let (hi, ta) = (
+        spec_with_id(&server, &body, "indic-hi"),
+        spec_with_id(&server, &body, "indic-ta"),
+    );
+    let tmp = tempfile::tempdir().unwrap();
+    let mm = manager(tmp.path(), PLENTY);
+    mm.ensure(&hi, &CancelFlag::default(), |_| {})
+        .await
+        .unwrap();
+    assert_eq!(mm.remaining_bytes(&hi), 0);
+    let before = server.requests.load(Ordering::SeqCst);
+    mm.ensure_all(&[hi.clone(), ta.clone()], &CancelFlag::default(), |_| {})
+        .await
+        .unwrap();
+    assert_eq!(server.requests.load(Ordering::SeqCst), before + 1);
+}
+
+#[tokio::test]
+async fn pack_disk_check_counts_every_model_before_any_request() {
+    let body = test_body();
+    let server = start_server(body.clone());
+    let specs: Vec<ModelSpec> = (0..3)
+        .map(|i| spec_with_id(&server, &body, &format!("m{i}")))
+        .collect();
+    let tmp = tempfile::tempdir().unwrap();
+    // Room for one or two of the files plus the margin, not all three.
+    let mm = manager(tmp.path(), 1_000_000_000 + 2 * body.len() as u64);
+    let err = mm
+        .ensure_all(&specs, &CancelFlag::default(), |_| {})
+        .await
+        .unwrap_err();
+    match &err {
+        ModelError::NotEnoughDisk { model, needed, .. } => {
+            assert_eq!(*needed, 1_000_000_000 + 3 * body.len() as u64);
+            assert!(model.contains("m0") && model.contains("m2"), "{model}");
+        }
+        other => panic!("expected NotEnoughDisk, got {other:?}"),
+    }
+    assert_eq!(server.requests.load(Ordering::SeqCst), 0);
+    assert!(specs.iter().all(|s| !mm.model_dir(s).exists()));
+}
+
+#[tokio::test]
+async fn removing_a_model_frees_its_folder() {
+    let body = test_body();
+    let server = start_server(body.clone());
+    let spec = spec_for(&server, &body);
+    let tmp = tempfile::tempdir().unwrap();
+    let mm = manager(tmp.path(), PLENTY);
+    mm.ensure(&spec, &CancelFlag::default(), |_| {})
+        .await
+        .unwrap();
+    mm.remove(&spec).unwrap();
+    assert!(!mm.is_installed(&spec));
+    assert!(!mm.model_dir(&spec).exists());
+    assert_eq!(mm.remaining_bytes(&spec), body.len() as u64);
+    // Removing what is not there is fine.
+    mm.remove(&spec).unwrap();
+}
+
+/// The real catalogue: every pack's models resolve, and a whole-pack disk
+/// check adds up every file (no network).
+#[test]
+fn real_packs_check_disk_for_the_whole_selection() {
+    use habibi_core::{catalogue, languages};
+    let tmp = tempfile::tempdir().unwrap();
+    let mm = ModelManager::new(tmp.path()).with_disk(Arc::new(FakeDisk(2_000_000_000)));
+    let arabic: Vec<ModelSpec> = languages::packs()
+        .into_iter()
+        .find(|p| p.id == "arabic")
+        .unwrap()
+        .components
+        .iter()
+        .map(|c| catalogue::get(&c.model_id).unwrap())
+        .collect();
+    // 2 × 574 MB plus the 1 GB margin does not fit in 2 GB.
+    match mm.check_disk_all(&arabic) {
+        Err(ModelError::NotEnoughDisk { needed, .. }) => {
+            assert_eq!(needed, 2 * 574_041_195 + 1_000_000_000)
+        }
+        other => panic!("expected NotEnoughDisk, got {other:?}"),
+    }
+    // One Indian language does.
+    mm.check_disk(&catalogue::indicconformer("hi").unwrap())
+        .unwrap();
 }

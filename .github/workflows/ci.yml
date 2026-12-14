@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by hand: also runs the heavy Whisper turbo tests (Arabic, Hinglish).
+  workflow_dispatch:
+    inputs:
+      heavy:
+        description: Run the heavy Whisper turbo model tests (2 × 574 MB downloads)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,9 +26,12 @@ jobs:
     timeout-minutes: 60
     env:
       CARGO_TERM_COLOR: always
-      # Run the transcription tests; they download the speech models through the model manager.
+      # Run the light model tests (Parakeet, IndicConformer Hindi, Whisper base); they
+      # download the models through the model manager.
       HABIBI_RUN_MODEL_TESTS: "1"
       HABIBI_TEST_MODELS: ${{ github.workspace }}/.test-models
+      # Hosted macOS runners have no usable GPU for whisper.cpp's Metal backend.
+      HABIBI_WHISPER_CPU: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,12 +50,12 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      # The models (~660 MB) change only when the catalogue does.
+      # The models (~920 MB light, plus ~1.15 GB heavy) change only when the catalogue does.
       - name: Cache speech models
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .test-models
-          key: models-${{ hashFiles('crates/habibi-core/src/models.rs') }}
+          key: models-${{ inputs.heavy && 'heavy-' || '' }}${{ hashFiles('crates/habibi-core/src/catalogue.rs') }}
 
       - name: Install frontend dependencies
         working-directory: app
@@ -64,6 +74,12 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
       - run: cargo test --workspace
+
+      - name: Heavy model tests (Whisper turbo)
+        if: ${{ inputs.heavy }}
+        env:
+          HABIBI_RUN_HEAVY_MODEL_TESTS: "1"
+        run: cargo test -p habibi-core --test arabic -- --test-threads=1
 
       - name: Build the app
         working-directory: app

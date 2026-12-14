@@ -2,7 +2,23 @@
   import { tick } from "svelte";
   import type { Line } from "./api";
 
-  let { lines, empty }: { lines: Line[]; empty: string } = $props();
+  let {
+    lines,
+    empty,
+    lang = "",
+    rtl = false,
+  }: { lines: Line[]; empty: string; lang?: string; rtl?: boolean } = $props();
+
+  // Arabic-script and Hebrew letters (incl. presentation forms).
+  const RTL_CHAR = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+
+  // In a right-to-left meeting, a line holding any Arabic-script text reads
+  // right to left even when it starts with an English word ("Zoom بكرة …");
+  // English runs inside it keep their own order. Otherwise the browser picks
+  // the direction from the first strong letter.
+  function lineDir(text: string): "rtl" | "auto" {
+    return rtl && RTL_CHAR.test(text) ? "rtl" : "auto";
+  }
 
   let sheet: HTMLElement | undefined = $state();
   let follow = true;
@@ -30,7 +46,8 @@
           <span class="speaker {l.speaker.toLowerCase()}">{l.speaker}</span>
           <span class="meta">{l.time}</span>
         </div>
-        <p dir="auto">{l.text}</p>
+        <!-- lang only on the model's text: the labels around it are interface English. -->
+        <p dir={lineDir(l.text)} lang={lang || undefined}>{l.text}</p>
       </div>
     {/each}
   {/if}
@@ -79,7 +96,7 @@
     font-size: 16px;
     line-height: 1.7;
     max-inline-size: 72ch;
-    unicode-bidi: plaintext;
+    unicode-bidi: isolate;
   }
   .interim p {
     color: var(--ink-muted);

@@ -30,5 +30,9 @@ target/
 node_modules/
 app/dist/
 app/src-tauri/gen/
-# The two short LibriSpeech test clips are the only audio committed (CC BY 4.0, see their README)
-!crates/habibi-core/tests/fixtures/*.wav
+# The only audio committed: short test clips under CC BY 4.0 (see their README). Listed by
+# name so no other audio can slip in.
+!crates/habibi-core/tests/fixtures/en-libri_000.wav
+!crates/habibi-core/tests/fixtures/en-libri_002.wav
+!crates/habibi-core/tests/fixtures/hi-fleurs_019.wav
+!crates/habibi-core/tests/fixtures/ar-fleurs_019.wav

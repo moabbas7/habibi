@@ -42,6 +42,8 @@ pub struct MeetingSummary {
     pub title: String,
     pub started: DateTime<Local>,
     pub duration_s: Option<u64>,
+    /// The meeting language id ("en", "ar-eg", …), or "auto" if detection never finished.
+    pub language: String,
     pub path: PathBuf,
 }
 
@@ -187,6 +189,12 @@ impl Recording {
         Ok(())
     }
 
+    /// Record the language (and model) the meeting ended up using.
+    pub fn set_language(&mut self, language: &str, model: &str) {
+        self.front.language = language.into();
+        self.front.model = model.into();
+    }
+
     /// Append one final segment to transcript.md.
     pub fn append_segment(&self, seg: &Segment) -> std::io::Result<()> {
         append_line(&self.dir, seg)
@@ -261,6 +269,7 @@ fn read_summary(dir: &Path) -> Option<MeetingSummary> {
         title: front.title,
         started: front.started,
         duration_s: front.duration_s,
+        language: front.language,
         path: dir.to_path_buf(),
     })
 }
@@ -323,6 +332,7 @@ mod tests {
         let list = store.list();
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].duration_s, Some(72));
+        assert_eq!(list[0].language, "en");
         let detail = store.read(&list[0].id).unwrap();
         assert_eq!(detail.lines.len(), 2);
         assert_eq!(detail.lines[1].speaker, "Others");

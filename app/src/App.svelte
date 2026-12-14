@@ -4,18 +4,21 @@
     api,
     events,
     errorText,
-    formatBytes,
     formatClock,
+    accuracyNote,
+    textLang,
     type AppInfo,
+    type Languages,
     type Line,
     type MeetingDetail,
     type MeetingSummary,
-    type ModelStatus,
     type Notice,
+    type Packs as PacksData,
     type Progress,
     type Segment,
   } from "./lib/api";
   import Banners from "./lib/Banners.svelte";
+  import Packs from "./lib/Packs.svelte";
   import MeetingList from "./lib/MeetingList.svelte";
   import Settings from "./lib/Settings.svelte";
   import Transcript from "./lib/Transcript.svelte";
@@ -23,7 +26,14 @@
   type Phase = "idle" | "starting" | "recording" | "stopping";
 
   let info = $state<AppInfo | null>(null);
-  let model = $state<ModelStatus | null>(null);
+  let packs = $state<PacksData | null>(null);
+  let langs = $state<Languages | null>(null);
+  /** The meeting language chosen in the picker: a language id or "auto". */
+  let language = $state("en");
+  /** While recording: the language in use (null while detecting). */
+  let current = $state<string | null>(null);
+  let detected = $state(false);
+  let switching = $state(false);
   let progress = $state<Progress | null>(null);
   let meetings = $state<MeetingSummary[]>([]);
   let notices = $state<Notice[]>([]);
@@ -36,6 +46,26 @@
   let now = $state(Date.now());
 
   const recordingNow = $derived(phase === "recording" || phase === "stopping");
+  const live_or_starting = $derived(recordingNow || phase === "starting");
+
+  const installedLangs = $derived((langs?.languages ?? []).filter((l) => l.installed));
+  const ready = $derived(!!langs && langs.vad_installed && installedLangs.length > 0);
+  const nameOf = (id: string | null) => langs?.languages.find((l) => l.id === id)?.name ?? "";
+
+  // The language whose accuracy note applies: the one in use, else the one picked.
+  const noteLang = $derived(langs?.languages.find((l) => l.id === (live_or_starting ? current : language)));
+  const note = $derived(noteLang ? accuracyNote(noteLang.accuracy) : null);
+
+  // lang and direction for the transcript text.
+  const text = $derived(
+    textLang(langs?.languages ?? [], live_or_starting ? (current ?? undefined) : detail?.summary.language),
+  );
+
+  const groups = $derived([
+    { label: "English", items: (langs?.languages ?? []).filter((l) => l.pack === "en") },
+    { label: "Indian languages", items: (langs?.languages ?? []).filter((l) => l.pack === "indian") },
+    { label: "Arabic", items: (langs?.languages ?? []).filter((l) => l.pack === "arabic") },
+  ]);
 
   const lines: Line[] = $derived(
     recordingNow || phase === "starting"
@@ -89,15 +119,55 @@
     }
   }
 
-  async function download() {
-    progress = { bytes_done: (model?.total_bytes ?? 0) - (model?.remaining_bytes ?? 0), bytes_total: model?.total_bytes ?? 0 };
+  async function refreshModels() {
+    [packs, langs] = await Promise.all([api.packs(), api.languages()]);
+    // Keep the picked language usable: fall back to an installed one.
+    const usable = (id: string) =>
+      id === "auto" ? langs!.detect_available : langs!.languages.some((l) => l.id === id && l.installed);
+    if (!usable(language)) {
+      const fallback = usable(langs.selected) ? langs.selected : installedLangs[0]?.id;
+      if (fallback) language = fallback;
+    }
+  }
+
+  async function download(ids: string[]) {
+    progress = { bytes_done: 0, bytes_total: 0 };
     try {
-      await api.downloadModels();
+      await api.download(ids);
     } catch (e) {
       fail(e);
     }
     progress = null;
-    model = await api.modelStatus();
+    await refreshModels();
+  }
+
+  async function remove(id: string) {
+    try {
+      await api.removeModel(id);
+    } catch (e) {
+      fail(e);
+    }
+    await refreshModels();
+  }
+
+  async function pick(id: string) {
+    language = id;
+    try {
+      await api.setLanguage(id);
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  async function changeLanguage(id: string) {
+    if (!id || id === current) return;
+    switching = true;
+    try {
+      await api.changeLanguage(id);
+    } catch (e) {
+      switching = false;
+      fail(e);
+    }
   }
 
   async function record() {
@@ -107,8 +177,11 @@
     detail = null;
     selected = null;
     showSettings = false;
+    current = language === "auto" ? null : language;
+    detected = false;
+    switching = false;
     try {
-      const started = await api.startRecording();
+      const started = await api.startRecording(language);
       started.notices.forEach(notify);
       startedAt = Date.now();
       phase = "recording";
@@ -138,11 +211,18 @@
       events.transcript(onSegment),
       events.notice(notify),
       events.modelProgress((p) => (progress = p)),
+      events.language((l) => {
+        current = l.id;
+        detected = l.detected;
+        switching = false;
+      }),
     ];
     const clock = setInterval(() => (now = Date.now()), 500);
     (async () => {
       try {
-        [info, model] = await Promise.all([api.appInfo(), api.modelStatus()]);
+        info = await api.appInfo();
+        language = (await api.languages()).selected;
+        await refreshModels();
         await refreshMeetings();
         const mem = await api.memoryCheck();
         if (mem.warning) notify({ level: "warning", message: mem.warning, settings_url: null });
@@ -162,13 +242,29 @@
 
   <main>
     {#if showSettings}
-      <Settings {info} close={() => (showSettings = false)} />
+      <Settings
+        {info}
+        {packs}
+        {progress}
+        outputScript={langs?.output_script ?? "native"}
+        {download}
+        cancel={() => api.cancelDownload()}
+        {remove}
+        close={() => (showSettings = false)}
+      />
     {:else}
       <header>
         <div class="title">
-          {#if recordingNow || phase === "starting"}
+          {#if live_or_starting}
             <h1>New meeting</h1>
-            <p class="meta">English · saved to your Documents folder as you go</p>
+            <p class="meta" dir="auto">
+              {#if current}
+                {detected ? `Detected: ${nameOf(current)}` : nameOf(current)}{switching ? " · switching…" : ""}
+              {:else}
+                Detecting the language…
+              {/if}
+              · saved to your Documents folder as you go
+            </p>
           {:else if detail}
             <h1 dir="auto">{detail.summary.title}</h1>
             <button class="btn quiet" onclick={() => api.openFolder(detail!.summary.id)}>Show in Finder</button>
@@ -179,16 +275,63 @@
         </div>
         <div class="controls">
           {#if recordingNow}
+            <label class="picker">
+              <span class="visually-hidden">Change language</span>
+              <select
+                aria-label="Change language"
+                disabled={phase === "stopping" || switching}
+                value=""
+                onchange={(e) => {
+                  changeLanguage(e.currentTarget.value);
+                  e.currentTarget.value = "";
+                }}
+              >
+                <option value="" disabled>Change language…</option>
+                {#each groups as g (g.label)}
+                  {#if g.items.some((l) => l.installed)}
+                    <optgroup label={g.label}>
+                      {#each g.items.filter((l) => l.installed) as l (l.id)}
+                        <option value={l.id}>{l.name} · {l.native_name}</option>
+                      {/each}
+                    </optgroup>
+                  {/if}
+                {/each}
+              </select>
+            </label>
             <span class="timer meta" aria-live="off">{elapsed}</span>
             <button class="btn rec stop" onclick={stop} disabled={phase === "stopping"}>
               <span class="square" aria-hidden="true"></span>
               {phase === "stopping" ? "Saving…" : "Stop"}
             </button>
           {:else}
+            {#if ready}
+              <label class="picker">
+                <span class="visually-hidden">Meeting language</span>
+                <select
+                  aria-label="Meeting language"
+                  disabled={phase === "starting" || progress !== null}
+                  value={language}
+                  onchange={(e) => pick(e.currentTarget.value)}
+                >
+                  {#if langs?.detect_available}
+                    <option value="auto">Detect automatically (English, Arabic or Hindi)</option>
+                  {/if}
+                  {#each groups as g (g.label)}
+                    <optgroup label={g.label}>
+                      {#each g.items as l (l.id)}
+                        <option value={l.id} disabled={!l.installed}>
+                          {l.name} · {l.native_name}{l.installed ? "" : " (not downloaded)"}
+                        </option>
+                      {/each}
+                    </optgroup>
+                  {/each}
+                </select>
+              </label>
+            {/if}
             <button
               class="btn primary rec"
               onclick={record}
-              disabled={phase === "starting" || !model?.installed || progress !== null}
+              disabled={phase === "starting" || !ready || progress !== null}
             >
               <span class="dot" aria-hidden="true"></span>
               {phase === "starting" ? "Loading model…" : "Record"}
@@ -200,32 +343,29 @@
 
       <Banners {notices} dismiss={(i) => (notices = notices.filter((_, j) => j !== i))} />
 
-      {#if model && !model.installed}
+      {#if note && (live_or_starting || (!detail && ready))}
+        <div class="note" role="note"><p>{note}</p></div>
+      {/if}
+
+      {#if langs && packs && !ready}
         <section class="setup">
-          <h2>Download the English speech model</h2>
+          <h2>Download a language pack</h2>
           <p>
-            Habibi transcribes on this Mac, so it needs its speech model once ({formatBytes(model.total_bytes)}).
-            It is checked after download and kept in Habibi's own folder.
+            Habibi transcribes on this Mac, so it needs a speech model for each language you use, downloaded once.
+            Each file is checked after download and kept in Habibi's own folder. English is a good place to start.
           </p>
-          {#if progress}
-            <div class="progress">
-              <div class="track"><div class="fill" style:inline-size="{(100 * progress.bytes_done) / Math.max(1, progress.bytes_total)}%"></div></div>
-              <span class="meta">{formatBytes(progress.bytes_done)} of {formatBytes(progress.bytes_total)}</span>
-              <button class="btn quiet" onclick={() => api.cancelDownload()}>Cancel</button>
-            </div>
-          {:else}
-            <button class="btn primary" onclick={download}>
-              {model.remaining_bytes < model.total_bytes ? "Resume download" : "Download"}
-              ({formatBytes(model.remaining_bytes)})
-            </button>
-          {/if}
+          <Packs {packs} {progress} {download} cancel={() => api.cancelDownload()} {remove} />
         </section>
       {:else}
         <Transcript
           {lines}
-          empty={recordingNow || phase === "starting"
-            ? "Listening… Text appears here as people speak."
-            : "Press Record to transcribe a meeting. Your microphone is labelled “You” and your Mac's sound (the other people in the call) “Others”."}
+          lang={text.lang}
+          rtl={text.rtl}
+          empty={live_or_starting
+            ? current && langs?.languages.find((l) => l.id === current)?.model_id.startsWith("whisper")
+              ? "Listening… With this language, text appears after each pause."
+              : "Listening… Text appears here as people speak."
+            : "Choose the meeting language, then press Record. Your microphone is labelled “You” and your Mac's sound (the other people in the call) “Others”."}
         />
       {/if}
     {/if}
@@ -308,29 +448,27 @@
     border-radius: 14px;
     display: grid;
     gap: 12px;
-    justify-items: start;
-    max-inline-size: 640px;
+    max-inline-size: 760px;
+    overflow-y: auto;
+  }
+  .note {
+    margin-inline: 24px;
+    margin-block-end: 12px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--info-bg);
+    color: var(--info-ink);
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .setup h2 {
     font-size: 15px;
     font-weight: 600;
-  }
-  .progress {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    inline-size: 100%;
-  }
-  .track {
-    flex: 1;
-    block-size: 6px;
-    border-radius: 3px;
-    background: var(--hairline);
-    overflow: hidden;
-  }
-  .fill {
-    block-size: 100%;
-    background: var(--accent);
-    transition: inline-size 0.2s linear;
   }
 </style>

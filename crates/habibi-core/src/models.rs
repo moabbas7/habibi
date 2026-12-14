@@ -33,14 +33,31 @@ pub struct ModelFile {
     pub sha256: String,
 }
 
+/// Who converted a model into the format the app runs, when that is not the
+/// original authors, and under what licence they publish the conversion.
+#[derive(Debug, Clone, Serialize)]
+pub struct Conversion {
+    pub by: String,
+    pub licence: String,
+    /// The repository the files are downloaded from, pinned to `commit`.
+    pub url: String,
+    pub commit: String,
+}
+
 /// A downloadable model.
 #[derive(Debug, Clone, Serialize)]
 pub struct ModelSpec {
     pub id: String,
     pub display_name: String,
+    /// The model family, used as the heading in Credits (several specs can share one).
+    pub family: String,
+    /// The original model's licence.
     pub licence: String,
     /// Attribution shown in the app's credits.
     pub credit: String,
+    /// Where the original model is published.
+    pub source_url: String,
+    pub conversion: Option<Conversion>,
     pub files: Vec<ModelFile>,
 }
 
@@ -50,63 +67,8 @@ impl ModelSpec {
     }
 }
 
-/// The models this version of the app knows about.
-pub mod catalogue {
-    use super::{ModelFile, ModelSpec};
-
-    /// Hugging Face mirror of the sherpa-onnx Parakeet export, pinned to a commit so
-    /// the files (and their checksums) can never change under us.
-    const PARAKEET_BASE: &str = "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/resolve/84b478d541cdbf0c296a7ab5f1e20a6f8f998114";
-
-    pub const PARAKEET_EN_ID: &str = "parakeet-tdt-0.6b-v2-int8";
-    pub const SILERO_VAD_ID: &str = "silero-vad";
-
-    fn file(base: &str, name: &str, size: u64, sha256: &str) -> ModelFile {
-        ModelFile {
-            name: name.to_string(),
-            url: format!("{base}/{name}"),
-            size,
-            sha256: sha256.to_string(),
-        }
-    }
-
-    /// NVIDIA Parakeet TDT 0.6B v2, int8 (English). About 660 MB.
-    pub fn parakeet_en() -> ModelSpec {
-        ModelSpec {
-            id: PARAKEET_EN_ID.into(),
-            display_name: "English speech (Parakeet TDT 0.6B v2)".into(),
-            licence: "CC-BY-4.0".into(),
-            credit: "NVIDIA Parakeet TDT 0.6B v2, licensed under CC-BY-4.0. Converted to ONNX by the sherpa-onnx project.".into(),
-            files: vec![
-                file(PARAKEET_BASE, "encoder.int8.onnx", 652_282_309, "92a10bd9c23936ea0566c29f963bc57c2a5df4261b6a8921c39abea66557ca8b"),
-                file(PARAKEET_BASE, "decoder.int8.onnx", 7_257_753, "4d097bae3bac5c96018d5293ba39f1b657296102b142affda40378f38b020f41"),
-                file(PARAKEET_BASE, "joiner.int8.onnx", 1_739_080, "77a29f3e5ac7d37074e0af465391b80f314015d5b97f0f90c6c7767f1d56f428"),
-                file(PARAKEET_BASE, "tokens.txt", 9_384, "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"),
-            ],
-        }
-    }
-
-    /// Silero VAD (voice activity detection), about 0.6 MB.
-    pub fn silero_vad() -> ModelSpec {
-        ModelSpec {
-            id: SILERO_VAD_ID.into(),
-            display_name: "Voice activity detection (Silero VAD)".into(),
-            licence: "MIT".into(),
-            credit: "Silero VAD, MIT licence.".into(),
-            files: vec![file(
-                "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models",
-                "silero_vad.onnx",
-                643_854,
-                "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
-            )],
-        }
-    }
-
-    /// Every model the app may download, for the credits screen.
-    pub fn all() -> Vec<ModelSpec> {
-        vec![parakeet_en(), silero_vad()]
-    }
-}
+/// The models this version of the app knows about (in `catalogue.rs`).
+pub use crate::catalogue;
 
 #[derive(Debug, thiserror::Error)]
 pub enum ModelError {
@@ -269,6 +231,16 @@ impl ModelManager {
         })
     }
 
+    /// Delete a model's folder, including partial downloads. Freeing a loaded
+    /// model is the caller's job (see `ModelSlot`).
+    pub fn remove(&self, spec: &ModelSpec) -> std::io::Result<()> {
+        let dir = self.model_dir(spec);
+        match std::fs::remove_dir_all(&dir) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        }
+    }
+
     /// Bytes still to download, counting partial files already on disk.
     pub fn remaining_bytes(&self, spec: &ModelSpec) -> u64 {
         let dir = self.model_dir(spec);
@@ -369,6 +341,39 @@ impl ModelManager {
             bytes_total: total,
         });
         Ok(dir)
+    }
+
+    /// Download several models as one job (a language pack). Duplicates are
+    /// fetched once; the free-disk check covers everything still missing and
+    /// runs before any request; progress covers the whole set.
+    pub async fn ensure_all(
+        &self,
+        specs: &[ModelSpec],
+        cancel: &CancelFlag,
+        mut on_progress: impl FnMut(Progress),
+    ) -> Result<(), ModelError> {
+        let mut unique: Vec<&ModelSpec> = Vec::new();
+        for s in specs {
+            if !unique.iter().any(|u| u.id == s.id) {
+                unique.push(s);
+            }
+        }
+        let owned: Vec<ModelSpec> = unique.iter().map(|s| (*s).clone()).collect();
+        self.check_disk_all(&owned)?;
+        let total: u64 = unique.iter().map(|s| s.total_size()).sum();
+        let mut done_before = 0;
+        for spec in unique {
+            let base = done_before;
+            self.ensure(spec, cancel, |p| {
+                on_progress(Progress {
+                    bytes_done: base + p.bytes_done,
+                    bytes_total: total,
+                })
+            })
+            .await?;
+            done_before += spec.total_size();
+        }
+        Ok(())
     }
 
     fn check_host(&self, url: &str) -> Result<(), ModelError> {
@@ -530,12 +535,37 @@ mod tests {
 
     #[test]
     fn catalogue_is_well_formed() {
-        for spec in catalogue::all() {
+        let all = catalogue::all();
+        assert_eq!(all.len(), 5 + 22);
+        let mut ids: Vec<&str> = all.iter().map(|s| s.id.as_str()).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), all.len(), "duplicate model ids");
+        for spec in &all {
             assert!(!spec.files.is_empty());
+            assert!(!spec.credit.is_empty() && !spec.licence.is_empty());
             for f in &spec.files {
                 assert_eq!(f.sha256.len(), 64, "{}", f.name);
                 assert!(f.url.starts_with("https://"));
                 assert!(f.size > 0);
+                let host = reqwest::Url::parse(&f.url).unwrap();
+                assert!(
+                    ["huggingface.co", "github.com"].contains(&host.host_str().unwrap()),
+                    "{}",
+                    f.url
+                );
+            }
+            // Community conversions are pinned to a commit, and the URLs use it.
+            if let Some(c) = &spec.conversion {
+                assert_eq!(c.commit.len(), 40);
+                assert!(!c.licence.is_empty());
+                if spec.id != catalogue::SILERO_VAD_ID {
+                    assert!(
+                        spec.files.iter().all(|f| f.url.contains(&c.commit)),
+                        "{}",
+                        spec.id
+                    );
+                }
             }
         }
     }

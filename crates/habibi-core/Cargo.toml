@@ -12,6 +12,8 @@ serde_json.workspace = true
 thiserror.workspace = true
 log.workspace = true
 sherpa-onnx = "2.0.4"
+# whisper.cpp (Arabic and Hinglish models, language detection). Metal only: no other GPU backends.
+whisper-rs = { version = "0.16", features = ["metal", "log_backend"] }
 reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream", "http2"] }
 tokio = { version = "1", features = ["rt", "macros", "fs", "io-util", "time", "sync"] }
 futures-util = "0.3"

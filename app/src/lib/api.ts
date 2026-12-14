@@ -21,10 +21,19 @@ export interface Notice {
   settings_url: string | null;
 }
 
+export interface Conversion {
+  by: string;
+  licence: string;
+  url: string;
+  commit: string;
+}
+
 export interface Credit {
   name: string;
   licence: string;
   credit: string;
+  source_url: string;
+  conversion: Conversion | null;
 }
 
 export interface AppInfo {
@@ -34,11 +43,61 @@ export interface AppInfo {
   credits: Credit[];
 }
 
-export interface ModelStatus {
-  installed: boolean;
+export interface Component {
+  model_id: string;
+  label: string;
+  size_bytes: number;
   remaining_bytes: number;
-  total_bytes: number;
+  installed: boolean;
+  licence: string;
+  credit: string;
+  conversion: Conversion | null;
+}
+
+export interface Pack {
+  id: string;
+  name: string;
+  description: string;
+  pick_components: boolean;
+  components: Component[];
+}
+
+export interface Packs {
+  packs: Pack[];
+  vad_installed: boolean;
+  vad_bytes: number;
   downloading: boolean;
+  free_bytes: number | null;
+  disk_margin_bytes: number;
+}
+
+export type Accuracy = "good" | "improving" | "not_measured";
+
+export interface Language {
+  id: string;
+  name: string;
+  native_name: string;
+  pack: "en" | "indian" | "arabic";
+  model_id: string;
+  accuracy: Accuracy;
+  text_lang: string;
+  rtl: boolean;
+  installed: boolean;
+}
+
+export interface Languages {
+  languages: Language[];
+  detect_available: boolean;
+  detectable: string[];
+  /** A language id, or "auto". */
+  selected: string;
+  output_script: string;
+  vad_installed: boolean;
+}
+
+export interface LanguageChanged {
+  id: string;
+  detected: boolean;
 }
 
 export interface Progress {
@@ -63,6 +122,7 @@ export interface MeetingSummary {
   title: string;
   started: string;
   duration_s: number | null;
+  language: string;
   path: string;
 }
 
@@ -79,11 +139,15 @@ export interface MeetingDetail {
 
 export const api = {
   appInfo: () => invoke<AppInfo>("app_info"),
-  modelStatus: () => invoke<ModelStatus>("model_status"),
-  downloadModels: () => invoke<void>("download_models"),
+  packs: () => invoke<Packs>("packs"),
+  download: (modelIds: string[]) => invoke<void>("download", { modelIds }),
+  removeModel: (modelId: string) => invoke<void>("remove_model", { modelId }),
   cancelDownload: () => invoke<void>("cancel_download"),
+  languages: () => invoke<Languages>("get_languages"),
+  setLanguage: (language: string) => invoke<void>("set_language", { language }),
+  changeLanguage: (language: string) => invoke<void>("change_language", { language }),
   memoryCheck: () => invoke<MemoryCheck>("memory_check"),
-  startRecording: () => invoke<Started>("start_recording"),
+  startRecording: (language: string) => invoke<Started>("start_recording", { language }),
   stopRecording: () => invoke<string>("stop_recording"),
   isRecording: () => invoke<boolean>("is_recording"),
   listMeetings: () => invoke<MeetingSummary[]>("list_meetings"),
@@ -99,7 +163,16 @@ export const events = {
     listen<Notice>("notice", (e) => f(e.payload)),
   modelProgress: (f: (p: Progress) => void): Promise<UnlistenFn> =>
     listen<Progress>("model-progress", (e) => f(e.payload)),
+  language: (f: (l: LanguageChanged) => void): Promise<UnlistenFn> =>
+    listen<LanguageChanged>("language", (e) => f(e.payload)),
 };
+
+/** The short note shown when a language is selected whose accuracy is weak or unknown. */
+export function accuracyNote(a: Accuracy): string | null {
+  if (a === "improving") return "Accuracy is still improving for this language. Expect to correct parts of the transcript.";
+  if (a === "not_measured") return "Accuracy for this language hasn't been measured yet.";
+  return null;
+}
 
 export function formatBytes(n: number): string {
   return n >= 100_000_000 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`;
@@ -131,4 +204,10 @@ export interface Line {
   speaker: string;
   text: string;
   interim?: boolean;
+}
+
+/** `lang` and direction for transcript text in a meeting language. */
+export function textLang(languages: Language[], id: string | undefined): { lang: string; rtl: boolean } {
+  const l = languages.find((x) => x.id === id);
+  return l ? { lang: l.text_lang, rtl: l.rtl } : { lang: "", rtl: false };
 }

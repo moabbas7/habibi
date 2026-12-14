@@ -9,12 +9,14 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use habibi_audio::{Capture, CaptureNotice, Permission, SYSTEM_AUDIO_SETTINGS_URL};
-use habibi_core::engine::{ModelSlot, ParakeetEngine, SpeechEngine};
+use habibi_core::engine::{ModelSlot, SpeechEngine, load_detector, load_language};
+use habibi_core::languages::{self, Language};
 use habibi_core::meeting::{MeetingDetail, MeetingStore, MeetingSummary};
 use habibi_core::memory;
-use habibi_core::models::{CancelFlag, ModelManager, ModelSpec, catalogue};
-use habibi_core::pipeline::{PipelineConfig, PipelineEvent};
+use habibi_core::models::{CancelFlag, Conversion, DiskSpace, ModelManager, catalogue};
+use habibi_core::pipeline::{PipelineConfig, PipelineEvent, Resolver, Routing};
 use habibi_core::session::Session;
+use habibi_core::settings::Settings;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use tauri_plugin_opener::OpenerExt;
@@ -33,7 +35,9 @@ struct Active {
 struct AppState {
     meetings: MeetingStore,
     models: Arc<ModelManager>,
-    slot: ModelSlot,
+    slot: Arc<ModelSlot>,
+    settings: Mutex<Settings>,
+    settings_path: PathBuf,
     recording: Mutex<Option<Active>>,
     download: Mutex<Option<CancelFlag>>,
     /// Bumped on every recording start, so a pending unload can tell it is stale.
@@ -86,15 +90,18 @@ fn notify(
     );
 }
 
-fn speech_models() -> [ModelSpec; 2] {
-    [catalogue::parakeet_en(), catalogue::silero_vad()]
+fn installed(state: &AppState, model_id: &str) -> bool {
+    catalogue::get(model_id).is_some_and(|m| state.models.is_installed(&m))
 }
 
+/// One credit per model family, with the conversion's own licence beside the original's.
 #[derive(Serialize)]
 struct Credit {
     name: String,
     licence: String,
     credit: String,
+    source_url: String,
+    conversion: Option<Conversion>,
 }
 
 #[derive(Serialize)]
@@ -107,37 +114,101 @@ struct AppInfo {
 
 #[tauri::command]
 fn app_info(state: State<'_, AppState>) -> AppInfo {
+    let mut credits: Vec<Credit> = vec![];
+    for m in catalogue::all() {
+        if credits
+            .iter()
+            .any(|c| c.name == m.family && c.credit == m.credit)
+        {
+            continue;
+        }
+        credits.push(Credit {
+            name: m.family,
+            licence: m.licence,
+            credit: m.credit,
+            source_url: m.source_url,
+            conversion: m.conversion,
+        });
+    }
     AppInfo {
         version: env!("CARGO_PKG_VERSION"),
         meetings_dir: state.meetings.root().to_path_buf(),
         models_dir: state.models.root().to_path_buf(),
-        credits: catalogue::all()
-            .into_iter()
-            .map(|m| Credit {
-                name: m.display_name,
-                licence: m.licence,
-                credit: m.credit,
-            })
-            .collect(),
+        credits,
     }
 }
 
+/// A pack component as the model manager shows it: what it costs to download,
+/// under what licence, and whose work it is, before anything is fetched.
 #[derive(Serialize)]
-struct ModelStatus {
-    installed: bool,
+struct ComponentView {
+    model_id: String,
+    label: String,
+    size_bytes: u64,
     remaining_bytes: u64,
-    total_bytes: u64,
+    installed: bool,
+    licence: String,
+    credit: String,
+    conversion: Option<Conversion>,
+}
+
+#[derive(Serialize)]
+struct PackView {
+    id: String,
+    name: String,
+    description: String,
+    pick_components: bool,
+    components: Vec<ComponentView>,
+}
+
+#[derive(Serialize)]
+struct PacksView {
+    packs: Vec<PackView>,
+    /// Silero VAD: needed by every language, downloaded with the first pack.
+    vad_installed: bool,
+    vad_bytes: u64,
     downloading: bool,
+    /// Free space where models are kept.
+    free_bytes: Option<u64>,
+    disk_margin_bytes: u64,
 }
 
 #[tauri::command]
-fn model_status(state: State<'_, AppState>) -> ModelStatus {
-    let specs = speech_models();
-    ModelStatus {
-        installed: specs.iter().all(|s| state.models.is_installed(s)),
-        remaining_bytes: specs.iter().map(|s| state.models.remaining_bytes(s)).sum(),
-        total_bytes: specs.iter().map(|s| s.total_size()).sum(),
+fn packs(state: State<'_, AppState>) -> PacksView {
+    let mm = &state.models;
+    let vad = catalogue::silero_vad();
+    PacksView {
+        packs: languages::packs()
+            .into_iter()
+            .map(|p| PackView {
+                id: p.id,
+                name: p.name,
+                description: p.description,
+                pick_components: p.pick_components,
+                components: p
+                    .components
+                    .into_iter()
+                    .filter_map(|c| {
+                        let spec = catalogue::get(&c.model_id)?;
+                        Some(ComponentView {
+                            installed: mm.is_installed(&spec),
+                            remaining_bytes: mm.remaining_bytes(&spec),
+                            size_bytes: spec.total_size(),
+                            model_id: c.model_id,
+                            label: c.label,
+                            licence: spec.licence,
+                            credit: spec.credit,
+                            conversion: spec.conversion,
+                        })
+                    })
+                    .collect(),
+            })
+            .collect(),
+        vad_installed: mm.is_installed(&vad),
+        vad_bytes: vad.total_size(),
         downloading: state.download.lock().unwrap().is_some(),
+        free_bytes: habibi_core::models::RealDisk.available(mm.root()).ok(),
+        disk_margin_bytes: habibi_core::models::DISK_MARGIN,
     }
 }
 
@@ -147,9 +218,18 @@ struct DownloadProgress {
     bytes_total: u64,
 }
 
-/// Download the English speech models (resuming any earlier attempt).
+/// Download the chosen models (resuming any earlier attempt), plus Silero VAD if
+/// it is missing. Free disk is checked for all of it before any request.
 #[tauri::command]
-async fn download_models(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
+async fn download(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    model_ids: Vec<String>,
+) -> Result<(), String> {
+    let mut specs = vec![catalogue::silero_vad()];
+    for id in &model_ids {
+        specs.push(catalogue::get(id).ok_or_else(|| format!("Unknown model {id}."))?);
+    }
     let cancel = {
         let mut d = state.download.lock().unwrap();
         if d.is_some() {
@@ -159,37 +239,101 @@ async fn download_models(app: AppHandle, state: State<'_, AppState>) -> Result<(
         *d = Some(c.clone());
         c
     };
-    let specs = speech_models();
-    let total: u64 = specs.iter().map(|s| s.total_size()).sum();
-    let result = async {
-        // Check there is room for everything before fetching anything.
-        state
-            .models
-            .check_disk_all(&specs)
-            .map_err(|e| e.to_string())?;
-        let mut done_before = 0;
-        for spec in &specs {
-            let base = done_before;
-            state
-                .models
-                .ensure(spec, &cancel, |p| {
-                    let _ = app.emit(
-                        "model-progress",
-                        DownloadProgress {
-                            bytes_done: base + p.bytes_done,
-                            bytes_total: total,
-                        },
-                    );
-                })
-                .await
-                .map_err(|e| e.to_string())?;
-            done_before += spec.total_size();
-        }
-        Ok::<(), String>(())
-    }
-    .await;
+    let result = state
+        .models
+        .ensure_all(&specs, &cancel, |p| {
+            let _ = app.emit(
+                "model-progress",
+                DownloadProgress {
+                    bytes_done: p.bytes_done,
+                    bytes_total: p.bytes_total,
+                },
+            );
+        })
+        .await
+        .map_err(|e| e.to_string());
     *state.download.lock().unwrap() = None;
     result
+}
+
+/// Delete a downloaded model. Refused while recording or while it is loaded.
+#[tauri::command]
+fn remove_model(state: State<'_, AppState>, model_id: String) -> Result<(), String> {
+    if state.recording.lock().unwrap().is_some() || state.starting.load(Ordering::SeqCst) {
+        return Err("Stop the recording before removing a model.".into());
+    }
+    if state.download.lock().unwrap().is_some() {
+        return Err("Wait for the download to finish before removing a model.".into());
+    }
+    let spec = catalogue::get(&model_id).ok_or("Unknown model.")?;
+    if model_id == catalogue::SILERO_VAD_ID {
+        return Err("Voice activity detection is needed by every language.".into());
+    }
+    // Free it first if it is the loaded one.
+    if state
+        .slot
+        .loaded()
+        .is_some_and(|k| k == model_id || k.starts_with(&format!("{model_id}@")))
+    {
+        state.slot.unload();
+    }
+    state.models.remove(&spec).map_err(|e| e.to_string())
+}
+
+/// A meeting language, with whether its model is downloaded.
+#[derive(Serialize)]
+struct LanguageView {
+    #[serde(flatten)]
+    language: Language,
+    installed: bool,
+}
+
+#[derive(Serialize)]
+struct LanguagesView {
+    languages: Vec<LanguageView>,
+    /// Automatic detection is offered when Whisper base is downloaded and at
+    /// least two of English, Arabic and Hindi are.
+    detect_available: bool,
+    detectable: Vec<&'static str>,
+    selected: String,
+    output_script: String,
+    vad_installed: bool,
+}
+
+fn languages_view(state: &AppState) -> LanguagesView {
+    let is_installed = |id: &str| installed(state, id);
+    let detectable = languages::detectable_installed(is_installed);
+    let settings = state.settings.lock().unwrap().clone();
+    LanguagesView {
+        languages: languages::all()
+            .into_iter()
+            .map(|l| LanguageView {
+                installed: installed(state, &l.model_id),
+                language: l,
+            })
+            .collect(),
+        detect_available: installed(state, catalogue::WHISPER_BASE_ID) && detectable.len() >= 2,
+        detectable,
+        selected: settings.language,
+        output_script: settings.output_script,
+        vad_installed: installed(state, catalogue::SILERO_VAD_ID),
+    }
+}
+
+#[tauri::command]
+fn get_languages(state: State<'_, AppState>) -> LanguagesView {
+    languages_view(&state)
+}
+
+/// Remember the meeting language chosen in the picker.
+#[tauri::command]
+fn set_language(state: State<'_, AppState>, language: String) -> Result<(), String> {
+    if language != languages::AUTO && languages::get(&language).is_none() {
+        return Err(format!("Unknown language {language}."));
+    }
+    let mut s = state.settings.lock().unwrap();
+    s.set_language(&language);
+    s.save(&state.settings_path).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -231,6 +375,12 @@ fn permissions() -> Permissions {
     }
 }
 
+#[derive(Clone, Serialize)]
+struct LanguageChanged {
+    id: String,
+    detected: bool,
+}
+
 #[derive(Serialize)]
 struct Started {
     meeting_id: String,
@@ -239,15 +389,55 @@ struct Started {
     system_audio: bool,
 }
 
+/// Loads the model for a language change during a meeting, through the slot.
+fn resolver(app: &AppHandle) -> Resolver {
+    let app = app.clone();
+    Arc::new(move |target| {
+        let st = app.state::<AppState>();
+        let last_arabic = st.settings.lock().unwrap().last_arabic.clone();
+        let lang =
+            languages::resolve_target(&target, |id| installed(&st, id), last_arabic.as_deref())
+                .ok_or_else(|| {
+                    habibi_core::engine::EngineError::NotDownloaded(match &target {
+                        habibi_core::pipeline::Target::Detected(code) => {
+                            format!("A model for the detected language ({code})")
+                        }
+                        habibi_core::pipeline::Target::Chosen(id) => id.clone(),
+                    })
+                })?;
+        let engine = load_language(&st.slot, &st.models, &lang, ASR_THREADS)?;
+        Ok((lang.id, engine))
+    })
+}
+
 #[tauri::command]
-async fn start_recording(app: AppHandle, state: State<'_, AppState>) -> Result<Started, String> {
+async fn start_recording(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    language: String,
+) -> Result<Started, String> {
     if state.recording.lock().unwrap().is_some() {
         return Err("Already recording.".into());
     }
-    let (asr, vad) = (catalogue::parakeet_en(), catalogue::silero_vad());
-    if !state.models.is_installed(&asr) || !state.models.is_installed(&vad) {
-        return Err("The English speech model isn't downloaded yet.".into());
+    if !installed(&state, catalogue::SILERO_VAD_ID) {
+        return Err("Download a language pack first.".into());
     }
+    let auto = language == languages::AUTO;
+    let chosen = if auto {
+        if !languages_view(&state).detect_available {
+            return Err("Automatic detection needs its 60 MB model and at least two of English, Arabic and Hindi. Download them in Settings → Language packs.".into());
+        }
+        None
+    } else {
+        let l = languages::get(&language).ok_or_else(|| format!("Unknown language {language}."))?;
+        if !installed(&state, &l.model_id) {
+            return Err(format!(
+                "{} isn't downloaded yet. Download it in Settings → Language packs.",
+                l.name
+            ));
+        }
+        Some(l)
+    };
     if state.starting.swap(true, Ordering::SeqCst) {
         return Err("A recording is already starting.".into());
     }
@@ -271,35 +461,48 @@ async fn start_recording(app: AppHandle, state: State<'_, AppState>) -> Result<S
             settings_url: None,
         });
     }
-    let asr_dir = state.models.model_dir(&asr);
+    // Loads through the slot: whatever else was loaded is freed first.
     let engine: Arc<dyn SpeechEngine> = {
         let app2 = app.clone();
+        let chosen = chosen.clone();
         tauri::async_runtime::spawn_blocking(move || {
             let st = app2.state::<AppState>();
-            st.slot.get_or_load(catalogue::PARAKEET_EN_ID, || {
-                Ok(Arc::new(ParakeetEngine::load(
-                    catalogue::PARAKEET_EN_ID,
-                    &asr_dir,
-                    ASR_THREADS,
-                )?))
-            })
+            match &chosen {
+                Some(l) => load_language(&st.slot, &st.models, l, ASR_THREADS),
+                None => load_detector(&st.slot, &st.models, ASR_THREADS as usize),
+            }
         })
         .await
         .map_err(|e| e.to_string())?
         .map_err(|e| e.to_string())?
+    };
+    let config = match &chosen {
+        Some(l) => l.pipeline_config(),
+        None => PipelineConfig::for_detection(),
+    };
+    let detectable = languages_view(&state).detectable;
+    let routing = Routing {
+        resolver: resolver(&app),
+        detect_candidates: detectable.iter().map(|s| s.to_string()).collect(),
+        detect_after_s: languages::DETECT_AFTER_S,
     };
 
     let events = app.clone();
     let session = Session::start(
         &state.meetings,
         engine,
-        &state.models.model_dir(&vad),
-        PipelineConfig::default(),
+        &language,
+        Some(routing),
+        &state.models.model_dir(&catalogue::silero_vad()),
+        config,
         move |ev| match ev {
             PipelineEvent::Segment(seg) => {
                 let _ = events.emit("transcript", seg);
             }
             PipelineEvent::Error { message } => notify(&events, "error", message, None),
+            PipelineEvent::Language { id, detected } => {
+                let _ = events.emit("language", LanguageChanged { id, detected });
+            }
         },
     )?;
 
@@ -420,6 +623,20 @@ fn schedule_unload(app: &AppHandle) {
     });
 }
 
+/// Switch a running meeting to another language. The model loads in the
+/// background (the old one is freed first); a `language` event confirms it.
+#[tauri::command]
+fn change_language(state: State<'_, AppState>, language: String) -> Result<(), String> {
+    let l = languages::get(&language).ok_or_else(|| format!("Unknown language {language}."))?;
+    if !installed(&state, &l.model_id) {
+        return Err(format!("{} isn't downloaded yet.", l.name));
+    }
+    let rec = state.recording.lock().unwrap();
+    let active = rec.as_ref().ok_or("Not recording.")?;
+    active.session.set_language(&language);
+    Ok(())
+}
+
 #[tauri::command]
 fn is_recording(state: State<'_, AppState>) -> bool {
     state.recording.lock().unwrap().is_some()
@@ -485,10 +702,13 @@ pub fn run() {
                 .path()
                 .document_dir()
                 .unwrap_or_else(|_| app.path().home_dir().unwrap_or_default());
+            let settings_path = data.join("settings.json");
             app.manage(AppState {
                 meetings: MeetingStore::new(docs.join("Habibi")),
                 models: Arc::new(ModelManager::new(data.join("models"))),
-                slot: ModelSlot::new(),
+                slot: Arc::new(ModelSlot::new()),
+                settings: Mutex::new(Settings::load(&settings_path)),
+                settings_path,
                 recording: Mutex::new(None),
                 download: Mutex::new(None),
                 generation: AtomicU64::new(0),
@@ -512,8 +732,12 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             app_info,
-            model_status,
-            download_models,
+            packs,
+            download,
+            remove_model,
+            get_languages,
+            set_language,
+            change_language,
             cancel_download,
             memory_check,
             permissions,

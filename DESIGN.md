@@ -49,6 +49,10 @@ Every text and background pair is at least 4.5:1 contrast. Red is reserved for r
   - A full-width tinted block with a 12 px radius, an icon-free message and an optional action button (for example "Open System Settings").
   - It can be dismissed.
 - **Progress bar:** 6 px tall, rounded, with an accent fill on a hairline track and "312 of 661 MB" beside it.
+- **Language picker:** a native select (36 px, 10 px radius, hairline border) beside Record, grouped English / Indian languages / Arabic, each option as "English name · native name". Languages not downloaded stay listed but disabled. While recording it becomes "Change language…".
+- **Accuracy note:** an info-tinted block under the banners, one sentence, not dismissible; shown only for a language marked "improving" or "not measured".
+- **Pack card:** a surface card per language pack with a hairline border and a 14 px radius. Each model gets a row: its label, its size (or "Downloaded"), and a muted licence-and-credit line beneath. One primary Download button shows the total size; packs whose parts are picked one by one use checkboxes.
+- **Transcript text in a right-to-left meeting:** a line holding Arabic script is set `dir="rtl"`, even if it begins with a Latin word, and carries the meeting's `lang`; the speaker label and time stay in the interface direction.
 - **Buttons:**
   - primary (brand fill)
   - secondary (surface fill with a hairline border)
