@@ -57,6 +57,22 @@ jobs:
           path: .test-models
           key: models-${{ inputs.heavy && 'heavy-' || '' }}${{ hashFiles('crates/habibi-core/src/catalogue.rs') }}
 
+      # sherpa-onnx-sys would otherwise extract its libraries into target/sherpa-onnx-prebuilt/,
+      # which rust-cache prunes while keeping the build script's output that points there, so
+      # cached builds fail to link. Keep them outside target/, pinned and cached on their own.
+      - name: Cache sherpa-onnx static libraries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/sherpa-onnx
+          key: sherpa-onnx-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', '.github/scripts/fetch-sherpa-onnx.sh') }}
+
+      - name: Fetch sherpa-onnx static libraries
+        env:
+          DEST: ${{ runner.temp }}/sherpa-onnx
+        run: |
+          lib_dir=$(.github/scripts/fetch-sherpa-onnx.sh "$DEST")
+          echo "SHERPA_ONNX_LIB_DIR=$lib_dir" >> "$GITHUB_ENV"
+
       - name: Install frontend dependencies
         working-directory: app
         run: npm ci
