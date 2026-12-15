@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Habibi's app icon. Regenerate every size from this file with:
+       cd app && npx tauri icon src-tauri/icons/icon.svg
+       The macOS grid: an 824 px rounded square (radius 185) inset 100 px on a 1024 canvas,
+       with a soft shadow in the margin. Inside, a speech bubble with Devanagari "ब" and
+       Arabic "ب" (both "b", as in Habibi), drawn as strokes so no font is needed. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7B24A"/>
+      <stop offset="1" stop-color="#E0602C"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#shadow)"/>
+  <path fill="#FFF7EC" d="M318 236 H706 A118 118 0 0 1 824 354 V594 A118 118 0 0 1 706 712 H440 L292 816 L322 712 H318 A118 118 0 0 1 200 594 V354 A118 118 0 0 1 318 236 Z"/>
+  <g fill="none" stroke="#1F4E46" stroke-width="50" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M252 368 H490"/>
+    <path d="M450 368 V604"/>
+    <path d="M306 368 C278 452 290 536 372 540 C414 542 440 520 450 486"/>
+    <path d="M310 478 L384 418" stroke-width="40"/>
+    <path d="M778 418 C784 510 744 540 664 540 C590 540 556 520 556 458"/>
+  </g>
+  <circle cx="664" cy="626" r="32" fill="#C2412D"/>
+</svg>

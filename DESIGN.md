@@ -63,6 +63,8 @@ Every text and background pair is at least 4.5:1 contrast. Red is reserved for r
   - quiet (text only, brand colour)
   - All have a 10 px radius, a 36 px height and a 2 px brand focus ring with a 2 px offset.
 
+- **App icon:** on Apple's 1024 px grid, an 824 px rounded square (185 px radius) with a soft shadow in the 100 px margin. A saffron-to-terracotta gradient (#F7B24A → #E0602C), a cream (#FFF7EC) speech bubble with its tail at the lower left, and inside it Devanagari ब and Arabic ب in brand green (#1F4E46), the Arabic dot in the record red. Source: `app/src-tauri/icons/icon.svg`.
+
 ## 5. Layout
 
 - **Two panes.** A sidebar of past meetings (280 px) on the inline-start side, and the main pane.
