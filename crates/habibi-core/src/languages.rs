@@ -7,8 +7,8 @@
 //! - **Improving:** independent test data put the best model above ~30% word
 //!   error rate (Egyptian, Emirati, Levantine and Moroccan Arabic; Kannada and
 //!   Tamil natural speech; Hinglish), or the only scores come from the
-//!   dialect model's own training corpus and are already above 15% (Iraqi,
-//!   Yemeni, Sudanese), so real-world results are likely worse.
+//!   dialect model's own training corpus (Saudi, Iraqi, Yemeni, Sudanese), so
+//!   they say little about real-world results, which are likely worse.
 //! - **Not measured:** no test was run (19 of the 22 Indian languages, and
 //!   Arabic dialects outside the tested ones).
 //! - **Good:** everything else that was measured.
@@ -183,7 +183,7 @@ const ARABIC_DIALECTS: [(&str, &str, &str, Accuracy); 9] = [
         "إماراتي",
         Accuracy::Improving,
     ),
-    ("ar-gulf-sa", "Gulf (Saudi)", "سعودي", Accuracy::Good),
+    ("ar-gulf-sa", "Gulf (Saudi)", "سعودي", Accuracy::Improving),
     ("ar-lev", "Levantine", "شامي", Accuracy::Improving),
     ("ar-iq", "Iraqi", "عراقي", Accuracy::Improving),
     ("ar-ma", "Moroccan (Maghrebi)", "مغربي", Accuracy::Improving),
@@ -466,7 +466,19 @@ mod tests {
 
     #[test]
     fn weak_languages_are_flagged() {
-        for id in ["ar-eg", "ar-gulf-ae", "ar-ma", "kn", "ta", "hi-en"] {
+        for id in [
+            "ar-eg",
+            "ar-gulf-ae",
+            "ar-gulf-sa",
+            "ar-lev",
+            "ar-iq",
+            "ar-ma",
+            "ar-ye",
+            "ar-sd",
+            "kn",
+            "ta",
+            "hi-en",
+        ] {
             assert_eq!(get(id).unwrap().accuracy, Accuracy::Improving, "{id}");
         }
         for id in ["en", "hi", "ar-msa"] {

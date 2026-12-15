@@ -41,8 +41,11 @@ open ../target/debug/bundle/macos/Habibi.app
 **Test permissions with the bundled app, not `tauri dev`.** macOS gives the microphone and
 system-audio permissions to the process that launched the app. Under `npm run tauri dev`, that
 is your terminal. The prompts then name the terminal, and any denial applies to the terminal
-too. The `.app` bundle is ad-hoc signed (`signingIdentity: "-"`) and has its own usage strings
-from `app/src-tauri/Info.plist`.
+too. The `.app` bundle is ad-hoc signed (`signingIdentity: "-"`) with the hardened runtime, and
+has its own usage strings from `app/src-tauri/Info.plist`. The hardened runtime blocks the
+microphone unless the app has the `com.apple.security.device.audio-input` entitlement, which
+`app/src-tauri/Entitlements.plist` gives it (`bundle.macOS.entitlements`). Habibi needs macOS
+14.2 or later (`minimumSystemVersion`), for the system-audio process tap.
 
 To reset Habibi's permissions so the prompts appear again:
 
@@ -272,6 +275,14 @@ Added in the import phase:
 
 No new Homebrew packages: ffmpeg (already installed) was used once to make the small committed test files.
 
+Added in the release phase:
+
+| What | Where | Remove with |
+|---|---|---|
+| Release build output (the app, the notes worker, the .dmg) | target/release (gitignored, about 6 GB) | `rm -rf target/release` |
+| dmgbuild 2.0.0, ds-store and mac-alias, only while `make-dmg.sh` runs | a temporary venv in `$TMPDIR` | removed automatically |
+| A copy of the .dmg for manual check 46 | ~/Desktop/habibi-dmg-test | `rm -rf ~/Desktop/habibi-dmg-test` |
+
 ## Manual checks still to do
 
 These need a person at the Mac: real permission prompts, a voice, and a look at the screen.
@@ -308,7 +319,7 @@ Run them with the bundled app, opened from the Desktop alias or with
 9. **Language picker.**
    - Next to **Record**: English, the Indian languages and the Arabic varieties, with ones not downloaded greyed out and marked "(not downloaded)".
    - The choice should still be selected after quitting and reopening Habibi.
-10. **Accuracy notes.** Choosing Egyptian, Emirati or Moroccan Arabic, Kannada, Tamil or Hinglish should show "Accuracy is still improving for this language". Bengali (for example) should show "hasn't been measured yet". English, Hindi and MSA should show no note.
+10. **Accuracy notes.** Choosing Egyptian, Emirati, Saudi or Moroccan Arabic, Kannada, Tamil or Hinglish should show "Accuracy is still improving for this language". Bengali (for example) should show "hasn't been measured yet". English, Hindi and MSA should show no note.
 11. **Arabic display.**
     - Choose Arabic: Modern Standard, record, and play `afplay research/data/ar-fleurs/ar-fleurs_019.wav`. The line should appear after the pause and read right to left, aligned to the right of its column.
     - Speak or play a line mixing Arabic and English (for example "الاجتماع على Zoom بكرة"): the English word should stay in place inside the right-to-left line, and the line should still read right to left if it starts with the English word.
@@ -367,6 +378,47 @@ Run them with the bundled app, opened from the Desktop alias or with
 43. **Meeting audio: compressed.** With the default, record a minute and stop. After a few seconds the folder should hold `you.m4a` and `others.m4a` and no WAVs; both should play in QuickTime. The meeting list should show its size (about 0.5 MB a minute).
 44. **Meeting audio: WAV and delete.** Choose "Keep the original WAV files", record and check the WAVs stay. Choose "Delete the audio", record and check only `transcript.md` is left, and that notes can still be written.
 45. **App icon.** Check the app icon in the Dock, Finder and Desktop at small and large sizes: an orange rounded square with a cream speech bubble holding a dark green ब and ب, and a red dot. It should be the same size as other apps' icons in the Dock, look right in light and dark mode, and still read as a bubble in Finder's list view (16 px). If an old blank icon is still shown, run `killall Dock; killall Finder`.
+
+46. **Installing the release .dmg from a fresh copy** (before tagging a release). Build the .dmg (see *Release build*), then make a copy that macOS treats as downloaded from the internet:
+
+    ```sh
+    mkdir -p ~/Desktop/habibi-dmg-test
+    cp target/release/bundle/dmg/Habibi_0.1.0_aarch64.dmg ~/Desktop/habibi-dmg-test/
+    xattr -w com.apple.quarantine "0081;$(printf %x "$(date +%s)");Safari;" ~/Desktop/habibi-dmg-test/Habibi_0.1.0_aarch64.dmg
+    ```
+
+    - Quit any running Habibi, and move any older copy out of /Applications.
+    - Open the copied .dmg. The window should show Habibi on the left, an arrow, and **Applications** on the right, with the volume named "Habibi 0.1.0" and Habibi's icon.
+    - Drag Habibi to Applications, eject the disk image, and follow the README's **Install** steps 4–7 word for word: the first open is refused; System Settings → Privacy & Security → **Open Anyway** works; the second dialog's **Open Anyway** opens it. Note any wording that differs from the README.
+    - Settings should show "Habibi 0.1.0" at the bottom.
+    - Download English, press **Record**: both permission prompts should name **Habibi**. Record a few seconds and check the lines and the saved meeting.
+    - Download Qwen3.5 2B and write notes for that meeting: this checks the notes worker runs from `/Applications/Habibi.app`.
+    - Quit, reopen from Launchpad or Finder: it should open with no warning.
+    - Afterwards, `rm -rf ~/Desktop/habibi-dmg-test`. The copy in /Applications can stay or go to the Bin.
+
+## Release build
+
+Habibi's releases are Apple silicon only (arm64), ad-hoc signed and **not notarised** (there is no Apple Developer account), so users allow the first open in System Settings → Privacy & Security → Open Anyway, as the README explains.
+
+**Locally** (same environment as *Build and run*; the release build needs about 6 GB more disk in `target/release`):
+
+```sh
+cd app && npm ci && npm run tauri build      # release; builds and signs the notes worker too
+cd .. && app/scripts/make-dmg.sh target/release/bundle/macos/Habibi.app \
+  target/release/bundle/dmg/Habibi_0.1.0_aarch64.dmg
+shasum -a 256 target/release/bundle/dmg/Habibi_0.1.0_aarch64.dmg
+```
+
+- `app/scripts/make-dmg.sh` checks the app first: arm64 only for `habibi` and `habibi-notes`, a valid signature (`codesign --verify --deep --strict`), the microphone entitlement, and the version and minimum macOS in `Info.plist` matching `tauri.conf.json`. Then it builds the .dmg with [dmgbuild](https://github.com/dmgbuild/dmgbuild) (`app/dmg/settings.py`: the app, an arrow and an Applications link, LZMA-compressed). dmgbuild writes the Finder layout itself, so no Finder automation prompt appears and it works the same on CI. It is installed into a temporary venv from `app/dmg/requirements.txt`, pinned with hashes, and removed afterwards.
+- Release builds use thin LTO (root `Cargo.toml`). The first one takes about 15–20 minutes on the M1 test Mac.
+
+**On GitHub** (`.github/workflows/release.yml`): pushing a tag like `v0.1.0` runs it, and nothing else does.
+1. The commit-message attribution check runs on the tag's whole history.
+2. `.github/scripts/check-version.sh` checks the tag matches the version in the workspace `Cargo.toml`, `tauri.conf.json`, `package.json` and `package-lock.json`, and that `.github/release-notes/<tag>.md` exists.
+3. It runs the unit tests, builds from a clean checkout (no caches), packages the .dmg and its `.sha256`, and uploads both as a workflow artifact.
+4. It creates a **draft** release with the two files and the release notes, plus the checksum and the Open Anyway pointer. It never publishes: review the draft on GitHub and publish it by hand.
+
+**To cut a release:** set the version (workspace `Cargo.toml`, `app/src-tauri/tauri.conf.json`, `app/package.json`, then `npm install --package-lock-only` in `app/`), write `.github/release-notes/vX.Y.Z.md`, run the manual checks (including 46), then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 ## Not in this phase
 

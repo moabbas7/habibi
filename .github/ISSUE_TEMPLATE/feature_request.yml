@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest something Habibi should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The problem or situation, in your own words. For example, "My meetings switch between Tamil and English every few sentences."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Habibi help?
+      description: Your idea, if you have one. Alternatives you've tried are useful too.
+  - type: input
+    id: languages
+    attributes:
+      label: Languages involved
+      placeholder: "Gulf Arabic and English"

@@ -1,0 +1,143 @@
+name: Release
+
+# Runs only when a version tag (v1.2.3) is pushed. It builds the Apple silicon .dmg from
+# a clean checkout, computes its SHA-256 and creates a DRAFT GitHub release with both
+# files and the release notes. It never publishes: a person reviews the draft and
+# publishes it by hand.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  attribution:
+    name: no AI attribution in commit messages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Same patterns as .githooks/pre-push and ci.yml. A tag push has no "before", so
+      # every commit in the tagged history is checked.
+      - name: Check commit messages
+        run: |
+          pattern='co-authored-by:.*(claude|anthropic)|claude-session:|generated with \[?claude code'
+          bad=0
+          for sha in $(git rev-list "$GITHUB_SHA"); do
+            if git log -1 --format=%B "$sha" | grep -Eiq "$pattern"; then
+              echo "::error::Commit $sha has an AI attribution line in its message:"
+              git log -1 --format=%B "$sha" | grep -Ei "$pattern" | sed 's/^/    /'
+              bad=1
+            fi
+          done
+          if [ "$bad" -ne 0 ]; then
+            echo "Remove these lines from the commit messages, then tag again."
+            exit 1
+          fi
+          echo "No AI attribution found."
+
+  release:
+    name: build the .dmg and draft the release
+    needs: attribution
+    # Apple silicon runner: the .dmg is arm64 only.
+    runs-on: macos-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      CARGO_TERM_COLOR: always
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+
+      # No dependency or build caches here: a release is always built from source, never
+      # from a cache that other runs could have written.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Check the tag matches the version, and has release notes
+        run: .github/scripts/check-version.sh "$TAG"
+
+      - name: Fetch sherpa-onnx static libraries
+        env:
+          DEST: ${{ runner.temp }}/sherpa-onnx
+        run: |
+          lib_dir=$(.github/scripts/fetch-sherpa-onnx.sh "$DEST")
+          echo "SHERPA_ONNX_LIB_DIR=$lib_dir" >> "$GITHUB_ENV"
+
+      - name: Install frontend dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Type-check the frontend
+        working-directory: app
+        run: npm run check
+
+      # The unit tests, without the model downloads (those run in CI on main).
+      - run: cargo test --workspace
+
+      - name: Build Habibi.app (release, with the notes worker)
+        working-directory: app
+        run: npm run tauri build
+
+      - name: Package the .dmg and its checksum
+        id: dmg
+        run: |
+          version=${TAG#v}
+          dir=target/release/bundle/dmg
+          name="Habibi_${version}_aarch64.dmg"
+          app/scripts/make-dmg.sh target/release/bundle/macos/Habibi.app "$dir/$name"
+          (cd "$dir" && shasum -a 256 "$name" > "$name.sha256" && cat "$name.sha256")
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.dmg.outputs.name }}
+          path: |
+            ${{ steps.dmg.outputs.dir }}/${{ steps.dmg.outputs.name }}
+            ${{ steps.dmg.outputs.dir }}/${{ steps.dmg.outputs.name }}.sha256
+          if-no-files-found: error
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIR: ${{ steps.dmg.outputs.dir }}
+          NAME: ${{ steps.dmg.outputs.name }}
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          {
+            cat ".github/release-notes/$TAG.md"
+            echo
+            echo "## Checksum"
+            echo
+            echo "SHA-256 of \`$NAME\`:"
+            echo
+            echo '```'
+            cut -d' ' -f1 "$DIR/$NAME.sha256"
+            echo '```'
+            echo
+            echo "Check it with \`shasum -a 256 -c $NAME.sha256\` in the folder you downloaded both files to."
+            echo "Habibi is not notarised by Apple, so macOS blocks the first open: follow the"
+            echo "[install steps](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/README.md#install) (System Settings → Privacy & Security → Open Anyway)."
+          } > "$notes"
+          gh release create "$TAG" --draft --verify-tag \
+            --title "Habibi ${TAG#v}" --notes-file "$notes" \
+            "$DIR/$NAME" "$DIR/$NAME.sha256"
+          echo "Draft release created. Review it on GitHub and publish it by hand."

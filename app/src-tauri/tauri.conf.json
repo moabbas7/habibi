@@ -32,7 +32,8 @@
     "copyright": "MIT licence",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "macOS": {
-      "minimumSystemVersion": "13.0",
+      "minimumSystemVersion": "14.2",
+      "entitlements": "./Entitlements.plist",
       "signingIdentity": "-",
       "files": {
         "MacOS/habibi-notes": "./binaries/habibi-notes"
