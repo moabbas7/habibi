@@ -9,6 +9,7 @@ import * as data from "./data";
 
 const params = new URLSearchParams(location.search);
 const remind = params.get("remind") === "1";
+const withImported = params.get("imported") === "1";
 
 let recording = false;
 
@@ -28,9 +29,13 @@ function handler(cmd: string, payload?: InvokeArgs): unknown {
     case "memory_check":
       return { status: { available_bytes: 3.1e9, total_bytes: 8.6e9, pressure: "normal" }, warning: null };
     case "list_meetings":
-      return [...(recording ? [data.liveMeeting] : []), ...Object.values(data.meetings).map((m) => m.summary)];
+      return [
+        ...(recording ? [data.liveMeeting] : []),
+        ...Object.values(data.meetings).map((m) => m.summary),
+        ...(withImported ? [data.importedMeeting.summary] : []),
+      ];
     case "get_meeting":
-      return data.meetings[String(args?.id)];
+      return String(args?.id) === data.importedMeeting.summary.id ? data.importedMeeting : data.meetings[String(args?.id)];
     case "start_recording": {
       recording = true;
       const started: Started = { meeting_id: data.liveMeeting.id, notices: [], mic: true, system_audio: true };

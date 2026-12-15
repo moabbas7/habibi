@@ -6,11 +6,12 @@
 
 <p align="center">
   <strong>Meeting transcripts and notes for Arabic dialects, Indian languages, Hinglish and English,
-  made entirely on your Mac.</strong>
+  made on your Mac and private by default.</strong>
 </p>
 
 Most transcription tools either send your meetings to a server or work well only in English.
-Habibi runs open speech models on your own Mac: no account and no upload. It's built for
+Habibi runs open speech models on your own Mac: no account needed, and transcription happens
+on your Mac. It's built for
 languages the big tools handle badly: Egyptian or Gulf Arabic, Tamil, Kannada, Hindi with
 English mixed in. It's honest about how well each one works today.
 
@@ -122,8 +123,9 @@ Arabizi), telling apart more than two speakers, and Windows and Linux.
 
 ## Privacy
 
-**Everything happens on your Mac.** Recording, transcription, notes, import and storage all
-run locally. Habibi has no account, no analytics, no crash reporting and no update check.
+**Everything happens on your Mac by default.** Recording, transcription, import and storage
+always run locally, and so do meeting notes unless you choose cloud notes with your own key
+(below). Habibi has no account, no analytics, no crash reporting and no update check.
 
 **What stays on your Mac, and where:**
 

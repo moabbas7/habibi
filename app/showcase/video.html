@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<title>Habibi launch video (sample data)</title>
+<style>
+  html, body, #app { margin: 0; inline-size: 1920px; block-size: 1080px; overflow: hidden; }
+  #stage { position: relative; inline-size: 1920px; block-size: 1080px; overflow: hidden;
+    background: radial-gradient(circle at 88% 6%, #f9dfb8 0, transparent 40%), radial-gradient(circle at 4% 100%, #e5efec 0, transparent 38%), var(--canvas); }
+  #caption { position: absolute; inset-inline-start: 100px; inline-size: 486px; inset-block-start: 0; block-size: 1080px;
+    display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .cap { display: none; flex-direction: column; gap: 4px; }
+  .cap p { margin: 0; font-size: 54px; line-height: 1.12; font-weight: 700; color: var(--brand); letter-spacing: -0.8px; }
+  .cap p.soft { color: var(--ink); font-weight: 600; }
+  #win { position: absolute; inset-inline-start: 600px; inset-block-start: 118px; inline-size: 1280px; block-size: 844px;
+    border-radius: 18px; overflow: hidden; background: var(--canvas); box-shadow: 0 30px 70px rgb(31 78 70 / 0.22), 0 0 0 1px rgb(31 78 70 / 0.10);
+    transform-origin: 50% 50%; }
+  #bar { block-size: 44px; display: flex; align-items: center; gap: 9px; padding-inline: 18px; background: #efe8dc; border-block-end: 1px solid var(--hairline); }
+  #bar i { inline-size: 13px; block-size: 13px; border-radius: 50%; background: #e36a5c; }
+  #bar i:nth-child(2) { background: #e9b949; } #bar i:nth-child(3) { background: #69b56a; }
+  #bar span { flex: 1; text-align: center; font-size: 15px; font-weight: 600; color: var(--ink-muted); margin-inline-end: 66px; }
+  iframe { position: absolute; inset-block-start: 44px; inset-inline-start: 0; inline-size: 1280px; block-size: 800px; border: 0; display: none; background: var(--canvas); }
+  .card { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(circle at 50% 40%, #fbe7c7 0, transparent 55%), var(--canvas); }
+  .card img { inline-size: 250px; block-size: 250px; margin-block-end: -10px; }
+  .card h1 { margin: 0; font-size: 136px; line-height: 1; font-weight: 700; color: var(--brand); letter-spacing: -2px; }
+  .card p { margin: 0; font-size: 44px; font-weight: 600; color: var(--ink); }
+  .card p.muted { font-size: 36px; color: var(--ink-muted); font-weight: 500; }
+  .card p.url { font-size: 38px; color: var(--brand); }
+  #cursor { position: absolute; inline-size: 34px; block-size: 34px; display: none; z-index: 5; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.3)); }
+  #ring { position: absolute; display: none; border: 4px solid var(--accent); border-radius: 14px; z-index: 4; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="app">
+<div id="stage">
+  <div id="caption">
+    <div class="cap" id="cap-live"><p>Your meeting,</p><p class="soft">in your language.</p></div>
+    <div class="cap" id="cap-arabic"><p>Arabic dialects,</p><p class="soft">right to left.</p></div>
+    <div class="cap" id="cap-hindi"><p>22 Indian languages,</p><p class="soft">and Hinglish.</p></div>
+    <div class="cap" id="cap-notes1"><p>Notes,</p><p class="soft">with doubts flagged.</p></div>
+    <div class="cap" id="cap-notes2"><p>Every point</p><p class="soft">cites its line.</p></div>
+  </div>
+  <div id="win">
+    <div id="bar"><i></i><i></i><i></i><span>Habibi</span></div>
+    <iframe id="f-live" src="/?remind=0"></iframe>
+    <iframe id="f-arabic" src="/?remind=0"></iframe>
+    <iframe id="f-hindi" src="/?remind=0"></iframe>
+    <iframe id="f-notes" src="/?remind=0"></iframe>
+  </div>
+  <div id="ring"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 20 L9 15.5 L12.5 22.5 L15.5 21 L12 14 L19 14 Z" fill="#1e2623" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <div class="card" id="card-reveal"><img class="icon" alt="" /><h1>Habibi</h1><p>Runs on your Mac · private by default</p></div>
+  <div class="card" id="card-outro"><img class="icon" alt="" /><h1>Habibi</h1><p class="muted">Free and open source, for Macs with Apple silicon</p><p class="url">github.com/moabbas7/habibi</p></div>
+</div>
+</div>
+<script type="module">
+  // The launch video, drawn from the showcase (fictional sample meetings).
+  // video.mjs loads this page, calls seek(t) for every frame and screenshots it.
+  // Storyboard, 24 s at 30 fps, cut to a 120 BPM grid (one bar = 2 s):
+  //   0-4    hook: a live English recording typing in, "Your meeting, in your language."
+  //   4-7    reveal: icon, Habibi, "Runs on your Mac · private by default"
+  //   7-11   an Egyptian Arabic meeting, right to left
+  //   11-15  a Hinglish meeting in Devanagari
+  //   15-20  notes: the ⚠ flag, then a click on a citation that jumps to its line
+  //   20-24  outro: icon, "Free and open source", the repository address
+  import "../src/fonts";
+  import "../src/styles.css";
+  import icon from "../src-tauri/icons/icon.svg";
+  for (const i of document.querySelectorAll("img.icon")) i.src = icon;
+
+  const $ = (s) => document.querySelector(s);
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const SCENES = [
+    { kind: "win", id: "live", t0: 0, t1: 4, caps: [["cap-live", 0.15, 4]] },
+    { kind: "card", id: "reveal", t0: 4, t1: 7 },
+    { kind: "win", id: "arabic", t0: 7, t1: 11, caps: [["cap-arabic", 7.15, 11]] },
+    { kind: "win", id: "hindi", t0: 11, t1: 15, caps: [["cap-hindi", 11.15, 15]] },
+    { kind: "win", id: "notes", t0: 15, t1: 20, caps: [["cap-notes1", 15.15, 17.5], ["cap-notes2", 17.5, 20]] },
+    { kind: "card", id: "outro", t0: 20, t1: 24.5 },
+  ];
+  const frame = (id) => $(`#f-${id}`);
+  const doc = (id) => frame(id).contentDocument;
+  let clicked = false;
+
+  function caption(id, a, b, t) {
+    const el = $(`#${id}`);
+    const on = t >= a - 0.01 && t < b;
+    el.style.display = on ? "flex" : "none";
+    if (!on) return;
+    const out = clamp((b - t) / 0.25);
+    [...el.children].forEach((p, i) => {
+      const k = ease((t - a - i * 0.22) / 0.45);
+      p.style.opacity = String(k * out);
+      p.style.transform = `translateY(${(1 - k) * 28}px)`;
+    });
+  }
+
+  function stagger(id, t, t0) {
+    const d = doc(id);
+    d.querySelectorAll(".notes, .line").forEach((el, i) => {
+      const k = ease((t - t0 - 0.2 - i * 0.26) / 0.35);
+      el.style.opacity = String(k);
+      el.style.transform = `translateY(${(1 - k) * 14}px)`;
+    });
+  }
+
+  function rectOf(id, el) {
+    const r = el.getBoundingClientRect();
+    const w = $("#win");
+    return { x: w.offsetLeft + r.left, y: w.offsetTop + 44 + r.top, w: r.width, h: r.height };
+  }
+
+  window.seek = async (t) => {
+    const scene = SCENES.find((s) => t >= s.t0 && t < s.t1) ?? SCENES.at(-1);
+    // Cards: dip in and out through the canvas.
+    for (const c of ["reveal", "outro"]) {
+      const s = SCENES.find((x) => x.id === c);
+      const el = $(`#card-${c}`);
+      const on = t >= s.t0 && t < s.t1;
+      el.style.display = on ? "flex" : "none";
+      if (!on) continue;
+      const fade = Math.min(clamp((t - s.t0) / 0.3), c === "outro" ? 1 : clamp((s.t1 - t) / 0.3));
+      el.style.opacity = String(fade);
+      const [icon, h1, ...ps] = el.children;
+      const k = ease((t - s.t0 - 0.05) / 0.6);
+      icon.style.transform = `scale(${0.82 + 0.18 * k})`;
+      icon.style.opacity = String(k);
+      [h1, ...ps].forEach((e, i) => {
+        const q = ease((t - s.t0 - 0.35 - i * 0.3) / 0.5);
+        e.style.opacity = String(q);
+        e.style.transform = `translateY(${(1 - q) * 22}px)`;
+      });
+    }
+    // The window: which recording or meeting it shows.
+    for (const s of SCENES.filter((x) => x.kind === "win")) frame(s.id).style.display = "none";
+    const win = scene.kind === "win" ? scene : SCENES.filter((x) => x.kind === "win" && x.t0 <= t).at(-1) ?? SCENES[0];
+    const f = frame(win.id);
+    f.style.display = "block";
+    const inK = clamp((t - win.t0) / 0.2), outK = clamp((win.t1 - t) / 0.2);
+    f.style.opacity = String(win.t0 === 0 ? outK : Math.min(inK, outK));
+    $("#win").style.transform = `scale(${0.985 + 0.015 * ease((t - win.t0) / (win.t1 - win.t0))})`;
+    for (const s of SCENES.filter((x) => x.caps)) for (const [id, a, b] of s.caps) caption(id, a, b, t);
+
+    if (win.id === "live") await frame("live").contentWindow.showcase.liveAt(2600 + Math.max(0, t) * 4300);
+    if (win.id === "arabic" || win.id === "hindi") stagger(win.id, t, win.t0);
+
+    // Notes: ring the flag, then glide to a citation and click it.
+    const ring = $("#ring"), cursor = $("#cursor");
+    ring.style.display = "none";
+    cursor.style.display = "none";
+    if (win.id === "notes" && scene.kind === "win") {
+      const d = doc("notes");
+      const flag = d.querySelector(".flag");
+      if (t >= 15.6 && t < 17.4 && flag) {
+        const r = rectOf("notes", flag);
+        const k = ease((t - 15.6) / 0.4) * clamp((17.4 - t) / 0.2);
+        Object.assign(ring.style, { display: "block", left: `${r.x - 10}px`, top: `${r.y - 8}px`, width: `${r.w + 12}px`, height: `${r.h + 8}px`, opacity: String(k) });
+      }
+      const cite = [...d.querySelectorAll(".cite")].at(-1);
+      if (t >= 17.5 && !clicked && cite) {
+        const r = rectOf("notes", cite);
+        const tx = r.x + r.w * 0.45, ty = r.y + r.h * 0.6;
+        const k = ease((t - 17.6) / 0.6);
+        const x = 1500 + (tx - 1500) * k, y = 980 + (ty - 980) * k;
+        Object.assign(cursor.style, { display: "block", left: `${x}px`, top: `${y}px`, transform: t > 18.2 ? "scale(0.85)" : "scale(1)" });
+        if (t >= 18.3) {
+          cite.click();
+          clicked = true;
+        }
+      }
+      if (clicked) {
+        await new Promise((r) => requestAnimationFrame(r));
+        const line = d.querySelector("#line-9");
+        if (line) Object.assign(line.style, { background: "#f9e4c2", boxShadow: "inset 4px 0 0 var(--accent)", borderRadius: "10px", marginInline: "-8px", paddingInline: "8px" });
+        Object.assign(cursor.style, { display: t < 19.2 ? "block" : "none", opacity: String(clamp((19.2 - t) / 0.3)) });
+      }
+    }
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  };
+  window.videoReady = true;
+</script>
+</body>
+</html>

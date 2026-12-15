@@ -10,7 +10,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "tauri": "tauri",
     "showcase": "vite --config vite.showcase.config.ts",
-    "showcase:capture": "node showcase/capture.mjs"
+    "showcase:capture": "node showcase/capture.mjs",
+    "showcase:video": "node showcase/video.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "5.3.1",

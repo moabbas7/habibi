@@ -289,7 +289,7 @@ Added for the README images (see *Showcase images and video*):
 |---|---|---|
 | `playwright` 1.66.0 (npm dev dependency; drives a headless browser) | app/node_modules (gitignored) | `cd app && npm uninstall playwright` |
 | Playwright's own headless Chromium (chromium-headless-shell, about 220 MB), separate from any other Playwright cache on the Mac | app/.playwright (gitignored) | `rm -rf app/.playwright` |
-| Pillow, only while `compress.py` runs under `uv run --with pillow` | uv's cache | `uv cache prune` |
+| Pillow and numpy, only while `compress.py` and `music.py` run under `uv run --with …` | uv's cache | `uv cache prune` |
 
 ## Manual checks still to do
 
@@ -420,9 +420,20 @@ own build (`vite.config.ts`, `index.html`) never includes it.
 - `app/showcase/social.html`: the 1280×640 social preview card.
 - `app/showcase/capture.mjs`: drives the interface the way a user would (Record, a meeting,
   Settings, "Let people know") and saves each scene at 2× in light and dark, plus the social
-  preview and the 256 px logo.
+  preview and the 256 px logo. It first checks the transcript's speaker colours in both
+  themes (You and Others in their own colours, an imported meeting's "Speaker" in grey, using
+  a sample import listed only with `?imported=1`), and stops before writing anything if
+  they're wrong.
 - `app/showcase/compress.py`: reduces the screenshots to a 256-colour palette (the interface is
   flat colour, so text stays sharp).
+- `app/showcase/video.html`: the launch video's composition, with its storyboard at the top.
+  It shows the showcase in four windows and draws every frame as a function of time (`seek(t)`).
+- `app/showcase/music.py`: the soundtrack, synthesized with numpy (24 s, 120 BPM, cuts on the
+  beat).
+- `app/showcase/video.mjs`: renders the 720 frames (1920×1080, 30 fps), makes the music, and
+  encodes `docs/media/habibi-launch.mp4` and `habibi-launch.gif` with ffmpeg. Its working
+  files go in `target/showcase-video` and are deleted when it finishes (about 120 MB while it
+  runs). It takes about 10 minutes on the M1 test Mac.
 
 ```sh
 cd app
@@ -431,12 +442,15 @@ npm run showcase       # the showcase in a normal browser, at http://localhost:1
 PLAYWRIGHT_BROWSERS_PATH=$PWD/.playwright npx playwright install chromium-headless-shell
 npm run showcase:capture -- ../target/showcase-raw            # all scenes; or name some: ... live notes
 uv run --with pillow python -I showcase/compress.py ../target/showcase-raw ../docs/media
+
+# The launch video (needs ffmpeg and uv). Writes docs/media/habibi-launch.mp4 and .gif.
+npm run showcase:video
+npm run showcase:video -- stills 2.5,9.5,18.7   # or check single moments first (PNGs in target/showcase-video)
 ```
 
-The launch video (`docs/media/habibi-launch.mp4`, and the GIF in the README) was made from the
-same showcase scenes, rendered frame by frame at 1920×1080 with a synthesized soundtrack, then
-encoded with ffmpeg. `docs/media/social-preview.png` is uploaded by hand in the repository's
-Settings → General → Social preview.
+Don't edit files under `app/` while a capture or the video renders: the Vite server behind
+them could reload the page mid-render. `docs/media/social-preview.png` is uploaded by hand in
+the repository's Settings → General → Social preview.
 
 To remove the tooling: `rm -rf app/.playwright`, then `cd app && npm uninstall playwright`.
 

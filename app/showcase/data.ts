@@ -310,6 +310,20 @@ export const meetings: Record<string, MeetingDetail> = {
   },
 };
 
+// An imported voice note, listed only with ?imported=1: capture.mjs uses it to check
+// that the single "Speaker" label is grey while You and Others keep their colours.
+export const importedMeeting: MeetingDetail = {
+  summary: {
+    ...summary("2026-12-12 0914 Import", "WhatsApp Ptt 2026-12-12 at 09.14.opus", "2026-12-12T09:14:00Z", 48, "en", 310_000),
+    imported_from: "WhatsApp Ptt 2026-12-12 at 09.14.opus",
+  },
+  lines: [
+    { time: "00:00:01", speaker: "Speaker", text: "Hi, it's Lina. The samples arrived this morning." },
+    { time: "00:00:06", speaker: "Speaker", text: "Can we move the tasting to Thursday afternoon?" },
+  ],
+  notes: null,
+};
+
 export const MEETING = {
   english: "2026-12-14 1500 Meeting",
   arabic: "2026-12-11 1130 Meeting",

@@ -25,7 +25,7 @@ const base = "http://localhost:1421";
 const browser = await chromium.launch();
 const START = new Date("2026-12-15T10:30:00Z").getTime();
 
-async function open(theme, { remind = false, width = 1280, height = 800 } = {}) {
+async function open(theme, { remind = false, imported = false, width = 1280, height = 800 } = {}) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 2,
@@ -37,7 +37,7 @@ async function open(theme, { remind = false, width = 1280, height = 800 } = {}) 
   const page = await context.newPage();
   page.on("pageerror", (e) => console.error("page error:", e.message));
   await page.clock.setFixedTime(START);
-  await page.goto(`${base}/?remind=${remind ? 1 : 0}`);
+  await page.goto(`${base}/?remind=${remind ? 1 : 0}&imported=${imported ? 1 : 0}`);
   await page.waitForFunction(() => window.showcase?.ready);
   await page.getByRole("button", { name: /^Record$/ }).waitFor();
   return { context, page };
@@ -95,6 +95,41 @@ const scenes = {
     await page.getByRole("tab", { name: "العربية" }).click();
   },
 };
+
+// Guard: You and Others keep their own colours, and only an imported meeting's
+// single "Speaker" label is grey. Stops before any image is written if not.
+for (const theme of ["light", "dark"]) {
+  const { context, page } = await open(theme, { imported: true });
+  const colours = async (title) => {
+    await meeting(page, title);
+    await page.locator(".speaker").first().waitFor();
+    return page.evaluate(() => {
+      const css = getComputedStyle(document.documentElement);
+      const probe = document.createElement("span");
+      document.body.append(probe);
+      const resolve = (v) => ((probe.style.color = css.getPropertyValue(v)), getComputedStyle(probe).color);
+      const tokens = { brand: resolve("--brand"), accent: resolve("--accent"), muted: resolve("--ink-muted") };
+      probe.remove();
+      const seen = {};
+      for (const el of document.querySelectorAll(".speaker")) seen[el.textContent.trim()] = getComputedStyle(el).color;
+      return { tokens, seen };
+    });
+  };
+  const rec = await colours("14 Dec 2026");
+  const imp = await colours("WhatsApp Ptt");
+  const problems = [];
+  if (rec.seen.You !== rec.tokens.brand) problems.push(`You is ${rec.seen.You}, expected ${rec.tokens.brand}`);
+  if (rec.seen.Others !== rec.tokens.accent) problems.push(`Others is ${rec.seen.Others}, expected ${rec.tokens.accent}`);
+  if (imp.seen.Speaker !== imp.tokens.muted) problems.push(`Speaker is ${imp.seen.Speaker}, expected ${imp.tokens.muted}`);
+  await context.close();
+  if (problems.length) {
+    console.error(`Speaker colours are wrong (${theme}):\n  ${problems.join("\n  ")}`);
+    await browser.close();
+    await server.close();
+    process.exit(1);
+  }
+  console.log(`speaker colours ok (${theme})`);
+}
 
 const only = process.argv.slice(3);
 for (const [name, run] of Object.entries(scenes)) {

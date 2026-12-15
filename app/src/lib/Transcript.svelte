@@ -23,6 +23,12 @@
     before?: Snippet;
   } = $props();
 
+  // A recording has two streams, each with its own colour. Imported audio is one
+  // stream labelled "Speaker" (IMPORT_SPEAKER in crates/habibi-core/src/meeting.rs),
+  // shown in grey, as is any other label.
+  const SPEAKER_CLASS: Record<string, "you" | "others"> = { You: "you", Others: "others" };
+  const speakerClass = (label: string): "you" | "others" | "imported" => SPEAKER_CLASS[label] ?? "imported";
+
   // Arabic-script and Hebrew letters (incl. presentation forms).
   const RTL_CHAR = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 
@@ -64,7 +70,7 @@
         id={live ? undefined : `line-${l.key}`}
       >
         <div class="who">
-          <span class="speaker {l.speaker.toLowerCase()}">{l.speaker}</span>
+          <span class="speaker {speakerClass(l.speaker)}">{l.speaker}</span>
           <span class="meta">{l.time}</span>
         </div>
         <!-- lang only on the model's text: the labels around it are interface English. -->
@@ -114,7 +120,7 @@
     color: var(--accent);
   }
   /* Imported audio: one stream, so no You/Others colour. */
-  .speaker.speaker {
+  .speaker.imported {
     color: var(--ink-muted);
   }
   p {
