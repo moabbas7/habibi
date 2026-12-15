@@ -39,3 +39,6 @@ app/src-tauri/gen/
 !crates/habibi-core/tests/fixtures/hi-fleurs_019.wav
 !crates/habibi-core/tests/fixtures/ar-fleurs_019.wav
 !crates/habibi-core/tests/fixtures/en-libri_000.mp3
+
+# Showcase (README images): Playwright's own browser, and build output
+app/.playwright/

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Habibi social preview</title>
+    <style>
+      html, body { margin: 0; }
+      body { inline-size: 1280px; block-size: 640px; overflow: hidden; background: var(--canvas); }
+      .card {
+        box-sizing: border-box; inline-size: 1280px; block-size: 640px; padding: 72px 80px;
+        display: grid; grid-template-columns: 1fr 470px; gap: 56px; align-items: center;
+        background: radial-gradient(circle at 92% 8%, #f9dfb8 0, transparent 42%), var(--canvas);
+      }
+      .brand { display: flex; align-items: center; gap: 28px; margin-block-end: 32px; }
+      .brand img { inline-size: 148px; block-size: 148px; margin: -14px; }
+      h1 { margin: 0; font-size: 92px; line-height: 1; font-weight: 700; color: var(--brand); letter-spacing: -1.5px; }
+      .tagline { margin: 0 0 28px; font-size: 33px; line-height: 1.32; font-weight: 600; color: var(--ink); }
+      .sub { margin: 0; font-size: 23px; color: var(--ink-muted); }
+      .sub b { color: var(--brand); font-weight: 600; }
+      .sheet {
+        background: var(--surface); border: 1px solid var(--hairline); border-radius: 22px;
+        padding: 26px 30px; box-shadow: 0 18px 40px rgb(31 78 70 / 0.12); display: grid; gap: 18px;
+      }
+      .line { display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: baseline; }
+      .who { font-size: 15px; font-weight: 600; }
+      .you { color: var(--brand); } .others { color: var(--accent); }
+      .line p { margin: 0; font-size: 21px; line-height: 1.55; color: var(--ink); unicode-bidi: isolate; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div>
+        <div class="brand"><img id="icon" alt="" /><h1>Habibi</h1></div>
+        <p class="tagline">Meeting transcripts and notes for Arabic dialects, Indian languages, Hinglish and English.</p>
+        <p class="sub"><b>Runs on your Mac</b> · private by default · open source</p>
+      </div>
+      <div class="sheet" aria-hidden="true">
+        <div class="line"><span class="who you">You</span><p>Can we send the customs documents by Wednesday?</p></div>
+        <div class="line"><span class="who others">Others</span><p dir="rtl" lang="ar">تمام، هبعتهم النهارده بالليل.</p></div>
+        <div class="line"><span class="who you">You</span><p lang="hi">ओपनिंग डेट बीस दिसंबर रखें?</p></div>
+        <div class="line"><span class="who others">Others</span><p lang="hi">हाँ, बीस ठीक है।</p></div>
+      </div>
+    </div>
+    <script type="module">
+      import "../src/fonts";
+      import "../src/styles.css";
+      import icon from "../src-tauri/icons/icon.svg";
+      document.getElementById("icon").src = icon;
+    </script>
+  </body>
+</html>

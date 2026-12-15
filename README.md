@@ -1,7 +1,13 @@
-# Habibi
+<p align="center">
+  <img src="docs/media/logo.png" width="128" height="128" alt="Habibi app icon: a speech bubble with Devanagari ब and Arabic ب">
+</p>
 
-**Meeting transcripts and notes for Arabic dialects, Indian languages, Hinglish and English,
-made entirely on your Mac.**
+<h1 align="center">Habibi</h1>
+
+<p align="center">
+  <strong>Meeting transcripts and notes for Arabic dialects, Indian languages, Hinglish and English,
+  made entirely on your Mac.</strong>
+</p>
 
 Most transcription tools either send your meetings to a server or work well only in English.
 Habibi runs open speech models on your own Mac: no account and no upload. It's built for
@@ -10,11 +16,28 @@ English mixed in. It's honest about how well each one works today.
 
 Version 0.1.0 is for Macs with Apple silicon. It's free and open source (MIT).
 
-<!-- SCREENSHOT: the main window during a meeting, with "You" and "Others" lines (add before release) -->
-> _Screenshot coming soon._
+<p align="center">
+  <a href="docs/media/habibi-launch.mp4">
+    <img src="docs/media/habibi-launch.gif" width="720" alt="A short tour: a live English transcript, an Arabic meeting read right to left, a Hinglish meeting, and meeting notes with a flagged amount and a citation that jumps to its line">
+  </a>
+  <br>
+  <sub><a href="docs/media/habibi-launch.mp4">Watch the video with sound (MP4, 24 s)</a></sub>
+</p>
 
-<!-- DEMO: a short screen recording (about 30 s) of recording, stopping, and the notes appearing (add before release) -->
-> _Demo video coming soon._
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/notes-dark.png">
+  <img src="docs/media/notes-light.png" alt="A meeting's notes: a summary, decisions and action items, each with clickable timestamps; one amount is flagged as unverified">
+</picture>
+
+| Live transcript | Arabic, right to left |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/live-dark.png"><img src="docs/media/live-light.png" alt="A meeting being recorded, with You and Others lines appearing as people speak"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/arabic-dark.png"><img src="docs/media/arabic-light.png" alt="An Egyptian Arabic meeting, each line reading right to left with English words in place"></picture> |
+| **Hinglish, in Devanagari** | **"Let people know"** |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/hindi-dark.png"><img src="docs/media/hindi-light.png" alt="A Hinglish meeting written in Devanagari"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/consent-dark.png"><img src="docs/media/consent-light.png" alt="The Let people know panel during a recording, showing the Arabic message ready to copy"></picture> |
+| **Language packs** | |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/packs-dark.png"><img src="docs/media/packs-light.png" alt="Settings, Language packs: downloaded languages, two more ticked, with sizes, licences and credits"></picture> | |
+
+<sub>The screenshots and video show fictional sample meetings, made with Habibi's own interface and made-up data.</sub>
 
 ## Contents
 

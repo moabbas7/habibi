@@ -283,6 +283,14 @@ Added in the release phase:
 | dmgbuild 2.0.0, ds-store and mac-alias, only while `make-dmg.sh` runs | a temporary venv in `$TMPDIR` | removed automatically |
 | A copy of the .dmg for manual check 46 | ~/Desktop/habibi-dmg-test | `rm -rf ~/Desktop/habibi-dmg-test` |
 
+Added for the README images (see *Showcase images and video*):
+
+| What | Where | Remove with |
+|---|---|---|
+| `playwright` 1.66.0 (npm dev dependency; drives a headless browser) | app/node_modules (gitignored) | `cd app && npm uninstall playwright` |
+| Playwright's own headless Chromium (chromium-headless-shell, about 220 MB), separate from any other Playwright cache on the Mac | app/.playwright (gitignored) | `rm -rf app/.playwright` |
+| Pillow, only while `compress.py` runs under `uv run --with pillow` | uv's cache | `uv cache prune` |
+
 ## Manual checks still to do
 
 These need a person at the Mac: real permission prompts, a voice, and a look at the screen.
@@ -395,6 +403,42 @@ Run them with the bundled app, opened from the Desktop alias or with
     - Download Qwen3.5 2B and write notes for that meeting: this checks the notes worker runs from `/Applications/Habibi.app`.
     - Quit, reopen from Launchpad or Finder: it should open with no warning.
     - Afterwards, `rm -rf ~/Desktop/habibi-dmg-test`. The copy in /Applications can stay or go to the Bin.
+
+## Showcase images and video
+
+The images in `docs/media/` come from the **showcase**: Habibi's real Svelte interface with a
+mocked backend (`@tauri-apps/api/mocks`) and fictional sample meetings, rendered in a headless
+browser. It never touches the desktop, the real app or any macOS permission. It's for development
+only: it's a separate Vite entry (`app/vite.showcase.config.ts`, `app/showcase/`), and the app's
+own build (`vite.config.ts`, `index.html`) never includes it.
+
+- `app/showcase/data.ts`: the sample data (made-up people and companies), typed against
+  `src/lib/api.ts`, so `npm run check` catches drift. The consent messages are the defaults for
+  when cloud notes are set up, which don't promise that nothing is uploaded.
+- `app/showcase/main.ts`: the mocked commands and events, and `window.showcase.liveAt(ms)`,
+  which plays the live transcript.
+- `app/showcase/social.html`: the 1280×640 social preview card.
+- `app/showcase/capture.mjs`: drives the interface the way a user would (Record, a meeting,
+  Settings, "Let people know") and saves each scene at 2× in light and dark, plus the social
+  preview and the 256 px logo.
+- `app/showcase/compress.py`: reduces the screenshots to a 256-colour palette (the interface is
+  flat colour, so text stays sharp).
+
+```sh
+cd app
+npm run showcase       # the showcase in a normal browser, at http://localhost:1421
+# One-time: Playwright's headless browser, kept inside the project (about 220 MB).
+PLAYWRIGHT_BROWSERS_PATH=$PWD/.playwright npx playwright install chromium-headless-shell
+npm run showcase:capture -- ../target/showcase-raw            # all scenes; or name some: ... live notes
+uv run --with pillow python -I showcase/compress.py ../target/showcase-raw ../docs/media
+```
+
+The launch video (`docs/media/habibi-launch.mp4`, and the GIF in the README) was made from the
+same showcase scenes, rendered frame by frame at 1920×1080 with a synthesized soundtrack, then
+encoded with ffmpeg. `docs/media/social-preview.png` is uploaded by hand in the repository's
+Settings → General → Social preview.
+
+To remove the tooling: `rm -rf app/.playwright`, then `cd app && npm uninstall playwright`.
 
 ## Release build
 

@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "showcase": "vite --config vite.showcase.config.ts",
+    "showcase:capture": "node showcase/capture.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "5.3.1",
@@ -31,6 +33,7 @@
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tauri-apps/cli": "2.13.1",
     "@tsconfig/svelte": "5.0.9",
+    "playwright": "1.66.0",
     "svelte": "5.61.0",
     "svelte-check": "4.8.0",
     "typescript": "5.9.3",
